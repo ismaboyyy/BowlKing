@@ -3,7 +3,7 @@
 - **Module:** Advanced Mobile Applications (MA_AdMoApp)
 - **Group:** Justin Gachet, Ismail Mehmeti, Jean-Nicolas Thurre
 - **Technology:** Flutter (Android + iOS), Flutter Canvas (for animations), l10n (localization)
-- **Date:** 15.09.2026
+- **Date:** 03.10.2026
 
 ## Introduction
 
@@ -23,12 +23,14 @@ This document contains the specifications for our mini-project in the Advanced M
 
 ### Session setup
 On launch, the player configures a new bowling game. The player's goal is to beat their previous high score, which is displayed for reference. The player can configure:
+
 - **Lane guides:** on/off — shows or hides the guiding lines on the lane to help aim the throw.
 - **Number of pins:** 1, 3, 7, or 10.
+- **Number of frames:** 1 to 10 (standard bowling is played over 10 frames).
+
 ![Standard set of bowling pins](images/pins.jpeg)
 
-    *A standard set and positions of 10 bowling pins*
-- **Number of frames:** 1 to 10 (standard bowling is played over 10 frames).
+*A standard set and positions of 10 bowling pins*
 
 ![Wireframe of the title screen](images/screen-title.png)
 
@@ -66,7 +68,7 @@ Play continues following standard bowling rules (frames, strikes, spares) until 
 | Error handling | Handling of undetected/invalid throws, network errors in multiplayer mode |
 | Networking | Stretch goal : real-time room/session sync for multiplayer |
 
-## Estimated Weekly Planning
+## Planning
 
 | Date | Milestone |
 |---|---|
