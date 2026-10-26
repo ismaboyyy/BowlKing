@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Blocks a commit if a project check fails.
+exec "$(git rev-parse --show-toplevel)/scripts/check.sh"

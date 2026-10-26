@@ -1,0 +1,66 @@
+# Design
+
+Candy-style look: bright colors, thick outlines, chunky buttons with a hard shadow underneath. Visual references are the images in this folder.
+
+## Colors
+
+| Token | Hex | Use |
+|---|---|---|
+| `teal700` | `#227C9D` | Sky top, info chips |
+| `teal500` | `#17C3B2` | Primary button, selected option |
+| `yellow` | `#FCFDAF` | Hero text, lane |
+| `coral` | `#FE6D73` | Secondary button, panel stripes, ball |
+| `lilac` | `#EDC9FF` | Panels, hills |
+| `ink` | `#164F66` | All text on light surfaces and all outlines |
+| `panelFill` | `#F5E3FF` | Panel background |
+| `white` | `#FFFFFF` | Stripes, text on buttons |
+| `black` | `#000000` | Splash screen only |
+
+- Buttons and the sky use a simple top-to-bottom gradient: a lighter shade of the color at the top, the color at the bottom.
+- Light and dark shades (button borders, shadows) are derived from these colors. Do not add new colors.
+- White or yellow text on teal or coral is only allowed as large outlined text. Small text uses `ink` on `panelFill` or white.
+
+## Typography
+
+Two fonts, bundled as assets:
+
+- **Luckiest Guy**: titles, buttons, numbers.
+- **Fredoka** (bold): body text and small labels.
+
+| Style | Font | Size | Use |
+|---|---|---|---|
+| `scoreXL` | Luckiest Guy | 96 | Final score |
+| `hero` | Luckiest Guy | 72 | Logo, "Swing now!", STRIKE!/SPARE! |
+| `title` | Luckiest Guy | 40 | Screen messages |
+| `button` | Luckiest Guy | 26 | Button labels |
+| `heading` | Luckiest Guy | 20 | Panel headings, chips |
+| `body` | Fredoka | 16 | Instructions, tips |
+| `caption` | Fredoka | 14 | Labels, frame numbers |
+
+- Hero text: yellow fill, `ink` outline, shadow underneath.
+- Button labels: white fill, thin outline in the button's border color.
+- Both use one shared `OutlinedText` widget.
+- Text scales with the system, capped at 1.2. Single-line text shrinks to fit so French never overflows.
+
+## Shape
+
+- Rounded corners everywhere: buttons 22, panels 24, chips 16.
+- Hard shadow, no blur, under buttons, chips and panels. A pressed button moves down and its shadow shrinks.
+- Button height 64, option chip height 44, minimum tap target 44×44.
+- Spacing: multiples of 4, screen padding 16.
+
+## Components
+
+Built once and reused on every screen. They contain no business logic.
+
+| Component | Description |
+|---|---|
+| `PrimaryButton` | Teal button. Main action on every screen. |
+| `SecondaryButton` | Coral button. Only used for Home. |
+| `InfoChip` | Teal pill with white text (high score, frame and ball). |
+| `OptionChip` | Selectable chip: teal when selected, white when not. |
+| `CandyPanel` | Lilac panel with a coral and white striped border. |
+| `Scorecard` | Row of frame cells inside a `CandyPanel`. |
+| `HeroText` | Big outlined yellow text. |
+| `SkyBackground` | Sky gradient, hills and drifting clouds. |
+| `LaneView` | Lane, pins and ball, drawn in code. |

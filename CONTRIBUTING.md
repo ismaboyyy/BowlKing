@@ -1,0 +1,104 @@
+# Contributing
+
+Never push directly to `main`.
+
+## Workflow
+
+1. Pull `main`.
+2. Create a branch for one task.
+3. Commit as you go. Messy commits are fine, they get squashed.
+4. Pull `main` into your branch and fix any conflicts before you push.
+5. Push and open a PR. Keep it a draft until it is ready.
+6. Ask a teammate to review. Fix what they raise.
+7. Once you have one approval and passing checks, click **Squash and merge** on the PR. Check that the title is a valid commit message.
+8. Click **Delete branch** (skipped if GitHub already deletes it, see below).
+9. Clean up your machine:
+
+```bash
+git switch main
+git pull
+git branch -D <branch>
+```
+
+Use `-D`, not `-d`: a squash merge rewrites the commits, so git sees the branch as not merged.
+
+Name branches `<prefix>/<short-name>`. Prefixes: `feat/`, `fix/`, `docs/`, `chore/`. Example: `feat/swing-screen`.
+
+GitHub settings, set once by the repo admin (Settings > General):
+
+- Allow only squash merging. Turn off merge commits and rebase merging.
+- Turn on **Automatically delete head branches**.
+
+## Example
+
+```text
+main          o------------s1--------------s2------->
+               \         /   \           /
+feat/swing     a1--a2--a3     \         /
+fix/timeout                    b1--b2--b3
+```
+
+- `a1`, `a2`, `a3`, `b1`, `b2`, `b3`: your commits on a branch. Messy is fine.
+- `s1`, `s2`: the one squash commit each branch becomes on `main`.
+- `fix/timeout` starts after `s1`, so it begins from the latest `main`.
+- Each branch is deleted after its merge. `main` keeps one commit per task.
+
+## Commits and PR titles
+
+The PR title becomes the commit on `main` (squash merge). Write it like a commit message:
+
+```text
+<gitmoji> <verb> <short summary>
+
+- what changed, in a few words
+- another change, or the reason behind it
+```
+
+- Start with the matching gitmoji, then a present-tense verb (`add`, `update`, `fix`, `remove`, etc.).
+- Write in American English, all lowercase, no punctuation.
+- Keep the title to one line. Put the bullets in the PR description.
+- Stay high level. Never name files or folders.
+- One task per commit.
+
+Common gitmoji: ✨ feature, 🐛 fix, ♻️ refactor, ✅ tests, 📝 docs, 🔧 config. The full list is on [gitmoji.dev](https://gitmoji.dev).
+
+## Pull requests
+
+- Keep it small, one task each.
+- Say what changed and why. Add a screenshot for any UI change.
+- Update the docs in the same PR when behavior, architecture or design changes.
+- Split work by screen or layer to avoid conflicts. Warn the others before touching `pubspec.yaml`, `main.dart` or the ARB files.
+- Ask the team before adding a dependency.
+
+## Checks
+
+Run every check (spelling, final newline, format, analysis, tests) with one script:
+
+```bash
+./scripts/check.sh
+```
+
+- Run it before you push. Merge only when it passes.
+- The pre-commit hook runs the same script on every commit.
+- If it blocks a commit: fix the problem, stage the files again, commit again.
+
+Set up once, after cloning:
+
+```bash
+git config core.hooksPath .githooks
+npm i -g cspell @cspell/dict-fr-fr
+```
+
+Without `cspell`, the spelling check is skipped.
+
+## Language and spelling
+
+- Write code, comments, docs, commit messages and English UI text in American English.
+- Put French UI text in `*_fr.arb`.
+- If `cspell` flags a valid word (a name, a technical term), add it to the `words` list in `cspell.json`.
+
+## TODOs
+
+- Write a TODO as a comment starting with `TODO`, followed by a short reason.
+- Run `./scripts/check.sh` to list every TODO in `lib` and `test`. It never blocks a commit.
+- Remove every TODO before a feature is done, unless the team agreed to keep it.

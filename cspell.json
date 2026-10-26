@@ -1,0 +1,58 @@
+{
+  "version": "0.2",
+  "language": "en-US",
+  "import": [
+    "@cspell/dict-fr-fr/cspell-ext.json"
+  ],
+  "ignorePaths": [
+    ".git/**",
+    "**/build/**",
+    "**/.dart_tool/**",
+    "**/pubspec.lock",
+    "**/*.pdf",
+    "**/*.png",
+    "**/*.jpeg",
+    "game/android/**",
+    "game/ios/**",
+    "game/linux/**",
+    "game/macos/**",
+    "game/web/**",
+    "game/windows/**",
+    "todo-vanilla/**",
+    "**/.gitignore",
+    "**/.metadata",
+    "game/assets/**"
+  ],
+  "overrides": [
+    {
+      "filename": "**/*_fr.arb",
+      "language": "fr"
+    }
+  ],
+  "words": [
+    "BowlKing",
+    "Luckiest",
+    "Fredoka",
+    "Cubit",
+    "Cubits",
+    "gitmoji",
+    "Equatable",
+    "gyroscope",
+    "Gachet",
+    "Mehmeti",
+    "Thurre",
+    "Wiimote",
+    "ACMR",
+    "pipefail",
+    "toplevel",
+    "pubspec",
+    "usecases",
+    "rxdart",
+    "Cupertino",
+    "cupertino",
+    "Schyler",
+    "appbar",
+    "startuml",
+    "enduml"
+  ]
+}
