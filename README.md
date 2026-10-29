@@ -13,3 +13,54 @@ cd game && flutter pub get
 ```
 
 Then read [CONTRIBUTING.md](CONTRIBUTING.md) before your first commit.
+
+## Run the app
+
+Run these commands from `game/`. List the available devices and copy the id of the one you want:
+
+```bash
+flutter devices
+```
+
+### iPhone simulator (on Mac)
+
+The simulator has no gyroscope, so run it with the fake gyroscope flags (see [docs/architecture.md](docs/architecture.md)). The device name comes from `flutter devices`, for example `iPhone 17`.
+
+```bash
+open -a Simulator
+flutter run -d "iPhone 17" --dart-define=FAKE_GYROSCOPE=true
+```
+
+To make every throw "not detected" instead:
+
+```bash
+flutter run -d "iPhone 17" --dart-define=FAKE_GYROSCOPE=true --dart-define=FAKE_THROW_DETECTION=false
+```
+
+The flags are ignored in release builds. A real iPhone never needs them.
+
+### Real iPhone
+
+1. Plug in the phone with a cable, unlock it and tap Trust.
+2. Turn on Developer Mode in Settings > Privacy & Security, then restart the phone.
+3. Run the app:
+
+   ```bash
+   flutter run -d <device-id>
+   ```
+
+4. On the first launch, trust your developer profile in Settings > General > VPN & Device Management, then run the command again.
+
+A debug run (the default) supports hot reload. While `flutter run` is running, press `r` in the terminal to hot reload, `R` to hot restart and `q` to quit. The same keys work on the simulator.
+
+A debug build only works while it is attached to `flutter run`. To keep an app on the phone that opens on its own, install a release build, with no hot reload:
+
+```bash
+flutter run -d <device-id> --release
+```
+
+If signing fails, open `game/ios/Runner.xcworkspace` in Xcode and pick your own team in Runner > Signing & Capabilities. Do not commit that change.
+
+### Android
+
+TODO: document how to run on an Android emulator and a real device, and check that the app builds for Android.

@@ -30,7 +30,7 @@ Two fonts, bundled as assets:
 | Style | Font | Size | Use |
 |---|---|---|---|
 | `scoreXL` | Luckiest Guy | 96 | Final score |
-| `hero` | Luckiest Guy | 72 | Logo, "Swing now!", STRIKE!/SPARE! |
+| `hero` | Luckiest Guy | 72 | Logo, "Swing now!", STRIKE!/SPARE!/GUTTER! |
 | `title` | Luckiest Guy | 40 | Screen messages |
 | `button` | Luckiest Guy | 26 | Button labels |
 | `heading` | Luckiest Guy | 20 | Panel headings, chips |
@@ -48,6 +48,13 @@ Two fonts, bundled as assets:
 - Hard shadow, no blur, under buttons, chips and panels. A pressed button moves down and its shadow shrinks.
 - Button height 64, option chip height 44, minimum tap target 44×44.
 - Spacing: multiples of 4, screen padding 16.
+
+## Touch feedback
+
+- Every tap on a button, chip, the lane guides toggle or the EN and FR switch gives a light haptic tick.
+- The tick is much lighter than the throw vibrations (one buzz for detected, two for not detected), so the player never confuses them.
+- The tick follows the phone's touch vibration setting. Off on the phone means off in the game.
+- The shared components play the tick, so no screen adds it on its own.
 
 ## Components
 

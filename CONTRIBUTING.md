@@ -94,7 +94,7 @@ Without `cspell`, the spelling check is skipped.
 ## Language and spelling
 
 - Write code, comments, docs, commit messages and English UI text in American English.
-- Put French UI text in `*_fr.arb`.
+- Put French UI text in `*_fr.arb`, in Swiss French (for example `septante` and `nonante`).
 - If `cspell` flags a valid word (a name, a technical term), add it to the `words` list in `cspell.json`.
 
 ## TODOs

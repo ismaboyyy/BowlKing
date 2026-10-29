@@ -1,4 +1,4 @@
-package ch.heia.game
+package ch.hesso.bowlking
 
 import io.flutter.embedding.android.FlutterActivity
 

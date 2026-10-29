@@ -53,6 +53,15 @@
     "Schyler",
     "appbar",
     "startuml",
-    "enduml"
+    "enduml",
+    "skinparam",
+    "audioplayers",
+    "MVVM",
+    "endlegend",
+    "hesso",
+    "septante",
+    "nonante",
+    "Vorbis",
+    "heia"
   ]
 }
