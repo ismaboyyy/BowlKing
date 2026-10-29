@@ -9,7 +9,7 @@ Candy-style look: bright colors, thick outlines, chunky buttons with a hard shad
 | `teal700` | `#227C9D` | Sky top, info chips |
 | `teal500` | `#17C3B2` | Primary button, selected option |
 | `yellow` | `#FCFDAF` | Hero text, lane |
-| `coral` | `#FE6D73` | Secondary button, panel stripes, ball |
+| `coral` | `#FE6D73` | Secondary button, panel stripes, medium ball |
 | `lilac` | `#EDC9FF` | Panels, hills |
 | `ink` | `#164F66` | All text on light surfaces and all outlines |
 | `panelFill` | `#F5E3FF` | Panel background |
@@ -19,6 +19,21 @@ Candy-style look: bright colors, thick outlines, chunky buttons with a hard shad
 - Buttons and the sky use a simple top-to-bottom gradient: a lighter shade of the color at the top, the color at the bottom.
 - Light and dark shades (button borders, shadows) are derived from these colors. Do not add new colors.
 - White or yellow text on teal or coral is only allowed as large outlined text. Small text uses `ink` on `panelFill` or white.
+
+## Ball
+
+Each ball weight has its own shade of `coral` and its own size, so the player sees which ball was thrown. A heavier ball is darker and bigger.
+
+| Weight | Token | Hex | Derived from | Size |
+|---|---|---|---|---|
+| Light | `ballLight` | `#FE8A8F` | `coral`, 20% toward `white` | 0.88 × |
+| Medium | `ballMedium` | `#FE6D73` | `coral` itself | 1 × |
+| Heavy | `ballHeavy` | `#C46670` | `coral`, 25% toward `ink` | 1.12 × |
+
+- The size multiplies the medium ball's size, which follows the lane's perspective.
+- The same color and size are used wherever a ball is drawn, on the lane and in the chips.
+- On Throw setup, the ball icon in each ball weight chip (Light, Medium, Heavy) must show that weight's color and size. The three icons keep the same proportions to each other as the balls on the lane.
+- The ball's highlight, darker edge and `ink` finger holes are drawn the same way for every weight.
 
 ## Typography
 

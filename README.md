@@ -64,3 +64,13 @@ If signing fails, open `game/ios/Runner.xcworkspace` in Xcode and pick your own 
 ### Android
 
 TODO: document how to run on an Android emulator and a real device, and check that the app builds for Android.
+
+## Throw animation preview
+
+Plays the throw animation alone, outside the game, with sample throws. Run it from `game/`, on any device from `flutter devices`:
+
+```bash
+flutter run -d "iPhone 17" -t preview/throw_animation_preview.dart
+```
+
+Tap the screen to play the next throw.
