@@ -2,16 +2,18 @@
 
 Never push directly to `main`.
 
+Never delete a branch, local or on GitHub, without a human approving it. Nothing deletes branches automatically.
+
 ## Workflow
 
 1. Pull `main`.
-2. Create a branch for one task.
+2. Create a branch for one task, from the latest `main`. Never branch from another feature branch: once that one is squash-merged, yours still carries its old commits. If your task needs work that is not merged yet, wait for the merge.
 3. Commit as you go. Messy commits are fine, they get squashed.
 4. Pull `main` into your branch and fix any conflicts before you push.
 5. Push and open a PR. Keep it a draft until it is ready.
 6. Ask a teammate to review. Fix what they raise.
 7. Once you have one approval and passing checks, click **Squash and merge** on the PR. Check that the title is a valid commit message.
-8. Click **Delete branch** (skipped if GitHub already deletes it, see below).
+8. Click **Delete branch**.
 9. Clean up your machine:
 
 ```bash
@@ -27,7 +29,7 @@ Name branches `<prefix>/<short-name>`. Prefixes: `feat/`, `fix/`, `docs/`, `chor
 GitHub settings, set once by the repo admin (Settings > General):
 
 - Allow only squash merging. Turn off merge commits and rebase merging.
-- Turn on **Automatically delete head branches**.
+- Keep **Automatically delete head branches** off.
 
 ## Example
 
@@ -90,6 +92,12 @@ npm i -g cspell @cspell/dict-fr-fr
 ```
 
 Without `cspell`, the spelling check is skipped.
+
+## Imports
+
+- Import the project's own files with package imports, never relative ones: `import 'package:game/domain/entities/throw_detection.dart';`, not `import '../entities/throw_detection.dart';`.
+- The path then shows the layer (`domain/`, `data/`, `device/`, `app/`) and stays the same in `lib` and `test`.
+- `flutter analyze` enforces it (`always_use_package_imports`), so `./scripts/check.sh` fails on a relative import.
 
 ## Language and spelling
 
