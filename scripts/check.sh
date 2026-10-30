@@ -39,8 +39,8 @@ fi
 cd game
 
 echo "check: format..."
-dart format --output=none --set-exit-if-changed lib test || {
-  echo "check: format check failed. Run 'dart format lib test' and check again." >&2
+dart format --output=none --set-exit-if-changed lib test preview || {
+  echo "check: format check failed. Run 'dart format lib test preview' and check again." >&2
   exit 1
 }
 
@@ -51,7 +51,7 @@ echo "check: flutter test..."
 flutter test
 
 # TODOs left in the code (report only, never blocks)
-todos="$(grep -rn "TODO" lib test || true)"
+todos="$(grep -rn "TODO" lib test preview || true)"
 if [ -n "$todos" ]; then
   echo "check: TODOs in the code:"
   printf '%s\n' "$todos" | sed 's/^/  /'
