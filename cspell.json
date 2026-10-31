@@ -27,6 +27,10 @@
     {
       "filename": "**/*_fr.arb",
       "language": "fr"
+    },
+    {
+      "filename": "**/app_localizations_fr.dart",
+      "language": "en,fr"
     }
   ],
   "words": [

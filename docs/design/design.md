@@ -49,7 +49,7 @@ Two fonts, bundled as assets:
 | `title` | Luckiest Guy | 40 | Screen messages |
 | `button` | Luckiest Guy | 26 | Button labels |
 | `heading` | Luckiest Guy | 20 | Panel headings, chips |
-| `body` | Fredoka | 16 | Instructions, tips |
+| `body` | Fredoka | 20 | Instructions, tips |
 | `caption` | Fredoka | 14 | Labels, frame numbers |
 
 - Hero text: yellow fill, `ink` outline, shadow underneath.
@@ -71,6 +71,21 @@ Two fonts, bundled as assets:
 - The tick follows the phone's touch vibration setting. Off on the phone means off in the game.
 - The shared components play the tick, so no screen adds it on its own.
 
+## Motion
+
+Values are drafts until tested on a phone.
+
+- Splash: in 2,460 ms, the screen stays black for 500 ms, then the logo pops in, holds for 600 ms, then leaves the way it came (a small dip, a pop, then it shrinks, tilts, blurs and fades out). Then the next page fades in over 500 ms.
+- No gyroscope: the dashed rings spin and fade, then the coral stamp lands on the phone and stays. After that the screen keeps moving gently, so it never looks frozen:
+
+| What | Starts | Motion |
+|---|---|---|
+| Stamp | when it lands | grows to 1.06× and back, every 1,600 ms |
+| Phone | 1,000 ms after the stamp lands | sways ±6°, every 3,200 ms |
+| Glow | at once | brightens and grows, then dims and shrinks, every 4,000 ms |
+| Title | after 2,500 ms | a wave runs over the letters, left to right, each growing to 1.15×, then a 900 ms rest |
+| Panel stripes | at once | slide along the border, one stripe pair every 2,000 ms |
+
 ## Components
 
 Built once and reused on every screen. They contain no business logic.
@@ -81,8 +96,10 @@ Built once and reused on every screen. They contain no business logic.
 | `SecondaryButton` | Coral button. Only used for Home. |
 | `InfoChip` | Teal pill with white text (high score, frame and ball). |
 | `OptionChip` | Selectable chip: teal when selected, white when not. |
-| `CandyPanel` | Lilac panel with a coral and white striped border. |
+| `CandyPanel` | Lilac panel with a coral and white striped border. The stripes can slide (`moving`), off by default. |
 | `Scorecard` | Row of frame cells inside a `CandyPanel`. |
 | `HeroText` | Big outlined yellow text. |
+| `WaveText` | Outlined title text with a wave running over its letters, left to right. Lines break between words. |
 | `SkyBackground` | Sky gradient, hills and drifting clouds. |
+| `GlowBackground` | Teal gradient with a light glow behind the title, no clouds or hills. Used for No gyroscope and Throw not detected. The glow can pulse (`pulsing`), off by default. |
 | `LaneView` | Lane, pins and ball, drawn in code. |

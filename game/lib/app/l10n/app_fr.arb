@@ -1,4 +1,6 @@
 {
   "@@locale": "fr",
-  "appTitle": "BowlKing"
+  "appTitle": "BowlKing",
+  "noGyroscopeTitle": "Aucun gyroscope trouvé...",
+  "noGyroscopeMessage": "Ce jeu détecte ton lancer avec le gyroscope du téléphone. Cet appareil n'en détecte aucun, donc le jeu ne peut pas être joué ici..."
 }
