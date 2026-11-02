@@ -24,16 +24,13 @@ Candy-style look: bright colors, thick outlines, chunky buttons with a hard shad
 
 Each ball weight has its own shade of `coral` and its own size, so the player sees which ball was thrown. A heavier ball is darker and bigger.
 
-| Weight | Token | Hex | Derived from | Size |
-|---|---|---|---|---|
-| Light | `ballLight` | `#FE8A8F` | `coral`, 20% toward `white` | 0.88 × |
-| Medium | `ballMedium` | `#FE6D73` | `coral` itself | 1 × |
-| Heavy | `ballHeavy` | `#C46670` | `coral`, 25% toward `ink` | 1.12 × |
+| Weight | Token | Hex | Look |
+|---|---|---|---|
+| Light | `ballLight` | `#FE8A8F` | `coral` toward `white`, a bit smaller |
+| Medium | `ballMedium` | `#FE6D73` | `coral` itself, normal size |
+| Heavy | `ballHeavy` | `#C46670` | `coral` toward `ink`, a bit bigger |
 
-- The size multiplies the medium ball's size, which follows the lane's perspective.
-- The same color and size are used wherever a ball is drawn, on the lane and in the chips.
-- On Throw setup, the ball icon in each ball weight chip (Light, Medium, Heavy) must show that weight's color and size. The three icons keep the same proportions to each other as the balls on the lane.
-- The ball's highlight, darker edge and `ink` finger holes are drawn the same way for every weight.
+- The ball weight chips on Throw setup use the same colors and sizes as the lane.
 
 ## Typography
 
@@ -55,21 +52,19 @@ Two fonts, bundled as assets:
 - Hero text: yellow fill, `ink` outline, shadow underneath.
 - Button labels: white fill, thin outline in the button's border color.
 - Both use one shared `OutlinedText` widget.
-- Text scales with the system, capped at 1.2. Single-line text shrinks to fit so French never overflows.
+- Text scales with the system, up to a cap. Single-line text shrinks to fit so French never overflows.
 
 ## Shape
 
-- Rounded corners everywhere: buttons 22, panels 24, chips 16.
+- Rounded corners everywhere.
 - Hard shadow, no blur, under buttons, chips and panels. A pressed button moves down and its shadow shrinks.
-- Button height 64, option chip height 44, minimum tap target 44×44.
-- Spacing: multiples of 4, screen padding 16.
+- Big, chunky buttons. Every tap target is at least the platform minimum.
+- Even spacing, on a small grid.
 
 ## Touch feedback
 
-- Every tap on a button, chip, the lane guides toggle or the EN and FR switch gives a light haptic tick.
-- The tick is much lighter than the throw vibrations (one buzz for detected, two for not detected), so the player never confuses them.
-- The tick follows the phone's touch vibration setting. Off on the phone means off in the game.
-- The shared components play the tick, so no screen adds it on its own.
+- Every tap on a button, chip, toggle or the EN and FR switch gives a light haptic tick, much lighter than the throw buzzes.
+- It follows the phone's touch vibration setting.
 
 ## Components
 

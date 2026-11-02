@@ -1,0 +1,164 @@
+@startuml class-diagram
+title BowlKing: Class diagram
+
+skinparam shadowing false
+hide empty members
+
+package "domain/entities" {
+  class GameSettings {
+    laneGuides : bool
+    pinCount : int {1, 3, 7 or 10}
+    frameCount : int {1 to 10}
+  }
+
+  enum BallWeight {
+    light
+    medium
+    heavy
+  }
+
+  class Frame
+  class Scorecard
+
+  class PinLayout {
+    pinCount : int {1, 3, 7 or 10}
+    spots : List<PinSpot>
+  }
+
+  class PinSpot {
+    number : int
+    row : int {0 = head pin row}
+    x : double (pin spacings, right positive)
+  }
+
+  class GyroscopeReading {
+    x : double (rad/s)
+    y : double (rad/s)
+    z : double (rad/s)
+    timestamp : DateTime
+  }
+
+  class ThrowDetection {
+    status : DetectionStatus
+    speed : double
+    {static} evaluateSwing(readings : List<GyroscopeReading>) : ThrowDetection
+  }
+
+  enum DetectionStatus {
+    detected
+    notDetected
+    cancelled
+  }
+
+  class ThrowResult {
+    {static} simulateThrow(detection : ThrowDetection, weight : BallWeight, pins : PinLayout, random : Random) : ThrowResult
+  }
+
+  class ThrowOutcome <<record>> {
+    status : DetectionStatus
+    result : ThrowResult?
+  }
+
+  class GameResult {
+    settings : GameSettings
+    scorecard : Scorecard
+    finalScore : int
+  }
+
+  enum Sound {
+    splash
+    throwRelease
+    ballRoll
+    pinHit
+    strike
+    spare
+    gutter
+    throwNotDetected
+    noGyroscope
+    gameOver
+    newHighScore
+    buttonTap
+    chipSelect
+    swingStart
+    swingCancel
+  }
+
+  enum Language {
+    en
+    fr
+  }
+}
+
+package "domain/usecases" {
+  class PlayThrow {
+    call(weight : BallWeight, pins : PinLayout) : Future<ThrowOutcome>
+  }
+
+  class SaveHighScore {
+    call(score : int) : Future<bool>
+  }
+
+  class ResolveLocale {
+    call() : Future<Language>
+  }
+}
+
+package "domain/repositories (abstract)" {
+  interface ThrowDetectorRepository {
+    hasGyroscope() : Future<bool>
+    detectThrow() : Future<ThrowDetection>
+    cancelDetection() : void
+  }
+
+  class GyroscopeUnavailableException <<exception>>
+
+  interface HapticsRepository {
+    confirmThrow() : Future<void>
+    rejectThrow() : Future<void>
+  }
+
+  interface AudioRepository {
+    play(sound : Sound) : Future<void>
+    stop(sound : Sound) : Future<void>
+    startMusic() : Future<void>
+  }
+
+  interface HighScoreRepository {
+    readHighScore() : Future<int>
+    saveHighScore(score : int) : Future<void>
+  }
+
+  interface LocaleRepository {
+    readLanguage() : Future<Language?>
+    saveLanguage(language : Language) : Future<void>
+  }
+
+  interface DeviceLocaleRepository {
+    readDeviceLanguage() : Language?
+  }
+}
+
+GameResult *-- GameSettings
+GameResult *-- Scorecard
+Scorecard *-- "1..10" Frame
+PinLayout *-- "1..10" PinSpot
+
+ThrowDetection ..> GyroscopeReading
+ThrowResult ..> ThrowDetection
+ThrowDetection *-- DetectionStatus
+ThrowResult ..> BallWeight
+ThrowResult ..> PinLayout
+ThrowOutcome *-- DetectionStatus
+ThrowOutcome o-- "0..1" ThrowResult
+
+ThrowDetectorRepository ..> GyroscopeUnavailableException : detectThrow() throws
+
+PlayThrow ..> ThrowDetectorRepository
+PlayThrow ..> HapticsRepository
+PlayThrow ..> ThrowOutcome
+SaveHighScore ..> HighScoreRepository
+ResolveLocale ..> LocaleRepository
+ResolveLocale ..> DeviceLocaleRepository
+ResolveLocale ..> Language
+
+@enduml

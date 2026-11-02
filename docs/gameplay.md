@@ -98,6 +98,5 @@ All sound effects are `.mp3` files in `game/assets/sfx/`, named after the moment
 | Swing starts ("Swing now!") | `swing-start.mp3` |
 | Cancel on Swing | `swing-cancel.mp3` |
 
-- On Result, the sounds follow the animation: `throw-release.mp3`, then `ball-roll.mp3` until the ball reaches the pins (cut there), then `pin-hit.mp3`, then the hero text sound as the text pops in. A gutter has no pin hit.
-- The pin hit is the same sound whatever the number of pins.
-- The music (`game/assets/music/background.mp3`) plays under everything, see `docs/architecture.md`.
+- On Result: release, roll until the ball reaches the pins, pin hit (none on a gutter), then the hero text sound.
+- The music (`game/assets/music/background.mp3`) loops under everything.
