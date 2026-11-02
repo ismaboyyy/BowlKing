@@ -1,0 +1,145 @@
+/* BowlKing: animation reference
+  Reference for animations on screen. Port to Flutter: each @keyframes → TweenSequence / Interval on one AnimationController;
+   "usage" lines give duration, easing, loop. Percentages = fraction of the controller's duration. */
+
+/* ===== Screen: Splash =====
+Logo reveal: pop in with overshoot + un-blur, settle, hold, fade out. Then auto-navigate to 01 (~2 s in the real app; 4 s loop here for review).
+ * logo: animation: bkSplash 4s ease-in-out infinite
+*/
+@keyframes bkSplash {
+  0%{opacity:0;transform:scale(.6) rotate(-4deg);filter:blur(8px)}
+  14%{opacity:1;transform:scale(1.08) rotate(1.5deg);filter:blur(0)}
+  22%{transform:scale(.97) rotate(-.5deg)}
+  30%,80%{opacity:1;transform:scale(1) rotate(0)}
+  100%{opacity:0;transform:scale(1.04)}
+}
+
+/* ===== Clouds (background) =====
+Cloud drifts left→right across the sky, endlessly. Six clouds, different speeds and negative delays (so they start mid-way).
+ * cloud 1: bkDrift 38s linear -6s infinite
+ * cloud 2: bkDrift 52s linear -30s infinite
+ * cloud 3: bkDrift 44s linear -20s infinite
+ * cloud 4: bkDrift 60s linear -44s infinite
+ * cloud 5: bkDrift 48s linear -12s infinite
+ * cloud 6: bkDrift 66s linear -52s infinite
+*/
+@keyframes bkDrift {
+  from{transform:translateX(-180px)}
+  to{transform:translateX(560px)}
+}
+
+/* ===== Screen: Swing =====
+Pulse rings expand and fade from behind the phone; phone icon swings ±38°.
+ * ring A: bkPulse 1.8s ease-out infinite
+ * ring B: bkPulse 1.8s ease-out .9s infinite (half-cycle offset)
+ * phone: bkSwing 1.6s ease-in-out infinite
+*/
+@keyframes bkPulse {
+  0%{transform:translate(-50%,-50%) scale(.55);opacity:.8}
+  100%{transform:translate(-50%,-50%) scale(1.5);opacity:0}
+}
+
+@keyframes bkSwing {
+  0%,100%{transform:rotate(-38deg)}
+  50%{transform:rotate(38deg)}
+}
+
+/* ===== Screen: Result =====
+Ball rolls up the lane (shrinks = perspective), pins topple/scatter in a depth-staggered order, STRIKE!/SPARE! pops in. One 3.2 s sequence, loops here; in the app play once.
+ * ball: bkRoll 3.2s cubic-bezier(.3,.1,.5,1) infinite
+ * pin body: bkToppleL (left-side pins) or bkToppleR (right-side pins), 3.2s ease-in, delay = row index × 70 ms (row 0 = front)
+ * pin shadow/spark: bkScatterL / bkScatterR, same timing
+ * hero text: bkPop 3.2s ease-out infinite
+*/
+@keyframes bkRoll {
+  0%{top:86%;transform:translateX(-50%) scale(1) rotate(0);opacity:1}
+  40%{top:12%;transform:translateX(-50%) scale(.5) rotate(-300deg);opacity:1}
+  47%,100%{top:6%;transform:translateX(-50%) scale(.45) rotate(-340deg);opacity:0}
+}
+
+@keyframes bkToppleL {
+  0%,40%{transform:rotate(0);opacity:1}
+  58%{transform:rotate(-84deg) translateX(-4px);opacity:1}
+  86%{transform:rotate(-92deg) translateX(-6px);opacity:1}
+  94%,100%{transform:rotate(-92deg);opacity:0}
+}
+
+@keyframes bkToppleR {
+  0%,40%{transform:rotate(0);opacity:1}
+  58%{transform:rotate(84deg) translateX(4px);opacity:1}
+  86%{transform:rotate(92deg) translateX(6px);opacity:1}
+  94%,100%{transform:rotate(92deg);opacity:0}
+}
+
+@keyframes bkScatterL {
+  0%,40%{transform:translate(0,0) scale(1);opacity:1}
+  60%{transform:translate(-26px,-18px) scale(1.15,.8);opacity:1}
+  88%,100%{transform:translate(-34px,-24px) scale(1,.7);opacity:0}
+}
+
+@keyframes bkScatterR {
+  0%,40%{transform:translate(0,0) scale(1);opacity:1}
+  60%{transform:translate(26px,-18px) scale(1.15,.8);opacity:1}
+  88%,100%{transform:translate(34px,-24px) scale(1,.7);opacity:0}
+}
+
+@keyframes bkPop {
+  0%,44%{transform:rotate(-6deg) scale(0);opacity:0}
+  54%{transform:rotate(-6deg) scale(1.18);opacity:1}
+  62%,92%{transform:rotate(-6deg) scale(1);opacity:1}
+  100%{transform:rotate(-6deg) scale(1);opacity:0}
+}
+
+/* ===== Screen: Throw not detected =====
+Whole phone icon buzzes (≈ the haptic), motion lines beside it flicker in sync.
+ * phone: bkBuzz 1.6s infinite
+ * left lines (×2): bkLineL 1.6s infinite
+ * right lines (×2): bkLineR 1.6s infinite
+*/
+@keyframes bkBuzz {
+  0%,14%,24%,38%,100%{transform:translateX(0) rotate(0)}
+  2%,6%,10%,26%,30%,34%{transform:translateX(-6px) rotate(-5deg)}
+  4%,8%,12%,28%,32%,36%{transform:translateX(6px) rotate(5deg)}
+}
+
+@keyframes bkLineL {
+  0%,14%,24%,38%,100%{transform:rotate(-14deg) translateX(0);opacity:1}
+  2%,6%,10%,26%,30%,34%{transform:rotate(-14deg) translateX(-8px);opacity:.5}
+  4%,8%,12%,28%,32%,36%{transform:rotate(-14deg) translateX(3px);opacity:1}
+}
+
+@keyframes bkLineR {
+  0%,14%,24%,38%,100%{transform:rotate(14deg) translateX(0);opacity:1}
+  2%,6%,10%,26%,30%,34%{transform:rotate(14deg) translateX(8px);opacity:.5}
+  4%,8%,12%,28%,32%,36%{transform:rotate(14deg) translateX(-3px);opacity:1}
+}
+
+/* ===== Screen: No gyroscope =====
+Sensor ghost: dashed rings spin, fade out completely (by 46%), then the coral "no" circle stamps on and holds.
+ * ghost wrapper: bkGhost 3.2s ease-out infinite
+ * outer ring: bkSpinCW 2s linear infinite
+ * inner ring: bkSpinCCW 1.4s linear infinite
+ * circle: bkStamp 3.2s ease-out infinite
+*/
+@keyframes bkSpinCW {
+  to{transform:rotate(360deg)}
+}
+
+@keyframes bkSpinCCW {
+  to{transform:rotate(-360deg)}
+}
+
+@keyframes bkGhost {
+  0%{opacity:0;transform:scale(.7)}
+  12%{opacity:1;transform:scale(1)}
+  36%{opacity:1}
+  46%,100%{opacity:0;transform:scale(.85)}
+}
+
+@keyframes bkStamp {
+  0%,48%{opacity:0;transform:scale(2.4)}
+  58%{opacity:1;transform:scale(.88)}
+  65%{transform:scale(1.07)}
+  72%,90%{opacity:1;transform:scale(1)}
+  100%{opacity:0;transform:scale(1)}
+}

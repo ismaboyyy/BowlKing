@@ -1,0 +1,87 @@
+@startuml state-diagram
+title BowlKing: State diagram
+
+hide empty description
+
+state "BowlKing" as App {
+  [*] --> Splash : player opens the app
+
+  state "SplashPage (SplashCubit)" as Splash {
+    state "Splash" as SplashLoading : wait the splash time,\nwait for the language\nand check gyroscope
+
+    [*] --> SplashLoading
+  }
+
+  state "HomePage (HomeCubit)" as Home {
+    state "Loading high score" as HomeLoading
+    state "Home" as HomeReady
+
+    [*] --> HomeLoading
+    HomeLoading --> HomeReady : high score loaded\n(0 if none or unreadable)
+    HomeReady --> HomeReady : toggleLaneGuides()\nselectPins(count)\nselectFrames(count)
+  }
+
+  state "GamePage (GameCubit)" as Game {
+    state "Throw setup" as ThrowSetup
+    state "Swing" as Swing : waits for the player's throw motion
+    state "Result" as Result : plays the pin-fall animation,\nscorecard updated
+    state "Throw not detected" as NotDetected
+    state "Game finished" as Finished : final score and scorecard
+
+    [*] --> ThrowSetup : use settings from Home\n(lane guides, pins, frames)
+
+    ThrowSetup --> ThrowSetup : selectWeight(weight)
+    ThrowSetup --> Swing : throwBall()
+
+    Swing --> Result : [detect throw motion]
+    Swing --> NotDetected : [no throw motion before the timeout]
+    Swing --> ThrowSetup : cancelThrow() or app paused
+
+    NotDetected --> Swing : retryThrow()
+
+    Result --> ThrowSetup : nextThrow()\n[game not over]
+    Result --> Finished : nextThrow()\n[last frame done]
+  }
+
+  state "GameOverPage (GameOverCubit)" as GameOver {
+    state "Saving high score" as Saving
+    state "Game over" as Shown
+
+    [*] --> Saving
+    Saving --> Shown : new high score or not
+  }
+
+  state "NoGyroscopePage" as NoGyroscope : stays until the player closes the app
+
+  SplashLoading --> Home : [splash time over, language set,\ngyroscope found]
+  SplashLoading --> NoGyroscope : [splash time over,\nno gyroscope found]
+  Swing --> NoGyroscope : [gyroscope no longer found]
+  HomeReady --> Game : startGame()
+  Finished --> GameOver
+  Shown --> Home : home()
+  Shown --> Game : playAgain()\nsame settings
+
+  --
+
+  state "App Language (LocaleCubit)" as Locale {
+    state "Resolving language" as Resolving
+    state "Language set" as LanguageSet : current language: EN or FR
+
+    [*] --> Resolving
+    Resolving --> LanguageSet : saved language, otherwise\nthe phone's if EN or FR,\notherwise English
+    LanguageSet --> LanguageSet : selectLocale(language)\nEN or FR on Home
+  }
+
+  --
+
+  state "App Audio (AudioCubit)" as Audio {
+    state "Playing jingle" as Jingle
+    state "Playing music" as Music : background music loops,\nnever stops
+
+    [*] --> Jingle : app opens
+    Jingle --> Music : [jingle finished]
+    Music --> Music : play(sound)\nstop(sound)
+  }
+}
+
+@enduml

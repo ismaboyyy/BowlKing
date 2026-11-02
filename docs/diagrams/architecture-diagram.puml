@@ -1,0 +1,131 @@
+@startuml architecture-diagram
+title BowlKing: Architecture diagram
+
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+skinparam nodesep 80
+skinparam ranksep 70
+
+[main.dart] as Main
+
+package "presentation layer" as app {
+  package "splash" {
+    [SplashPage]
+    [SplashCubit]
+    [SplashState]
+  }
+  package "home" {
+    [HomePage]
+    [HomeCubit]
+    [HomeState]
+  }
+  package "game" {
+    [GamePage]
+    [GameCubit]
+    [GameState]
+  }
+  package "game over" {
+    [GameOverPage]
+    [GameOverCubit]
+    [GameOverState]
+  }
+  package "no gyroscope" {
+    [NoGyroscopePage]
+  }
+  [App]
+  [LocaleCubit]
+  [AudioCubit]
+}
+
+package "domain layer" as domain {
+  [entities\n(see class diagram)] as Entities
+  package usecases {
+    [PlayThrow]
+    [SaveHighScore]
+    [ResolveLocale]
+  }
+  package "repositories" {
+    interface AudioRepository
+    interface LocaleRepository
+    interface DeviceLocaleRepository
+    interface HighScoreRepository
+    interface ThrowDetectorRepository
+    interface HapticsRepository
+  }
+}
+
+package "data layer" as dataLayer {
+  package "data" as data {
+    [LocaleRepositoryImpl]
+    [HighScoreRepositoryImpl]
+    [PreferencesDataSource] as PreferencesDataSource
+  }
+
+  package "device" as device {
+    [AudioRepositoryImpl]
+    [ThrowDetectorRepositoryImpl]
+    [FakeThrowDetectorRepository\n(debug builds only)] as FakeThrowDetectorRepository
+    [HapticsRepositoryImpl]
+    [DeviceLocaleRepositoryImpl]
+    [AudioDataSource] as AudioDataSource
+    [GyroscopeDataSource] as GyroscopeDataSource
+    [VibrationDataSource] as VibrationDataSource
+    [SystemLocaleDataSource] as SystemLocaleDataSource
+  }
+}
+
+Main --> App
+Main --> LocaleCubit
+Main --> dataLayer
+
+SplashPage --> SplashCubit : calls
+SplashCubit -right-> SplashState : emits
+SplashPage --> SplashState : reads
+HomePage --> HomeCubit : calls
+HomeCubit -right-> HomeState : emits
+HomePage --> HomeState : reads
+GamePage --> GameCubit : calls
+GameCubit -right-> GameState : emits
+GamePage --> GameState : reads
+GameOverPage --> GameOverCubit : calls
+GameOverCubit -right-> GameOverState : emits
+GameOverPage --> GameOverState : reads
+App --> LocaleCubit
+App --> AudioCubit
+
+AudioCubit --> AudioRepository
+SplashCubit --> ThrowDetectorRepository
+HomeCubit --> HighScoreRepository
+GameCubit --> PlayThrow
+GameCubit --> ThrowDetectorRepository
+GameOverCubit --> SaveHighScore
+LocaleCubit --> ResolveLocale
+LocaleCubit --> LocaleRepository
+app --> Entities
+
+PlayThrow --> ThrowDetectorRepository
+PlayThrow --> HapticsRepository
+PlayThrow --> Entities
+SaveHighScore --> HighScoreRepository
+ResolveLocale --> LocaleRepository
+ResolveLocale --> DeviceLocaleRepository
+
+LocaleRepositoryImpl .up.|> LocaleRepository
+HighScoreRepositoryImpl .up.|> HighScoreRepository
+AudioRepositoryImpl .up.|> AudioRepository
+ThrowDetectorRepositoryImpl .up.|> ThrowDetectorRepository
+FakeThrowDetectorRepository .up.|> ThrowDetectorRepository
+HapticsRepositoryImpl .up.|> HapticsRepository
+DeviceLocaleRepositoryImpl .up.|> DeviceLocaleRepository
+
+LocaleRepositoryImpl --> PreferencesDataSource
+HighScoreRepositoryImpl --> PreferencesDataSource
+AudioRepositoryImpl --> AudioDataSource
+ThrowDetectorRepositoryImpl --> GyroscopeDataSource
+ThrowDetectorRepositoryImpl --> Entities
+HapticsRepositoryImpl --> VibrationDataSource
+DeviceLocaleRepositoryImpl --> SystemLocaleDataSource
+
+@enduml

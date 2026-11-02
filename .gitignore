@@ -5,3 +5,8 @@
 .vscode/
 .idea/
 *.iml
+
+# Agent guidelines
+AGENTS.md
+AGENTS-HISTORY.md
+CLAUDE.md
