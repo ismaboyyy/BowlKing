@@ -4,7 +4,8 @@ abstract final class HomeSizes {
   static const double pagePadding = 16;
   static const double gap = 8;
   static const double sectionGap = 12;
-  static const double minHeight = 800;
+  // Below the safe area of current iPhones; shorter screens scale Home down.
+  static const double minHeight = 700;
   static const double tapTarget = 48;
   static const double radius = 16;
   static const double cardRadius = 24;
@@ -27,7 +28,7 @@ abstract final class HomeSizes {
   static const double borderShade = 0.25;
   static const double shadowShade = 0.35;
   static const double cardShadowOpacity = 0.25;
-  static const double logoTop = 0.085;
+  static const double logoTop = 0.105;
   static const double logoHeight = 0.20;
   static const double logoWidth = 240;
   static const double logoLineHeight = 0.9;

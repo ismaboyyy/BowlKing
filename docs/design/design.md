@@ -58,8 +58,9 @@ Two fonts, bundled as assets:
 
 - Rounded corners everywhere.
 - Hard shadow, no blur, under buttons, chips and cards. A pressed button moves down and its shadow shrinks.
-- Big, chunky buttons. Every tap target is at least the platform minimum.
+- Big, chunky buttons. Every tap target is at least the platform minimum at the reference size.
 - Even spacing, on a small grid.
+- No screen scrolls, vertically or horizontally. A screen too short for its content scales down as a whole.
 
 ## Touch feedback
 

@@ -41,15 +41,14 @@ class _HomeLayout extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final height = max(constraints.maxHeight, HomeSizes.minHeight);
-      return SingleChildScrollView(
+      final width = constraints.maxWidth * height / constraints.maxHeight;
+      return FittedBox(
         child: SizedBox(
+          width: width,
           height: height,
           child: BlocBuilder<HomeCubit, HomeState>(
-            builder: (context, state) => _HomeScene(
-              height: height,
-              width: constraints.maxWidth,
-              state: state,
-            ),
+            builder: (context, state) =>
+                _HomeScene(height: height, width: width, state: state),
           ),
         ),
       );

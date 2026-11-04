@@ -7,6 +7,7 @@ import 'package:game/app/cubits/locale_cubit.dart';
 import 'package:game/app/l10n/app_localizations.dart';
 import 'package:game/app/pages/game/game_placeholder_page.dart';
 import 'package:game/app/theme/app_sizes.dart';
+import 'package:game/app/widgets/candy_card.dart';
 import 'package:game/app/widgets/lane_view.dart';
 import 'package:game/app/widgets/lane_guides_toggle.dart';
 import 'package:game/app/widgets/option_chip.dart';
@@ -123,9 +124,7 @@ void main() {
     await tester.tap(find.byType(LaneGuidesToggle));
     await tester.pump();
     expect(tester.widget<LaneView>(find.byType(LaneView)).laneGuides, isFalse);
-    final start = find.text('Start game').last;
-    await tester.ensureVisible(start);
-    await tester.tap(start);
+    await tester.tap(find.text('Start game').last);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(
@@ -141,6 +140,20 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('settings card fits above the home indicator', (tester) async {
+    const phone = Size(402, 874);
+    const notch = 62.0;
+    const homeIndicator = 34.0;
+    tester.view.padding = FakeViewPadding(
+      top: notch * tester.view.devicePixelRatio,
+      bottom: homeIndicator * tester.view.devicePixelRatio,
+    );
+    addTearDown(tester.view.resetPadding);
+    await pumpHome(tester, Language.en, size: phone);
+    final card = tester.getRect(find.byType(CandyCard));
+    expect(card.bottom, lessThanOrEqualTo(phone.height - homeIndicator));
+  });
+
   for (final size in [
     const Size(320, 568),
     const Size(390, 844),
@@ -154,13 +167,21 @@ void main() {
       await pumpHome(tester, Language.fr, size: size);
       final context = tester.element(find.byType(Scaffold));
       expect(MediaQuery.textScalerOf(context).scale(1), AppSizes.maxTextScale);
+      expect(find.byType(Scrollable), findsNothing);
+      final screen = Offset.zero & size;
+      bool onScreen(Finder finder) {
+        final rect = tester.getRect(finder);
+        return screen.intersect(rect) == rect;
+      }
+
       for (final option in find.byType(OptionChip).evaluate()) {
         final box = tester.getSize(find.byWidget(option.widget));
         expect(box.width, greaterThanOrEqualTo(48));
         expect(box.height, greaterThanOrEqualTo(48));
+        expect(onScreen(find.byWidget(option.widget)), isTrue);
       }
-      await tester.ensureVisible(find.text('Jouer').last);
-      await tester.pump();
+      expect(onScreen(find.byType(LaneGuidesToggle)), isTrue);
+      expect(onScreen(find.text('Jouer').last), isTrue);
       expect(tester.takeException(), isNull);
     });
   }
