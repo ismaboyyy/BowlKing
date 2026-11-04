@@ -8,15 +8,15 @@ import 'package:game/app/pages/home/home_state.dart';
 import 'package:game/app/theme/app_colors.dart';
 import 'package:game/app/theme/app_text_styles.dart';
 import 'package:game/app/theme/home_sizes.dart';
-import 'package:game/app/widgets/candy_panel.dart';
+import 'package:game/app/widgets/candy_card.dart';
 import 'package:game/app/widgets/lane_guides_toggle.dart';
 import 'package:game/app/widgets/option_chip.dart';
 import 'package:game/app/widgets/primary_button.dart';
 import 'package:game/domain/entities/game_settings.dart';
 import 'package:game/domain/entities/pin_layout.dart';
 
-class HomeSettingsPanel extends StatelessWidget {
-  const HomeSettingsPanel({super.key, required this.state});
+class HomeSettingsCard extends StatelessWidget {
+  const HomeSettingsCard({super.key, required this.state});
 
   final HomeState state;
 
@@ -24,7 +24,7 @@ class HomeSettingsPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
     final cubit = context.read<HomeCubit>();
-    return CandyPanel(
+    return CandyCard(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

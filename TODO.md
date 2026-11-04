@@ -149,11 +149,11 @@ Justin likes it, the team still has to confirm.
   - The glow radius also pulses, 0.5 to 0.9 (rest 0.7). Its bright center sits behind the title, so only a growing edge reads.
 - Title wave and moving stripes, both Justin's request. Both are drafts.
   - `WaveText` runs a bump over the title letters left to right: first wave after 2,500 ms, then each letter goes 1 to 1.15 over 400 ms, 50 ms apart, with a 900 ms pause.
-  - `CandyPanel(moving: true)` slides its stripes one pair every 2,000 ms.
+  - `CandyCard(moving: true)` slides its stripes one pair every 2,000 ms.
   - `WaveText` draws each letter alone, so the font's kerning is lost.
-  - Open: `WaveText` on every screen title (Throw not detected, Swing, Game over) or only here? Which panels move? Should Throw not detected pulse its glow too? Once decided, describe it in `docs/design/design.md` (and `GlowBackground`) and add the motion to the animation reference. Tune the draft values on the phone.
-- Draft sizes picked by eye from the screenshots, in `AppSizes`: title outline 3, panel stripe width 6, panel padding 20, panel shadow 6 below, gaps 16 and 32, splash logo width 260, phone icon 76 × 140. The phone drawing, the ghost rings and the stamp sizes are named constants in `no_gyroscope_page.dart`. Compare on the phone, then write the design ones in `docs/design/design.md`.
-- `CandyPanel` shadow is ink at 25% opacity so it reads as a darker shade on any background. Confirm against Home and Game over once they exist.
+  - Open: `WaveText` on every screen title (Throw not detected, Swing, Game over) or only here? Which cards move? Should Throw not detected pulse its glow too? Once decided, describe it in `docs/design/design.md` (and `GlowBackground`) and add the motion to the animation reference. Tune the draft values on the phone.
+- Draft sizes picked by eye from the screenshots, in `AppSizes`: title outline 3, card stripe width 6, card padding 20, card shadow 6 below, gaps 16 and 32, splash logo width 260, phone icon 76 × 140. The phone drawing, the ghost rings and the stamp sizes are named constants in `no_gyroscope_page.dart`. Compare on the phone, then write the design ones in `docs/design/design.md`.
+- `CandyCard` shadow is ink at 25% opacity so it reads as a darker shade on any background. Confirm against Home and Game over once they exist.
 - `GlowBackground`: top of the gradient halfway from `teal500` to `teal700`, glow centered at 37% of the height. Throw not detected shows the glow at the same height.
 - `FakeThrowDetectorRepository` draft values: a fake swing ends after 1,000 ms at 9 rad/s (`fakeSwingTime`, `fakeSwingSpeed`). Tune when Swing is built.
 - The phone icon is private to `NoGyroscopePage`, but Swing and Throw not detected draw the same phone. Extract it to `app/widgets/` when Swing is built.

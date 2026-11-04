@@ -6,7 +6,7 @@ import 'package:game/app/pages/game/game_placeholder_page.dart';
 import 'package:game/app/pages/home/home_cubit.dart';
 import 'package:game/app/pages/home/home_header.dart';
 import 'package:game/app/pages/home/home_logo.dart';
-import 'package:game/app/pages/home/home_settings_panel.dart';
+import 'package:game/app/pages/home/home_settings_card.dart';
 import 'package:game/app/pages/home/home_state.dart';
 import 'package:game/app/theme/home_sizes.dart';
 import 'package:game/app/widgets/lane_view.dart';
@@ -98,7 +98,7 @@ class _HomeScene extends StatelessWidget {
         bottom: HomeSizes.pagePadding,
         left: HomeSizes.pagePadding,
         right: HomeSizes.pagePadding,
-        child: HomeSettingsPanel(state: state),
+        child: HomeSettingsCard(state: state),
       ),
     ],
   );

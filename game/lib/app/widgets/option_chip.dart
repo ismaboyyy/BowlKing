@@ -25,7 +25,7 @@ class OptionChip extends StatelessWidget {
     onPressed: onSelected,
     color: selected
         ? AppColors.teal500
-        : AppColors.lighten(AppColors.panelFill, HomeSizes.unselectedLight),
+        : AppColors.lighten(AppColors.cardFill, HomeSizes.unselectedLight),
     borderColor: selected
         ? AppColors.darken(AppColors.teal500, HomeSizes.borderShade)
         : AppColors.darken(AppColors.lilac, HomeSizes.borderShade),

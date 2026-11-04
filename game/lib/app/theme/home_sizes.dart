@@ -7,11 +7,11 @@ abstract final class HomeSizes {
   static const double minHeight = 800;
   static const double tapTarget = 48;
   static const double radius = 16;
-  static const double panelRadius = 24;
+  static const double cardRadius = 24;
   static const double border = 3;
-  static const double panelBorder = 6;
+  static const double cardBorder = 6;
   static const double shadow = 4;
-  static const double panelShadow = 6;
+  static const double cardShadow = 6;
   static const double stripeWidth = 12;
   static const double controlHeight = 48;
   static const double buttonHeight = 62;
@@ -26,7 +26,7 @@ abstract final class HomeSizes {
   static const double unselectedLight = 0.8;
   static const double borderShade = 0.25;
   static const double shadowShade = 0.35;
-  static const double panelShadowOpacity = 0.25;
+  static const double cardShadowOpacity = 0.25;
   static const double logoTop = 0.085;
   static const double logoHeight = 0.20;
   static const double logoWidth = 240;

@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game/app/l10n/app_localizations.dart';
 import 'package:game/app/theme/home_sizes.dart';
-import 'package:game/app/widgets/candy_panel.dart';
+import 'package:game/app/widgets/candy_card.dart';
 import 'package:game/app/widgets/info_chip.dart';
 import 'package:game/app/widgets/lane_guides_toggle.dart';
 import 'package:game/app/widgets/lane_view.dart';
@@ -43,7 +43,7 @@ void main() {
                   child: Center(
                     child: SizedBox(
                       width: 300,
-                      child: CandyPanel(
+                      child: CandyCard(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
