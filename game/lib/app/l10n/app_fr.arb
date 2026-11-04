@@ -1,4 +1,18 @@
 {
   "@@locale": "fr",
+  "highScore": "Record : {score}",
+  "languageEnglish": "EN",
+  "languageFrench": "FR",
+  "selectEnglish": "Anglais",
+  "selectFrench": "Français",
+  "logoBowl": "BOWL",
+  "logoKing": "KING",
+  "laneGuides": "Guides de piste",
+  "pins": "Quilles",
+  "frames": "Frames",
+  "startGame": "Jouer",
+  "pinOption": "{count, plural, one{1 quille} other{{count} quilles}}",
+  "frameOption": "{count, plural, one{1 frame} other{{count} frames}}",
+  "optionNumber": "{count}",
   "appTitle": "BowlKing"
 }
