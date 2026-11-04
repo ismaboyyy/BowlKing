@@ -25,8 +25,8 @@
   ],
   "overrides": [
     {
-      "filename": "**/*_fr.arb",
-      "language": "fr"
+      "filename": ["**/*_fr.arb", "**/*_fr.dart"],
+      "language": "en,fr"
     }
   ],
   "words": [
@@ -69,6 +69,8 @@
     "xcworkspace",
     "clipart",
     "Rejouer",
-    "partie"
+    "partie",
+    "Jouer",
+    "Pkotlin"
   ]
 }

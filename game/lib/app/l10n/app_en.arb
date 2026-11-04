@@ -1,5 +1,23 @@
 {
   "@@locale": "en",
+  "highScore": "High score : {score}",
+  "@highScore": {"placeholders": {"score": {"type": "int"}}},
+  "languageEnglish": "EN",
+  "languageFrench": "FR",
+  "selectEnglish": "English",
+  "selectFrench": "French",
+  "logoBowl": "BOWL",
+  "logoKing": "KING",
+  "laneGuides": "Lane guides",
+  "pins": "Pins",
+  "frames": "Frames",
+  "startGame": "Start game",
+  "pinOption": "{count, plural, one{1 pin} other{{count} pins}}",
+  "@pinOption": {"placeholders": {"count": {"type": "int"}}},
+  "frameOption": "{count, plural, one{1 frame} other{{count} frames}}",
+  "@frameOption": {"placeholders": {"count": {"type": "int"}}},
+  "optionNumber": "{count}",
+  "@optionNumber": {"placeholders": {"count": {"type": "int"}}},
   "appTitle": "BowlKing",
   "@appTitle": {
     "description": "App name. Android shows it in the recent apps screen. The home screen name is set in Info.plist and AndroidManifest.xml."

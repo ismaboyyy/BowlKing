@@ -7,7 +7,7 @@ abstract final class AppColors {
   static const Color coral = Color(0xFFFE6D73);
   static const Color lilac = Color(0xFFEDC9FF);
   static const Color ink = Color(0xFF164F66);
-  static const Color panelFill = Color(0xFFF5E3FF);
+  static const Color cardFill = Color(0xFFF5E3FF);
   static const Color white = Color(0xFFFFFFFF);
   static const Color black = Color(0xFF000000);
 

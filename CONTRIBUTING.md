@@ -24,6 +24,8 @@ git branch -D <branch>
 
 Use `-D`, not `-d`: a squash merge rewrites the commits, so git sees the branch as not merged.
 
+To change a screen again after its merge, recreate its branch from the latest `main` with the same name (`git switch -c feat/home-screen origin/main`). Never reuse the old branch: its squashed commits would come back as conflicts.
+
 Name branches `<prefix>/<short-name>`. Prefixes: `feat/`, `fix/`, `docs/`, `chore/`. Example: `feat/swing-screen`.
 
 GitHub settings, set once by the repo admin (Settings > General):

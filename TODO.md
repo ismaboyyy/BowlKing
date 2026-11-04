@@ -149,11 +149,11 @@ Justin likes it, the team still has to confirm.
   - The glow radius also pulses, 0.5 to 0.9 (rest 0.7). Its bright center sits behind the title, so only a growing edge reads.
 - Title wave and moving stripes, both Justin's request. Both are drafts.
   - `WaveText` runs a bump over the title letters left to right: first wave after 2,500 ms, then each letter goes 1 to 1.15 over 400 ms, 50 ms apart, with a 900 ms pause.
-  - `CandyPanel(moving: true)` slides its stripes one pair every 2,000 ms.
+  - `CandyCard(moving: true)` slides its stripes one pair every 2,000 ms.
   - `WaveText` draws each letter alone, so the font's kerning is lost.
-  - Open: `WaveText` on every screen title (Throw not detected, Swing, Game over) or only here? Which panels move? Should Throw not detected pulse its glow too? Once decided, describe it in `docs/design/design.md` (and `GlowBackground`) and add the motion to the animation reference. Tune the draft values on the phone.
-- Draft sizes picked by eye from the screenshots, in `AppSizes`: title outline 3, panel stripe width 6, panel padding 20, panel shadow 6 below, gaps 16 and 32, splash logo width 260, phone icon 76 × 140. The phone drawing, the ghost rings and the stamp sizes are named constants in `no_gyroscope_page.dart`. Compare on the phone, then write the design ones in `docs/design/design.md`.
-- `CandyPanel` shadow is ink at 25% opacity so it reads as a darker shade on any background. Confirm against Home and Game over once they exist.
+  - Open: `WaveText` on every screen title (Throw not detected, Swing, Game over) or only here? Which cards move? Should Throw not detected pulse its glow too? Once decided, describe it in `docs/design/design.md` (and `GlowBackground`) and add the motion to the animation reference. Tune the draft values on the phone.
+- Draft sizes picked by eye from the screenshots, in `AppSizes`: title outline 3, card stripe width 6, card padding 20, card shadow 6 below, gaps 16 and 32, splash logo width 260, phone icon 76 × 140. The phone drawing, the ghost rings and the stamp sizes are named constants in `no_gyroscope_page.dart`. Compare on the phone, then write the design ones in `docs/design/design.md`.
+- `CandyCard` shadow is ink at 25% opacity so it reads as a darker shade on any background. Confirm against Home and Game over once they exist.
 - `GlowBackground`: top of the gradient halfway from `teal500` to `teal700`, glow centered at 37% of the height. Throw not detected shows the glow at the same height.
 - `FakeThrowDetectorRepository` draft values: a fake swing ends after 1,000 ms at 9 rad/s (`fakeSwingTime`, `fakeSwingSpeed`). Tune when Swing is built.
 - The phone icon is private to `NoGyroscopePage`, but Swing and Throw not detected draw the same phone. Extract it to `app/widgets/` when Swing is built.
@@ -168,3 +168,21 @@ Justin likes it, the team still has to confirm.
 - The splash screenshot hides the status bar but the app shows it (white on black). Hide it on the splash only, or keep it?
 - No gyroscope scrolls on small phones (iPhone SE: the content is taller than the screen). The screenshot has room to spare on a big phone.
 - `flutter_native_splash:create` re-indents `Info.plist` and `AndroidManifest.xml` and removes `android:screenOrientation="portrait"`. I restored both files to their committed versions, since the generator changed nothing they need. Do the same each time the generator runs.
+
+## Local Android setup
+
+- Old generated directories under `game/build` had the read-only attribute in this OneDrive workspace. Gradle could not clean assets or Kotlin classes. I cleared that attribute only on generated build directories before retrying Home compilation. Check whether OneDrive sets it again.
+- During Home review the emulator closed before the first capture. A retry with `-gpu software -no-snapshot` and Flutter's `--enable-software-rendering --no-enable-impeller` displayed Home. The cause is still unknown; compare a normal launch before keeping this workaround. Flutter warns that opting out of Impeller is deprecated.
+- Follow-up on this computer: software rendering was too slow. `-gpu host -feature -Vulkan -no-snapshot -no-boot-anim` uses the NVIDIA RTX 3060, confirmed in emulator logs. Home displays with Flutter's `--no-enable-impeller`, without `--enable-software-rendering`. A default Flutter launch stayed blank. Check this workaround again after emulator or Flutter updates; the Impeller opt-out is deprecated.
+- Android compilation on Windows failed while closing Kotlin incremental caches for four plugins. Temporary environment variables did not help. Direct Gradle options `-Pkotlin.incremental=false -Pkotlin.compiler.execution.strategy=in-process` produced the debug APK. Decide whether to keep this local workaround or investigate the cache failure before changing shared build settings.
+- The new `bowlking_pixel` emulator stopped during its first launch. A retry with `-no-snapshot -gpu software` completed boot. Confirm whether software graphics are needed on this computer.
+
+## Home screen
+
+- Home uses a teal Start game button to match the screenshot, confirmed by Jean-Nicolas. Home opens directly until the splash work is available. Shared components and locale repositories are built here. Audio stays postponed as already noted above.
+- On narrow phones, ten frame choices cannot fit in one row with the minimum touch target. Home wraps the choices, usually into two rows of five, and uses one row when there is enough width. Check this layout with the team on the emulator.
+- GitHub branch and PR overlap could not be checked: the gh CLI is not available in the terminal. Check before merging the Home work.
+- First emulator capture: the animation's pin scale was too large for Home and overlapped the logo. LaneView now scales and spaces pins for the static view without changing LaneDrawing. Home dimensions and press feedback timings are drafts matched to the screenshot; confirm them on a phone.
+- The settings card lost its bottom border on the iPhone 17 Pro simulator: Home's minimum height was 800 but the safe area is only about 778, so the bottom scrolled out of view. I lowered it to 700 (iPhone 16 has about 759, 13 mini about 728). Check on a real phone, and with large system text.
+- No screen scrolls anymore (design.md). On screens shorter than 700, Home is drawn at 700 and scaled down as a whole, so on the SE the tap targets end up around 44 instead of 48. Check on a real SE that the chips are still easy to hit.
+- The No gyroscope page on feat/splash-screen still uses a scroll view. It needs the same treatment when the splash and home work are merged.
