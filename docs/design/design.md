@@ -82,13 +82,23 @@ Values are drafts until tested on a phone.
 | Title | after 2,500 ms | a wave runs over the letters, left to right, each growing to 1.15×, then a 900 ms rest |
 | Card stripes | at once | slide along the border, one stripe pair every 2,000 ms |
 
+- Home: the logo pops in, then the screen keeps moving gently:
+
+| What | Starts | Motion |
+|---|---|---|
+| Logo | when Home shows | pops in: grows to 1.18×, then settles, in 600 ms |
+| Logo | after the pop | tilts ±3° around its resting tilt, every 3,200 ms |
+| Start game | at once | grows to 1.04× and back, every 1,600 ms, while enabled |
+| Chip | when selected | pops to 1.1× and back, in 200 ms |
+| Card stripes | at once | slide along the border, one stripe pair every 2,000 ms |
+
 ## Components
 
 Built once and reused on every screen. They contain no business logic.
 
 | Component | Description |
 |---|---|
-| `PrimaryButton` | Teal button. Main action on every screen. |
+| `PrimaryButton` | Teal button. Main action on every screen. It can pulse (`pulsing`), off by default. |
 | `SecondaryButton` | Coral button. Only used for Home. |
 | `InfoChip` | Teal pill with white text (high score, frame and ball). |
 | `OptionChip` | Selectable chip: teal when selected, white when not. |
@@ -98,4 +108,4 @@ Built once and reused on every screen. They contain no business logic.
 | `WaveText` | Outlined title text with a wave running over its letters, left to right. Lines break between words. |
 | `SkyBackground` | Sky gradient, hills and drifting clouds. |
 | `GlowBackground` | Teal gradient with a light glow behind the title, no clouds or hills. Used for No gyroscope and Throw not detected. The glow can pulse (`pulsing`), off by default. |
-| `LaneView` | Lane, pins and ball, drawn in code. |
+| `LaneView` | Lane, pins and ball, drawn in code. With lane guides on, it adds the dotted center line and white bumpers along both gutters. |

@@ -30,6 +30,7 @@ class _LanePainter extends CustomPainter {
     final drawing = LaneDrawing(size);
     drawing.paintLane(canvas);
     if (laneGuides) {
+      drawing.paintBumpers(canvas);
       final paint = Paint()..color = AppColors.coral;
       for (
         var along = HomeSizes.guideStart;

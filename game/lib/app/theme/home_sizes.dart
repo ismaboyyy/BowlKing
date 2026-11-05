@@ -33,6 +33,12 @@ abstract final class HomeSizes {
   static const double logoWidth = 240;
   static const double logoLineHeight = 0.9;
   static const double logoTilt = -0.035;
+  static const double logoPopOvershoot = 1.18;
+  static const Duration logoPopDuration = Duration(milliseconds: 600);
+  // In radians, about 3 degrees each side of the resting tilt.
+  static const double logoSway = 0.052;
+  // Half a sway: one side to the other.
+  static const Duration logoSwayHalf = Duration(milliseconds: 1_600);
   static const double laneTop = 0.31;
   static const double laneHeight = 0.43;
   static const double laneWidth = 1.3;
@@ -79,5 +85,10 @@ abstract final class HomeSizes {
   // Common multiple of the six drift periods keeps the loop continuous.
   static const Duration cloudCycle = Duration(milliseconds: 652_080_000);
   static const Duration pressDuration = Duration(milliseconds: 80);
+  // Half of the Start button pulse: grow, then shrink back the same time.
+  static const Duration pulseHalf = Duration(milliseconds: 800);
+  static const double pulseGrowth = 0.04;
+  static const Duration chipPopDuration = Duration(milliseconds: 200);
+  static const double chipPopGrowth = 0.1;
   static const Duration toggleDuration = Duration(milliseconds: 160);
 }

@@ -15,6 +15,7 @@ import 'package:game/app/widgets/candy_card.dart';
 import 'package:game/app/widgets/lane_view.dart';
 import 'package:game/app/widgets/lane_guides_toggle.dart';
 import 'package:game/app/widgets/option_chip.dart';
+import 'package:game/app/widgets/primary_button.dart';
 import 'package:game/domain/entities/game_settings.dart';
 import 'package:game/domain/entities/language.dart';
 import 'package:game/domain/entities/throw_detection.dart';
@@ -178,6 +179,11 @@ void main() {
       expect(find.text(text.highScore(128)), findsWidgets);
       expect(find.text(text.startGame), findsWidgets);
       expect(find.text(text.laneGuides), findsOneWidget);
+      expect(tester.widget<CandyCard>(find.byType(CandyCard)).moving, isTrue);
+      expect(
+        tester.widget<PrimaryButton>(find.byType(PrimaryButton)).pulsing,
+        isTrue,
+      );
       expect(tester.takeException(), isNull);
     });
   }

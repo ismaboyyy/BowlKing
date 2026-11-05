@@ -1,6 +1,6 @@
 # Gameplay
 
-The game rules of BowlKing. The settings change only how many pins stand and how many frames are played. Every other rule is standard bowling.
+The game rules of BowlKing. The settings change how many pins stand and how many frames are played. With lane guides on, bumpers line both gutters, so the ball can't end in a gutter. Every other rule is standard bowling.
 
 ## Scoring
 
