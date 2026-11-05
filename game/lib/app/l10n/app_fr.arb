@@ -14,5 +14,7 @@
   "pinOption": "{count, plural, one{1 quille} other{{count} quilles}}",
   "frameOption": "{count, plural, one{1 frame} other{{count} frames}}",
   "optionNumber": "{count}",
-  "appTitle": "BowlKing"
+  "appTitle": "BowlKing",
+  "noGyroscopeTitle": "Aucun gyroscope trouvé...",
+  "noGyroscopeMessage": "Ce jeu détecte ton lancer avec le gyroscope du téléphone. Cet appareil n'en détecte aucun, donc le jeu ne peut pas être joué ici..."
 }

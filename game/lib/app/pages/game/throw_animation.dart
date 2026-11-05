@@ -10,7 +10,7 @@ import 'package:game/domain/entities/pin_layout.dart';
 /// Each from 0 (left edge) to 1 (right edge).
 typedef BallLine = ({double start, double end});
 
-const Duration throwDuration = Duration(milliseconds: 3200);
+const Duration throwDuration = Duration(milliseconds: 3_200);
 
 const double _rollEnd = 0.40;
 const double _ballFadeEnd = 0.47;
@@ -21,7 +21,11 @@ const double _slideEnd = 0.86;
 const double _pinFadeEnd = 0.92;
 const double _heroAt = 0.44;
 
-const double _rowDelay = 70 / 3200;
+const Duration _rowDelay = Duration(milliseconds: 70);
+
+/// [_rowDelay] on the controller's 0 to 1 scale.
+final double _rowShift =
+    _rowDelay.inMilliseconds / throwDuration.inMilliseconds;
 
 const double _ballStartAlong = 0.06;
 const double _ballFadeAlong = 0.95;
@@ -284,7 +288,7 @@ class _ThrowPainter extends CustomPainter {
 
   void _paintPin(Canvas canvas, LaneDrawing lane, PinSpot pin, double t) {
     final side = lane.acrossOf(pin) >= ballLine.end ? 1.0 : -1.0;
-    final local = t - pin.row * _rowDelay;
+    final local = t - pin.row * _rowShift;
     if (!knockedPins.contains(pin.number)) {
       lane.paintPin(canvas, pin, angle: side * _wobbleAt(pin, local));
       return;

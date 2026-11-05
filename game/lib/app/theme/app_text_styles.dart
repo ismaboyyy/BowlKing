@@ -27,7 +27,7 @@ abstract final class AppTextStyles {
   static const TextStyle body = TextStyle(
     fontFamily: _fredoka,
     fontWeight: FontWeight.w700,
-    fontSize: 16,
+    fontSize: 20,
   );
   static const TextStyle caption = TextStyle(
     fontFamily: _fredoka,

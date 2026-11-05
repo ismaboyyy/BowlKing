@@ -73,4 +73,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appTitle => 'BowlKing';
+
+  @override
+  String get noGyroscopeTitle => 'No gyroscope found...';
+
+  @override
+  String get noGyroscopeMessage =>
+      'This game detects your throw with the phone\'s gyroscope. This device doesn\'t detect one, so the game can\'t be played here...';
 }

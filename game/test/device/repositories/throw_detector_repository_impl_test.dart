@@ -36,7 +36,7 @@ final GyroscopeReading _weakSwing = GyroscopeReading(
 );
 
 const Duration _shortWait = Duration(milliseconds: 30);
-const Duration _longWait = Duration(seconds: 10);
+const Duration _longWait = Duration(milliseconds: 10_000);
 
 void main() {
   late _FakeGyroscopeDataSource dataSource;

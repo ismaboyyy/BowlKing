@@ -187,6 +187,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'BowlKing'**
   String get appTitle;
+
+  /// Title of the No gyroscope screen, shown when the phone has no gyroscope.
+  ///
+  /// In en, this message translates to:
+  /// **'No gyroscope found...'**
+  String get noGyroscopeTitle;
+
+  /// Explanation in the card of the No gyroscope screen.
+  ///
+  /// In en, this message translates to:
+  /// **'This game detects your throw with the phone\'s gyroscope. This device doesn\'t detect one, so the game can\'t be played here...'**
+  String get noGyroscopeMessage;
 }
 
 class _AppLocalizationsDelegate

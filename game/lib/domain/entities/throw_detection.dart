@@ -11,9 +11,9 @@ const double backswingThreshold = 3.0;
 const double forwardThreshold = 5.0;
 
 /// From the backswing peak to the forward peak.
-const Duration swingWindow = Duration(milliseconds: 1200);
+const Duration swingWindow = Duration(milliseconds: 1_200);
 
-const Duration swingTimeout = Duration(seconds: 5);
+const Duration swingTimeout = Duration(milliseconds: 5_000);
 
 /// Longest gap between readings, far above the sampling period.
 const Duration readingWindow = Duration(milliseconds: 500);

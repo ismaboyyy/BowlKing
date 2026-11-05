@@ -6,6 +6,10 @@ import 'package:game/app/app.dart';
 import 'package:game/app/cubits/locale_cubit.dart';
 import 'package:game/app/l10n/app_localizations.dart';
 import 'package:game/app/pages/game/game_placeholder_page.dart';
+import 'package:game/app/pages/home/home_page.dart';
+import 'package:game/app/pages/no_gyroscope/no_gyroscope_page.dart';
+import 'package:game/app/pages/splash/splash_cubit.dart';
+import 'package:game/app/pages/splash/splash_page.dart';
 import 'package:game/app/theme/app_sizes.dart';
 import 'package:game/app/widgets/candy_card.dart';
 import 'package:game/app/widgets/lane_view.dart';
@@ -13,10 +17,27 @@ import 'package:game/app/widgets/lane_guides_toggle.dart';
 import 'package:game/app/widgets/option_chip.dart';
 import 'package:game/domain/entities/game_settings.dart';
 import 'package:game/domain/entities/language.dart';
+import 'package:game/domain/entities/throw_detection.dart';
 import 'package:game/domain/repositories/device_locale_repository.dart';
 import 'package:game/domain/repositories/high_score_repository.dart';
 import 'package:game/domain/repositories/locale_repository.dart';
+import 'package:game/domain/repositories/throw_detector_repository.dart';
 import 'package:game/domain/usecases/resolve_locale.dart';
+
+class FakeThrowDetectorRepository implements ThrowDetectorRepository {
+  FakeThrowDetectorRepository({this.found = true});
+
+  final bool found;
+
+  @override
+  Future<bool> hasGyroscope() async => found;
+
+  @override
+  Future<ThrowDetection> detectThrow() => throw UnimplementedError();
+
+  @override
+  void cancelDetection() {}
+}
 
 class FakeHighScoreRepository implements HighScoreRepository {
   int score = 0;
@@ -63,10 +84,14 @@ class FakeDeviceLocaleRepository implements DeviceLocaleRepository {
   Language? readDeviceLanguage() => language;
 }
 
+/// Long enough for the page transition; No gyroscope never settles.
+const Duration _transition = Duration(milliseconds: 1_000);
+
 void main() {
-  Future<LocaleCubit> pumpHome(
+  Future<LocaleCubit> pumpApp(
     WidgetTester tester,
     Language language, {
+    bool gyroscopeFound = true,
     Size size = const Size(390, 844),
   }) async {
     await tester.binding.setSurfaceSize(size);
@@ -77,9 +102,9 @@ void main() {
       repository,
     );
     addTearDown(cubit.close);
-    await cubit.resolve();
     await tester.pumpWidget(
       App(
+        throwDetector: FakeThrowDetectorRepository(found: gyroscopeFound),
         localeCubit: cubit,
         highScoreRepository: FakeHighScoreRepository()..score = 128,
       ),
@@ -87,6 +112,62 @@ void main() {
     await tester.pump();
     return cubit;
   }
+
+  Future<void> finishSplash(WidgetTester tester) async {
+    await tester.pump(splashDuration);
+    await tester.pump();
+    await tester.pump(_transition);
+  }
+
+  Future<LocaleCubit> pumpHome(
+    WidgetTester tester,
+    Language language, {
+    Size size = const Size(390, 844),
+  }) async {
+    final cubit = await pumpApp(tester, language, size: size);
+    await finishSplash(tester);
+    return cubit;
+  }
+
+  group('Splash', () {
+    for (final language in Language.values) {
+      testWidgets('shows the resolved language ${language.name}', (
+        tester,
+      ) async {
+        await pumpApp(tester, language);
+
+        final context = tester.element(find.byType(SplashPage));
+        expect(AppLocalizations.of(context).localeName, language.name);
+        await finishSplash(tester);
+      });
+    }
+
+    testWidgets('caps large system text', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpApp(tester, Language.en);
+
+      final context = tester.element(find.byType(SplashPage));
+      expect(MediaQuery.textScalerOf(context).scale(1), AppSizes.maxTextScale);
+      await finishSplash(tester);
+    });
+
+    testWidgets('goes to Home with a gyroscope', (tester) async {
+      await pumpApp(tester, Language.en);
+      await finishSplash(tester);
+
+      expect(find.byType(HomePage), findsOneWidget);
+      expect(find.byType(SplashPage), findsNothing);
+    });
+
+    testWidgets('goes to No gyroscope without one', (tester) async {
+      await pumpApp(tester, Language.en, gyroscopeFound: false);
+      await finishSplash(tester);
+
+      expect(find.byType(NoGyroscopePage), findsOneWidget);
+      expect(find.byType(SplashPage), findsNothing);
+    });
+  });
 
   for (final language in Language.values) {
     testWidgets('Home is localized in ${language.name}', (tester) async {
