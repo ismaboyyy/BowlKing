@@ -26,6 +26,8 @@ Use `-D`, not `-d`: a squash merge rewrites the commits, so git sees the branch 
 
 To change a screen again after its merge, recreate its branch from the latest `main` with the same name (`git switch -c feat/home-screen origin/main`). Never reuse the old branch: its squashed commits would come back as conflicts.
 
+Keep your clone in sync. Before you start work, run `git fetch --prune`, then `git branch -vv`. A branch marked `gone` was merged and deleted on GitHub: delete it locally with `git branch -D <branch>`. Branches you never pushed have no remote and are never marked `gone`.
+
 Name branches `<prefix>/<short-name>`. Prefixes: `feat/`, `fix/`, `docs/`, `chore/`. Example: `feat/swing-screen`.
 
 GitHub settings, set once by the repo admin (Settings > General):
