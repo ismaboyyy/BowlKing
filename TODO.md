@@ -139,7 +139,8 @@ Justin likes it, the team still has to confirm.
 
 ### Splash and No gyroscope
 
-- Audio is wired: the jingle at launch, then `background.mp3` loops and pauses in the background. No gyroscope plays its sound, and Home plays the chip and button sounds. The throw, Result, Swing and Game over sounds wait for their screens (`Sound` already has them). The splash lasts 2,460 ms and the jingle 2,090 ms, so the music starts just before Home. To check on a real phone: the silent switch mutes everything, and the music volume against the effects.
+- Audio is wired: the jingle starts when the splash logo appears, then `background.mp3` loops and pauses in the background. No gyroscope plays its sound, and Home plays the chip and button sounds. The throw, Result, Swing and Game over sounds wait for their screens (`Sound` already has them). The jingle lasts 2,088 ms and I made the logo stay 2,300 ms, so it leaves just after the jingle ends. To check on a real phone: the silent switch mutes everything.
+- Volumes: the effects are at 0.4 and the music at 1, picked by ear on the simulator (`soundVolume` and `musicVolume`, from 0 to 1). We need to tune them together on a real phone.
 - The No gyroscope animation plays once and holds on the stamped frame (Justin's call). The reference loops and fades the stamp out, for review only.
 - Idle animation after the stamp lands: Justin asked for it, beyond the reference.
   - The stamp pulses 1 to 1.06 every 1,600 ms.

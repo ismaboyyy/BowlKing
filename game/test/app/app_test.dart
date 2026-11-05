@@ -195,7 +195,36 @@ void main() {
 
       expect(find.byType(NoGyroscopePage), findsOneWidget);
       expect(find.byType(SplashPage), findsNothing);
-      expect(audio.played, [Sound.noGyroscope]);
+      expect(audio.played, [Sound.splash, Sound.noGyroscope]);
+    });
+
+    testWidgets('plays the jingle when the logo appears', (tester) async {
+      await pumpApp(tester, Language.en);
+      expect(audio.played, isEmpty);
+
+      await tester.pump(logoDelay);
+      expect(audio.played, [Sound.splash]);
+      await finishSplash(tester);
+    });
+
+    testWidgets('the logo is gone before the next page fades in', (
+      tester,
+    ) async {
+      await pumpApp(tester, Language.en);
+      await tester.pump(splashDuration - const Duration(milliseconds: 1));
+
+      final logo = tester.widget<Opacity>(
+        find.descendant(
+          of: find.byType(SplashPage),
+          matching: find.byType(Opacity),
+        ),
+      );
+      expect(logo.opacity, 0);
+      await finishSplash(tester);
+    });
+
+    test('the logo stays a little longer than the jingle', () {
+      expect(splashDuration - logoDelay, greaterThan(jingleLength));
     });
   });
 
@@ -203,7 +232,7 @@ void main() {
     tester,
   ) async {
     await pumpHome(tester, Language.en);
-    expect(audio.played, isEmpty);
+    audio.played.clear();
 
     await tester.tap(find.byKey(const ValueKey('pins-3')));
     await tester.tap(find.byKey(const ValueKey('frames-2')));

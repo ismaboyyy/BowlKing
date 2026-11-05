@@ -2,7 +2,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:game/app/pages/splash/splash_state.dart';
 import 'package:game/domain/repositories/throw_detector_repository.dart';
 
-const Duration splashDuration = Duration(milliseconds: 2_460);
+const Duration jingleLength = Duration(milliseconds: 2_088);
+const Duration splashDuration = Duration(milliseconds: 3_000);
 
 class SplashCubit extends Cubit<SplashState> {
   SplashCubit({

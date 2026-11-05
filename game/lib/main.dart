@@ -40,8 +40,7 @@ Future<void> main() async {
     ResolveLocale(localeRepository, deviceLocaleRepository),
     localeRepository,
   );
-  final audioCubit = AudioCubit(AudioRepositoryImpl(AudioDataSource()))
-    ..start();
+  final audioCubit = AudioCubit(AudioRepositoryImpl(AudioDataSource()));
 
   runApp(
     App(

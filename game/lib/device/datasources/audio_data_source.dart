@@ -15,21 +15,21 @@ class AudioDataSource {
   );
 
   /// Completes when the sound has finished, or after [_maxSoundLength].
-  Future<void> play(String path) async {
+  Future<void> play(String path, double volume) async {
     await _ready();
     final player = _players.putIfAbsent(path, AudioPlayer.new);
     final finished = player.onPlayerComplete.timeout(_maxSoundLength).first;
     await player.stop();
-    await player.play(AssetSource(path));
+    await player.play(AssetSource(path), volume: volume);
     await finished;
   }
 
   Future<void> stop(String path) async => _players[path]?.stop();
 
-  Future<void> loop(String path) async {
+  Future<void> loop(String path, double volume) async {
     await _ready();
     await _loop.setReleaseMode(ReleaseMode.loop);
-    await _loop.play(AssetSource(path));
+    await _loop.play(AssetSource(path), volume: volume);
   }
 
   Future<void> pauseLoop() => _loop.pause();

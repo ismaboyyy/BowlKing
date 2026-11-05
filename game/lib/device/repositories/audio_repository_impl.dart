@@ -23,19 +23,24 @@ const Map<Sound, String> soundFiles = {
 
 const String musicFile = 'music/background.mp3';
 
+// From 0 (silent) to 1 (full volume).
+const double soundVolume = 0.4;
+const double musicVolume = 1;
+
 class AudioRepositoryImpl implements AudioRepository {
   const AudioRepositoryImpl(this._dataSource);
 
   final AudioDataSource _dataSource;
 
   @override
-  Future<void> play(Sound sound) => _dataSource.play(soundFiles[sound]!);
+  Future<void> play(Sound sound) =>
+      _dataSource.play(soundFiles[sound]!, soundVolume);
 
   @override
   Future<void> stop(Sound sound) => _dataSource.stop(soundFiles[sound]!);
 
   @override
-  Future<void> startMusic() => _dataSource.loop(musicFile);
+  Future<void> startMusic() => _dataSource.loop(musicFile, musicVolume);
 
   @override
   Future<void> pauseMusic() => _dataSource.pauseLoop();
