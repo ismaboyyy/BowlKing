@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:game/app/cubits/audio_cubit.dart';
 import 'package:game/app/cubits/locale_cubit.dart';
 import 'package:game/app/pages/home/home_cubit.dart';
 import 'package:game/app/pages/home/home_page.dart';
@@ -11,6 +12,7 @@ import 'package:game/app/pages/splash/splash_cubit.dart';
 import 'package:game/app/pages/splash/splash_state.dart';
 import 'package:game/app/theme/app_colors.dart';
 import 'package:game/app/theme/app_sizes.dart';
+import 'package:game/domain/entities/sound.dart';
 import 'package:game/domain/repositories/high_score_repository.dart';
 import 'package:game/domain/repositories/throw_detector_repository.dart';
 
@@ -106,6 +108,9 @@ class SplashPage extends StatelessWidget {
       SplashNoGyroscope() => const NoGyroscopePage(),
     };
     if (next == null) return;
+    if (state is SplashNoGyroscope) {
+      context.read<AudioCubit>().play(Sound.noGyroscope);
+    }
     Navigator.of(context).pushAndRemoveUntil(
       PageRouteBuilder<void>(
         transitionDuration: _fadeDuration,

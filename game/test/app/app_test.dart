@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game/app/app.dart';
+import 'package:game/app/cubits/audio_cubit.dart';
 import 'package:game/app/cubits/locale_cubit.dart';
 import 'package:game/app/l10n/app_localizations.dart';
 import 'package:game/app/pages/game/game_placeholder_page.dart';
@@ -18,7 +19,9 @@ import 'package:game/app/widgets/option_chip.dart';
 import 'package:game/app/widgets/primary_button.dart';
 import 'package:game/domain/entities/game_settings.dart';
 import 'package:game/domain/entities/language.dart';
+import 'package:game/domain/entities/sound.dart';
 import 'package:game/domain/entities/throw_detection.dart';
+import 'package:game/domain/repositories/audio_repository.dart';
 import 'package:game/domain/repositories/device_locale_repository.dart';
 import 'package:game/domain/repositories/high_score_repository.dart';
 import 'package:game/domain/repositories/locale_repository.dart';
@@ -85,10 +88,31 @@ class FakeDeviceLocaleRepository implements DeviceLocaleRepository {
   Language? readDeviceLanguage() => language;
 }
 
+class FakeAudioRepository implements AudioRepository {
+  final List<Sound> played = [];
+
+  @override
+  Future<void> play(Sound sound) async => played.add(sound);
+
+  @override
+  Future<void> stop(Sound sound) async {}
+
+  @override
+  Future<void> startMusic() async {}
+
+  @override
+  Future<void> pauseMusic() async {}
+
+  @override
+  Future<void> resumeMusic() async {}
+}
+
 /// Long enough for the page transition; No gyroscope never settles.
 const Duration _transition = Duration(milliseconds: 1_000);
 
 void main() {
+  late FakeAudioRepository audio;
+
   Future<LocaleCubit> pumpApp(
     WidgetTester tester,
     Language language, {
@@ -103,10 +127,14 @@ void main() {
       repository,
     );
     addTearDown(cubit.close);
+    audio = FakeAudioRepository();
+    final audioCubit = AudioCubit(audio);
+    addTearDown(audioCubit.close);
     await tester.pumpWidget(
       App(
         throwDetector: FakeThrowDetectorRepository(found: gyroscopeFound),
         localeCubit: cubit,
+        audioCubit: audioCubit,
         highScoreRepository: FakeHighScoreRepository()..score = 128,
       ),
     );
@@ -167,7 +195,32 @@ void main() {
 
       expect(find.byType(NoGyroscopePage), findsOneWidget);
       expect(find.byType(SplashPage), findsNothing);
+      expect(audio.played, [Sound.noGyroscope]);
     });
+  });
+
+  testWidgets('Home plays a sound for each chip, toggle and button', (
+    tester,
+  ) async {
+    await pumpHome(tester, Language.en);
+    expect(audio.played, isEmpty);
+
+    await tester.tap(find.byKey(const ValueKey('pins-3')));
+    await tester.tap(find.byKey(const ValueKey('frames-2')));
+    await tester.tap(find.text('FR'));
+    await tester.pump();
+    await tester.tap(find.byType(LaneGuidesToggle));
+    await tester.tap(find.byType(PrimaryButton));
+    await tester.pump();
+
+    expect(audio.played, [
+      Sound.chipSelect,
+      Sound.chipSelect,
+      Sound.chipSelect,
+      Sound.buttonTap,
+      Sound.buttonTap,
+    ]);
+    await tester.pump(const Duration(milliseconds: 400));
   });
 
   for (final language in Language.values) {
