@@ -7,6 +7,7 @@ import 'package:game/app/theme/app_colors.dart';
 import 'package:game/app/theme/app_sizes.dart';
 import 'package:game/app/theme/app_text_styles.dart';
 import 'package:game/app/widgets/candy_card.dart';
+import 'package:game/app/widgets/fit_content.dart';
 import 'package:game/app/widgets/glow_background.dart';
 import 'package:game/app/widgets/wave_text.dart';
 
@@ -77,34 +78,39 @@ class NoGyroscopePage extends StatelessWidget {
       body: GlowBackground(
         pulsing: true,
         child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSizes.screenPadding),
-            child: Column(
-              children: [
-                const SizedBox(height: AppSizes.gapLarge),
-                const _MissingSensorIcon(),
-                const SizedBox(height: AppSizes.gapLarge),
-                WaveText(
-                  l10n.noGyroscopeTitle,
-                  style: AppTextStyles.title,
-                  color: AppColors.yellow,
-                  outlineColor: AppColors.ink,
-                  outlineWidth: AppSizes.titleOutline,
-                  shadowColor: AppColors.ink,
-                  shadowOffset: AppSizes.textShadow,
-                ),
-                const SizedBox(height: AppSizes.gapSmall),
-                CandyCard(
-                  moving: true,
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: Text(
-                      l10n.noGyroscopeMessage,
-                      style: AppTextStyles.body.copyWith(color: AppColors.ink),
+          child: FitContent(
+            child: Padding(
+              padding: const EdgeInsets.all(AppSizes.screenPadding),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const SizedBox(height: AppSizes.gapLarge),
+                  const _MissingSensorIcon(),
+                  const SizedBox(height: AppSizes.gapLarge),
+                  WaveText(
+                    l10n.noGyroscopeTitle,
+                    style: AppTextStyles.title,
+                    color: AppColors.yellow,
+                    outlineColor: AppColors.ink,
+                    outlineWidth: AppSizes.titleOutline,
+                    shadowColor: AppColors.ink,
+                    shadowOffset: AppSizes.textShadow,
+                  ),
+                  const SizedBox(height: AppSizes.gapSmall),
+                  CandyCard(
+                    moving: true,
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: Text(
+                        l10n.noGyroscopeMessage,
+                        style: AppTextStyles.body.copyWith(
+                          color: AppColors.ink,
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

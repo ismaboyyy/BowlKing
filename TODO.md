@@ -166,7 +166,7 @@ Justin likes it, the team still has to confirm.
   - My recommendation: none. Vibrations mean throw feedback (one buzz detected, two not detected), the player is looking at the screen here, and `no-gyroscope.mp3` already marks the moment.
   - If we want it: one short sharp tap when the stamp lands, never two pulses (that reads as "throw not detected"). Cost: a `HapticsRepository` method, `docs/specs.md` and `docs/design/design.md` (Touch feedback), a test.
 - The splash screenshot hides the status bar but the app shows it (white on black). Hide it on the splash only, or keep it?
-- No gyroscope scrolls on small phones (iPhone SE: the content is taller than the screen). The screenshot has room to spare on a big phone.
+- No gyroscope no longer scrolls on small phones. When the content is taller than the screen (iPhone SE, large text), the whole page scales down. Check on a real SE that the message is still easy to read.
 - `flutter_native_splash:create` re-indents `Info.plist` and `AndroidManifest.xml` and removes `android:screenOrientation="portrait"`. I restored both files to their committed versions, since the generator changed nothing they need. Do the same each time the generator runs.
 
 ## Local Android setup
@@ -185,4 +185,3 @@ Justin likes it, the team still has to confirm.
 - First emulator capture: the animation's pin scale was too large for Home and overlapped the logo. LaneView now scales and spaces pins for the static view without changing LaneDrawing. Home dimensions and press feedback timings are drafts matched to the screenshot; confirm them on a phone.
 - The settings card lost its bottom border on the iPhone 17 Pro simulator: Home's minimum height was 800 but the safe area is only about 778, so the bottom scrolled out of view. I lowered it to 700 (iPhone 16 has about 759, 13 mini about 728). Check on a real phone, and with large system text.
 - No screen scrolls anymore (design.md). On screens shorter than 700, Home is drawn at 700 and scaled down as a whole, so on the SE the tap targets end up around 44 instead of 48. Check on a real SE that the chips are still easy to hit.
-- The No gyroscope page on feat/splash-screen still uses a scroll view. It needs the same treatment when the splash and home work are merged.

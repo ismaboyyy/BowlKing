@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:game/app/pages/game/game_placeholder_page.dart';
@@ -9,6 +7,7 @@ import 'package:game/app/pages/home/home_logo.dart';
 import 'package:game/app/pages/home/home_settings_card.dart';
 import 'package:game/app/pages/home/home_state.dart';
 import 'package:game/app/theme/home_sizes.dart';
+import 'package:game/app/widgets/fit_screen.dart';
 import 'package:game/app/widgets/lane_view.dart';
 import 'package:game/app/widgets/sky_background.dart';
 import 'package:game/domain/entities/pin_layout.dart';
@@ -38,21 +37,12 @@ class _HomeLayout extends StatelessWidget {
   const _HomeLayout();
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final height = max(constraints.maxHeight, HomeSizes.minHeight);
-      final width = constraints.maxWidth * height / constraints.maxHeight;
-      return FittedBox(
-        child: SizedBox(
-          width: width,
-          height: height,
-          child: BlocBuilder<HomeCubit, HomeState>(
-            builder: (context, state) =>
-                _HomeScene(height: height, width: width, state: state),
-          ),
-        ),
-      );
-    },
+  Widget build(BuildContext context) => FitScreen(
+    minHeight: HomeSizes.minHeight,
+    builder: (context, size) => BlocBuilder<HomeCubit, HomeState>(
+      builder: (context, state) =>
+          _HomeScene(height: size.height, width: size.width, state: state),
+    ),
   );
 }
 
