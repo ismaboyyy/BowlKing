@@ -108,4 +108,4 @@ Built once and reused on every screen. They contain no business logic.
 | `WaveText` | Outlined title text with a wave running over its letters, left to right. Lines break between words. |
 | `SkyBackground` | Sky gradient, hills and drifting clouds. |
 | `GlowBackground` | Teal gradient with a light glow behind the title, no clouds or hills. Used for No gyroscope and Throw not detected. The glow can pulse (`pulsing`), off by default. |
-| `LaneView` | Lane, pins and ball, drawn in code. |
+| `LaneView` | Lane, pins and ball, drawn in code. With lane guides on, it adds the dotted center line and white bumpers along both gutters. |

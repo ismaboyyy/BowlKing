@@ -166,4 +166,30 @@ void main() {
       }
     }
   });
+
+  testWidgets('lane repaints when the guides and bumpers change', (
+    tester,
+  ) async {
+    CustomPainter painter({required bool guides}) => tester
+        .widget<CustomPaint>(
+          find.descendant(
+            of: find.byType(LaneView),
+            matching: find.byType(CustomPaint),
+          ),
+        )
+        .painter!;
+    Future<void> pumpLane({required bool guides}) => tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: LaneView(pins: PinLayout(10), laneGuides: guides),
+        ),
+      ),
+    );
+
+    await pumpLane(guides: false);
+    final withoutGuides = painter(guides: false);
+    await pumpLane(guides: true);
+
+    expect(painter(guides: true).shouldRepaint(withoutGuides), isTrue);
+  });
 }
