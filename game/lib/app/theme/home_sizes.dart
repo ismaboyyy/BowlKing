@@ -33,6 +33,12 @@ abstract final class HomeSizes {
   static const double logoWidth = 240;
   static const double logoLineHeight = 0.9;
   static const double logoTilt = -0.035;
+  static const double logoPopOvershoot = 1.18;
+  static const Duration logoPopDuration = Duration(milliseconds: 600);
+  // In radians, about 3 degrees each side of the resting tilt.
+  static const double logoSway = 0.052;
+  // Half a sway: one side to the other.
+  static const Duration logoSwayHalf = Duration(milliseconds: 1_600);
   static const double laneTop = 0.31;
   static const double laneHeight = 0.43;
   static const double laneWidth = 1.3;

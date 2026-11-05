@@ -82,6 +82,16 @@ Values are drafts until tested on a phone.
 | Title | after 2,500 ms | a wave runs over the letters, left to right, each growing to 1.15×, then a 900 ms rest |
 | Card stripes | at once | slide along the border, one stripe pair every 2,000 ms |
 
+- Home: the logo pops in, then the screen keeps moving gently:
+
+| What | Starts | Motion |
+|---|---|---|
+| Logo | when Home shows | pops in: grows to 1.18×, then settles, in 600 ms |
+| Logo | after the pop | tilts ±3° around its resting tilt, every 3,200 ms |
+| Start game | at once | grows to 1.04× and back, every 1,600 ms, while enabled |
+| Chip | when selected | pops to 1.1× and back, in 200 ms |
+| Card stripes | at once | slide along the border, one stripe pair every 2,000 ms |
+
 ## Components
 
 Built once and reused on every screen. They contain no business logic.
