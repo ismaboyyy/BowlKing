@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:game/app/app.dart';
 import 'package:game/app/cubits/locale_cubit.dart';
 import 'package:game/data/datasources/preferences_data_source.dart';
+import 'package:game/data/repositories/high_score_repository_impl.dart';
 import 'package:game/data/repositories/locale_repository_impl.dart';
 import 'package:game/device/datasources/gyroscope_data_source.dart';
 import 'package:game/device/datasources/system_locale_data_source.dart';
@@ -27,22 +28,22 @@ Future<void> main() async {
   final ThrowDetectorRepository throwDetector = _fakeGyroscope
       ? FakeThrowDetectorRepository(detects: _fakeThrowDetection)
       : ThrowDetectorRepositoryImpl(GyroscopeDataSource());
-  final localeCubit = LocaleCubit(
-    ResolveLocale(
-      localeRepository: LocaleRepositoryImpl(PreferencesDataSource()),
-      deviceLocaleRepository: const DeviceLocaleRepositoryImpl(
-        SystemLocaleDataSource(),
-      ),
-    ),
+  final preferences = PreferencesDataSource();
+  final localeRepository = LocaleRepositoryImpl(preferences);
+  final deviceLocaleRepository = DeviceLocaleRepositoryImpl(
+    const SystemLocaleDataSource(),
   );
-  final languageSet = localeCubit.resolve();
+  final localeCubit = LocaleCubit(
+    ResolveLocale(localeRepository, deviceLocaleRepository),
+    localeRepository,
+  );
   // TODO: start the jingle, then the background music, once audio exists.
 
   runApp(
     App(
       throwDetector: throwDetector,
       localeCubit: localeCubit,
-      languageSet: languageSet,
+      highScoreRepository: HighScoreRepositoryImpl(preferences),
     ),
   );
 }

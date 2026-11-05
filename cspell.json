@@ -25,11 +25,7 @@
   ],
   "overrides": [
     {
-      "filename": "**/*_fr.arb",
-      "language": "fr"
-    },
-    {
-      "filename": "**/app_localizations_fr.dart",
+      "filename": ["**/*_fr.arb", "**/*_fr.dart"],
       "language": "en,fr"
     }
   ],
@@ -59,6 +55,9 @@
     "startuml",
     "enduml",
     "skinparam",
+    "linetype",
+    "nodesep",
+    "ranksep",
     "audioplayers",
     "MVVM",
     "endlegend",
@@ -70,6 +69,8 @@
     "xcworkspace",
     "clipart",
     "Rejouer",
-    "partie"
+    "partie",
+    "Jouer",
+    "Pkotlin"
   ]
 }

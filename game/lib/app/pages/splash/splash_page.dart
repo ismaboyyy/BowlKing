@@ -3,12 +3,15 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:game/app/cubits/locale_cubit.dart';
+import 'package:game/app/pages/home/home_cubit.dart';
 import 'package:game/app/pages/home/home_page.dart';
 import 'package:game/app/pages/no_gyroscope/no_gyroscope_page.dart';
 import 'package:game/app/pages/splash/splash_cubit.dart';
 import 'package:game/app/pages/splash/splash_state.dart';
 import 'package:game/app/theme/app_colors.dart';
 import 'package:game/app/theme/app_sizes.dart';
+import 'package:game/domain/repositories/high_score_repository.dart';
 import 'package:game/domain/repositories/throw_detector_repository.dart';
 
 const String studioLogo = 'assets/images/logos/studio-logo.png';
@@ -76,16 +79,14 @@ TweenSequenceItem<double> _hold(double value, Duration time) =>
     );
 
 class SplashPage extends StatelessWidget {
-  const SplashPage({super.key, required this.languageSet});
-
-  final Future<void> languageSet;
+  const SplashPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => SplashCubit(
         throwDetector: context.read<ThrowDetectorRepository>(),
-        languageSet: languageSet,
+        languageSet: context.read<LocaleCubit>().resolve(),
       )..start(),
       child: BlocListener<SplashCubit, SplashState>(
         listener: _navigate,
@@ -97,7 +98,11 @@ class SplashPage extends StatelessWidget {
   void _navigate(BuildContext context, SplashState state) {
     final Widget? next = switch (state) {
       SplashLoading() => null,
-      SplashReady() => const HomePage(),
+      SplashReady() => BlocProvider(
+        create: (context) =>
+            HomeCubit(context.read<HighScoreRepository>())..loadHighScore(),
+        child: const HomePage(),
+      ),
       SplashNoGyroscope() => const NoGyroscopePage(),
     };
     if (next == null) return;

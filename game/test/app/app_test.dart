@@ -1,22 +1,31 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game/app/app.dart';
 import 'package:game/app/cubits/locale_cubit.dart';
 import 'package:game/app/l10n/app_localizations.dart';
+import 'package:game/app/pages/game/game_placeholder_page.dart';
 import 'package:game/app/pages/home/home_page.dart';
 import 'package:game/app/pages/no_gyroscope/no_gyroscope_page.dart';
 import 'package:game/app/pages/splash/splash_cubit.dart';
 import 'package:game/app/pages/splash/splash_page.dart';
 import 'package:game/app/theme/app_sizes.dart';
+import 'package:game/app/widgets/candy_card.dart';
+import 'package:game/app/widgets/lane_view.dart';
+import 'package:game/app/widgets/lane_guides_toggle.dart';
+import 'package:game/app/widgets/option_chip.dart';
+import 'package:game/domain/entities/game_settings.dart';
 import 'package:game/domain/entities/language.dart';
 import 'package:game/domain/entities/throw_detection.dart';
 import 'package:game/domain/repositories/device_locale_repository.dart';
+import 'package:game/domain/repositories/high_score_repository.dart';
 import 'package:game/domain/repositories/locale_repository.dart';
 import 'package:game/domain/repositories/throw_detector_repository.dart';
 import 'package:game/domain/usecases/resolve_locale.dart';
 
-class _FakeThrowDetectorRepository implements ThrowDetectorRepository {
-  _FakeThrowDetectorRepository({required this.found});
+class FakeThrowDetectorRepository implements ThrowDetectorRepository {
+  FakeThrowDetectorRepository({this.found = true});
 
   final bool found;
 
@@ -30,93 +39,231 @@ class _FakeThrowDetectorRepository implements ThrowDetectorRepository {
   void cancelDetection() {}
 }
 
-class _FakeLocaleRepository implements LocaleRepository {
-  _FakeLocaleRepository(this.saved);
-
-  final Language saved;
+class FakeHighScoreRepository implements HighScoreRepository {
+  int score = 0;
+  bool fail = false;
+  Completer<int>? pending;
 
   @override
-  Future<Language?> readLanguage() async => saved;
-}
+  Future<int> readHighScore() async {
+    if (fail) throw StateError('Storage unavailable');
+    return pending?.future ?? score;
+  }
 
-class _FakeDeviceLocaleRepository implements DeviceLocaleRepository {
   @override
-  Language? readDeviceLanguage() => null;
+  Future<void> saveHighScore(int score) async {
+    if (score > this.score) this.score = score;
+  }
 }
 
-Future<void> _pumpApp(
-  WidgetTester tester, {
-  bool gyroscopeFound = true,
-  Language language = Language.en,
-}) async {
-  final localeCubit = LocaleCubit(
-    ResolveLocale(
-      localeRepository: _FakeLocaleRepository(language),
-      deviceLocaleRepository: _FakeDeviceLocaleRepository(),
-    ),
-  );
-  addTearDown(localeCubit.close);
-  await tester.pumpWidget(
-    App(
-      throwDetector: _FakeThrowDetectorRepository(found: gyroscopeFound),
-      localeCubit: localeCubit,
-      languageSet: localeCubit.resolve(),
-    ),
-  );
+class FakeLocaleRepository implements LocaleRepository {
+  Language? language;
+  bool fail = false;
+  final List<Language> saved = [];
+  Completer<Language?>? pending;
+
+  @override
+  Future<Language?> readLanguage() async {
+    if (fail) throw StateError('Storage unavailable');
+    return pending?.future ?? language;
+  }
+
+  @override
+  Future<void> saveLanguage(Language language) async {
+    if (fail) throw StateError('Storage unavailable');
+    saved.add(language);
+    this.language = language;
+  }
+}
+
+class FakeDeviceLocaleRepository implements DeviceLocaleRepository {
+  FakeDeviceLocaleRepository([this.language]);
+  Language? language;
+
+  @override
+  Language? readDeviceLanguage() => language;
 }
 
 /// Long enough for the page transition; No gyroscope never settles.
 const Duration _transition = Duration(milliseconds: 1_000);
 
-Future<void> _finishSplash(WidgetTester tester) async {
-  await tester.pump(splashDuration);
-  await tester.pump();
-  await tester.pump(_transition);
-}
-
 void main() {
-  group('App', () {
+  Future<LocaleCubit> pumpApp(
+    WidgetTester tester,
+    Language language, {
+    bool gyroscopeFound = true,
+    Size size = const Size(390, 844),
+  }) async {
+    await tester.binding.setSurfaceSize(size);
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final repository = FakeLocaleRepository();
+    final cubit = LocaleCubit(
+      ResolveLocale(repository, FakeDeviceLocaleRepository(language)),
+      repository,
+    );
+    addTearDown(cubit.close);
+    await tester.pumpWidget(
+      App(
+        throwDetector: FakeThrowDetectorRepository(found: gyroscopeFound),
+        localeCubit: cubit,
+        highScoreRepository: FakeHighScoreRepository()..score = 128,
+      ),
+    );
+    await tester.pump();
+    return cubit;
+  }
+
+  Future<void> finishSplash(WidgetTester tester) async {
+    await tester.pump(splashDuration);
+    await tester.pump();
+    await tester.pump(_transition);
+  }
+
+  Future<LocaleCubit> pumpHome(
+    WidgetTester tester,
+    Language language, {
+    Size size = const Size(390, 844),
+  }) async {
+    final cubit = await pumpApp(tester, language, size: size);
+    await finishSplash(tester);
+    return cubit;
+  }
+
+  group('Splash', () {
     for (final language in Language.values) {
       testWidgets('shows the resolved language ${language.name}', (
         tester,
       ) async {
-        await _pumpApp(tester, language: language);
-        await tester.pump();
+        await pumpApp(tester, language);
 
         final context = tester.element(find.byType(SplashPage));
         expect(AppLocalizations.of(context).localeName, language.name);
-        await _finishSplash(tester);
+        await finishSplash(tester);
       });
     }
 
-    testWidgets('caps the text scale', (tester) async {
+    testWidgets('caps large system text', (tester) async {
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      await _pumpApp(tester);
+      await pumpApp(tester, Language.en);
 
       final context = tester.element(find.byType(SplashPage));
       expect(MediaQuery.textScalerOf(context).scale(1), AppSizes.maxTextScale);
-      await _finishSplash(tester);
+      await finishSplash(tester);
     });
 
-    testWidgets('goes from the splash to Home with a gyroscope', (
-      tester,
-    ) async {
-      await _pumpApp(tester);
-      await _finishSplash(tester);
+    testWidgets('goes to Home with a gyroscope', (tester) async {
+      await pumpApp(tester, Language.en);
+      await finishSplash(tester);
 
       expect(find.byType(HomePage), findsOneWidget);
       expect(find.byType(SplashPage), findsNothing);
     });
 
-    testWidgets('goes from the splash to No gyroscope without one', (
-      tester,
-    ) async {
-      await _pumpApp(tester, gyroscopeFound: false);
-      await _finishSplash(tester);
+    testWidgets('goes to No gyroscope without one', (tester) async {
+      await pumpApp(tester, Language.en, gyroscopeFound: false);
+      await finishSplash(tester);
 
       expect(find.byType(NoGyroscopePage), findsOneWidget);
       expect(find.byType(SplashPage), findsNothing);
     });
   });
+
+  for (final language in Language.values) {
+    testWidgets('Home is localized in ${language.name}', (tester) async {
+      await pumpHome(tester, language);
+      final context = tester.element(find.byType(Scaffold));
+      final text = AppLocalizations.of(context);
+      expect(text.localeName, language.name);
+      expect(find.text(text.highScore(128)), findsWidgets);
+      expect(find.text(text.startGame), findsWidgets);
+      expect(find.text(text.laneGuides), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('switching language keeps the selected game settings', (
+    tester,
+  ) async {
+    final cubit = await pumpHome(tester, Language.en);
+    await tester.tap(find.byKey(const ValueKey('pins-3')));
+    await tester.pump();
+    await tester.tap(find.text('FR'));
+    await tester.pump();
+    expect(cubit.state.language, Language.fr);
+    expect(find.text('Guides de piste'), findsOneWidget);
+    expect(tester.widget<LaneView>(find.byType(LaneView)).pins.pinCount, 3);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('guides toggle and selected settings reach the placeholder', (
+    tester,
+  ) async {
+    await pumpHome(tester, Language.en);
+    await tester.tap(find.byKey(const ValueKey('pins-7')));
+    await tester.tap(find.byKey(const ValueKey('frames-2')));
+    await tester.tap(find.byType(LaneGuidesToggle));
+    await tester.pump();
+    expect(tester.widget<LaneView>(find.byType(LaneView)).laneGuides, isFalse);
+    await tester.tap(find.text('Start game').last);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(
+      tester
+          .widget<GamePlaceholderPage>(find.byType(GamePlaceholderPage))
+          .settings,
+      GameSettings(pinCount: 7, frameCount: 2, laneGuides: false),
+    );
+    Navigator.of(tester.element(find.byType(GamePlaceholderPage))).pop();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(tester.widget<LaneView>(find.byType(LaneView)).pins.pinCount, 7);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('settings card fits above the home indicator', (tester) async {
+    const phone = Size(402, 874);
+    const notch = 62.0;
+    const homeIndicator = 34.0;
+    tester.view.padding = FakeViewPadding(
+      top: notch * tester.view.devicePixelRatio,
+      bottom: homeIndicator * tester.view.devicePixelRatio,
+    );
+    addTearDown(tester.view.resetPadding);
+    await pumpHome(tester, Language.en, size: phone);
+    final card = tester.getRect(find.byType(CandyCard));
+    expect(card.bottom, lessThanOrEqualTo(phone.height - homeIndicator));
+  });
+
+  for (final size in [
+    const Size(320, 568),
+    const Size(390, 844),
+    const Size(600, 960),
+  ]) {
+    testWidgets('French fits at ${size.width} with large system text', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpHome(tester, Language.fr, size: size);
+      final context = tester.element(find.byType(Scaffold));
+      expect(MediaQuery.textScalerOf(context).scale(1), AppSizes.maxTextScale);
+      expect(find.byType(Scrollable), findsNothing);
+      final screen = Offset.zero & size;
+      bool onScreen(Finder finder) {
+        final rect = tester.getRect(finder);
+        return screen.intersect(rect) == rect;
+      }
+
+      for (final option in find.byType(OptionChip).evaluate()) {
+        final box = tester.getSize(find.byWidget(option.widget));
+        expect(box.width, greaterThanOrEqualTo(48));
+        expect(box.height, greaterThanOrEqualTo(48));
+        expect(onScreen(find.byWidget(option.widget)), isTrue);
+      }
+      expect(onScreen(find.byType(LaneGuidesToggle)), isTrue);
+      expect(onScreen(find.text('Jouer').last), isTrue);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

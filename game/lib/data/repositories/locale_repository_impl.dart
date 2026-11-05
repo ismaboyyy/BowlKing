@@ -2,20 +2,21 @@ import 'package:game/data/datasources/preferences_data_source.dart';
 import 'package:game/domain/entities/language.dart';
 import 'package:game/domain/repositories/locale_repository.dart';
 
-const String localeKey = 'locale';
-
 class LocaleRepositoryImpl implements LocaleRepository {
-  const LocaleRepositoryImpl(this._preferences);
+  const LocaleRepositoryImpl(this._dataSource);
 
-  final PreferencesDataSource _preferences;
+  final PreferencesDataSource _dataSource;
 
   @override
   Future<Language?> readLanguage() async {
-    try {
-      final code = await _preferences.readString(localeKey);
-      return Language.values.asNameMap()[code];
-    } on Exception {
-      return null;
+    final saved = await _dataSource.readLocale();
+    for (final language in Language.values) {
+      if (language.name == saved) return language;
     }
+    return null;
   }
+
+  @override
+  Future<void> saveLanguage(Language language) =>
+      _dataSource.writeLocale(language.name);
 }

@@ -3,28 +3,29 @@ import 'package:game/device/datasources/system_locale_data_source.dart';
 import 'package:game/device/repositories/device_locale_repository_impl.dart';
 import 'package:game/domain/entities/language.dart';
 
-class _FakeSystemLocaleDataSource implements SystemLocaleDataSource {
-  _FakeSystemLocaleDataSource(this.code);
-
+class _LocaleSource implements SystemLocaleDataSource {
+  _LocaleSource(this.code);
   final String code;
 
   @override
   String readLanguageCode() => code;
 }
 
-Language? _languageOf(String code) =>
-    DeviceLocaleRepositoryImpl(_FakeSystemLocaleDataSource(code))
-        .readDeviceLanguage();
-
 void main() {
-  group('DeviceLocaleRepositoryImpl', () {
-    test('reads English and French', () {
-      expect(_languageOf('en'), Language.en);
-      expect(_languageOf('fr'), Language.fr);
+  for (final language in Language.values) {
+    test('recognizes ${language.name}', () {
+      expect(
+        DeviceLocaleRepositoryImpl(_LocaleSource(language.name))
+            .readDeviceLanguage(),
+        language,
+      );
     });
+  }
 
-    test('gives null for any other language', () {
-      expect(_languageOf('de'), isNull);
-    });
+  test('unsupported device language has no domain match', () {
+    expect(
+      DeviceLocaleRepositoryImpl(_LocaleSource('de')).readDeviceLanguage(),
+      isNull,
+    );
   });
 }

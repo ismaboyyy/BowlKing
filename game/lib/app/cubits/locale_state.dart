@@ -1,22 +1,12 @@
 import 'package:equatable/equatable.dart';
 import 'package:game/domain/entities/language.dart';
 
-sealed class LocaleState extends Equatable {
-  const LocaleState();
-
-  @override
-  List<Object> get props => [];
-}
-
-class LocaleResolving extends LocaleState {
-  const LocaleResolving();
-}
-
-class LocaleSet extends LocaleState {
-  const LocaleSet(this.language);
+class LocaleState extends Equatable {
+  const LocaleState({this.language = Language.en, this.resolved = false});
 
   final Language language;
+  final bool resolved;
 
   @override
-  List<Object> get props => [language];
+  List<Object> get props => [language, resolved];
 }

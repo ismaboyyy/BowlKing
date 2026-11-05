@@ -6,7 +6,7 @@ import 'package:game/app/l10n/app_localizations.dart';
 import 'package:game/app/theme/app_colors.dart';
 import 'package:game/app/theme/app_sizes.dart';
 import 'package:game/app/theme/app_text_styles.dart';
-import 'package:game/app/widgets/candy_panel.dart';
+import 'package:game/app/widgets/candy_card.dart';
 import 'package:game/app/widgets/glow_background.dart';
 import 'package:game/app/widgets/wave_text.dart';
 
@@ -94,7 +94,7 @@ class NoGyroscopePage extends StatelessWidget {
                   shadowOffset: AppSizes.textShadow,
                 ),
                 const SizedBox(height: AppSizes.gapSmall),
-                CandyPanel(
+                CandyCard(
                   moving: true,
                   child: SizedBox(
                     width: double.infinity,

@@ -98,6 +98,90 @@ abstract class AppLocalizations {
     Locale('fr'),
   ];
 
+  /// No description provided for @highScore.
+  ///
+  /// In en, this message translates to:
+  /// **'High score : {score}'**
+  String highScore(int score);
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'EN'**
+  String get languageEnglish;
+
+  /// No description provided for @languageFrench.
+  ///
+  /// In en, this message translates to:
+  /// **'FR'**
+  String get languageFrench;
+
+  /// No description provided for @selectEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get selectEnglish;
+
+  /// No description provided for @selectFrench.
+  ///
+  /// In en, this message translates to:
+  /// **'French'**
+  String get selectFrench;
+
+  /// No description provided for @logoBowl.
+  ///
+  /// In en, this message translates to:
+  /// **'BOWL'**
+  String get logoBowl;
+
+  /// No description provided for @logoKing.
+  ///
+  /// In en, this message translates to:
+  /// **'KING'**
+  String get logoKing;
+
+  /// No description provided for @laneGuides.
+  ///
+  /// In en, this message translates to:
+  /// **'Lane guides'**
+  String get laneGuides;
+
+  /// No description provided for @pins.
+  ///
+  /// In en, this message translates to:
+  /// **'Pins'**
+  String get pins;
+
+  /// No description provided for @frames.
+  ///
+  /// In en, this message translates to:
+  /// **'Frames'**
+  String get frames;
+
+  /// No description provided for @startGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Start game'**
+  String get startGame;
+
+  /// No description provided for @pinOption.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 pin} other{{count} pins}}'**
+  String pinOption(int count);
+
+  /// No description provided for @frameOption.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 frame} other{{count} frames}}'**
+  String frameOption(int count);
+
+  /// No description provided for @optionNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}'**
+  String optionNumber(int count);
+
   /// App name. Android shows it in the recent apps screen. The home screen name is set in Info.plist and AndroidManifest.xml.
   ///
   /// In en, this message translates to:
@@ -110,7 +194,7 @@ abstract class AppLocalizations {
   /// **'No gyroscope found...'**
   String get noGyroscopeTitle;
 
-  /// Explanation in the panel of the No gyroscope screen.
+  /// Explanation in the card of the No gyroscope screen.
   ///
   /// In en, this message translates to:
   /// **'This game detects your throw with the phone\'s gyroscope. This device doesn\'t detect one, so the game can\'t be played here...'**
