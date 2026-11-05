@@ -88,7 +88,7 @@ Built once and reused on every screen. They contain no business logic.
 
 | Component | Description |
 |---|---|
-| `PrimaryButton` | Teal button. Main action on every screen. |
+| `PrimaryButton` | Teal button. Main action on every screen. It can pulse (`pulsing`), off by default. |
 | `SecondaryButton` | Coral button. Only used for Home. |
 | `InfoChip` | Teal pill with white text (high score, frame and ball). |
 | `OptionChip` | Selectable chip: teal when selected, white when not. |

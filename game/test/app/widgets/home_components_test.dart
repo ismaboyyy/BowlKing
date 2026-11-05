@@ -91,6 +91,52 @@ void main() {
     });
   }
 
+  for (final language in ['en', 'fr']) {
+    Widget localized(Widget child) => MaterialApp(
+      locale: Locale(language),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(body: Center(child: child)),
+    );
+
+    testWidgets('primary button pulses only when asked and enabled in '
+        '$language', (tester) async {
+      for (final (pulsing, enabled, animates) in [
+        (true, true, true),
+        (false, true, false),
+        (true, false, false),
+      ]) {
+        await tester.pumpWidget(
+          localized(
+            PrimaryButton(
+              label: 'Start game',
+              pulsing: pulsing,
+              onPressed: enabled ? () {} : null,
+            ),
+          ),
+        );
+        expect(tester.hasRunningAnimations, animates);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('option chip pops once when selected in $language', (
+      tester,
+    ) async {
+      Widget chip({required bool selected}) => localized(
+        OptionChip(label: 'FR', selected: selected, onSelected: () {}),
+      );
+      await tester.pumpWidget(chip(selected: false));
+      expect(tester.hasRunningAnimations, isFalse);
+
+      await tester.pumpWidget(chip(selected: true));
+      expect(tester.hasRunningAnimations, isTrue);
+
+      await tester.pumpAndSettle();
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+  }
+
   testWidgets('disabled primary button cannot activate', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
