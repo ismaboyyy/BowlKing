@@ -133,14 +133,14 @@ Justin likes it, the team still has to confirm.
 ## Other stuff
 
 - Look at the three rendered diagrams in `docs/diagrams/`. The syntax passes the PlantUML check, but nobody has looked at the pictures yet.
-- Audio is Justin's, not tracked here (see Splash and No gyroscope for the TODO spots).
 - Rename the GitHub repo: MU_AdMoApp -> MA_AdMoApp.
 - `OutlinedText` sizes are drafts picked by eye (`docs/design/design.md` has no value): hero outline 6, button outline 2, shadow 4 below (`AppSizes`). Compare with the screenshots once a screen uses them, then write the values in `docs/design/design.md`.
 - The iPad is locked to portrait too. Without `UIRequiresFullScreen`, App Store validation may ask for every iPad orientation. Only matters if we ship on iPad.
 
 ### Splash and No gyroscope
 
-- Audio is postponed (Justin's call): no `AudioCubit`, `AudioRepository` or `Sound` yet. TODOs mark where sounds plug in: `main.dart` (jingle, then music) and `NoGyroscopePage` (no gyroscope sound). `splashDuration` (2,000 ms) already matches the jingle (2,090 ms).
+- Audio is wired: the jingle starts when the splash logo appears, then `background.mp3` loops and pauses in the background. No gyroscope plays its sound, and Home plays the chip and button sounds. The throw, Result, Swing and Game over sounds wait for their screens (`Sound` already has them). The jingle lasts 2,088 ms and I made the logo stay 2,300 ms, so it leaves just after the jingle ends. To check on a real phone: the silent switch mutes everything.
+- Volumes: the effects are at 0.4 and the music at 1, picked by ear on the simulator (`soundVolume` and `musicVolume`, from 0 to 1). We need to tune them together on a real phone.
 - The No gyroscope animation plays once and holds on the stamped frame (Justin's call). The reference loops and fades the stamp out, for review only.
 - Idle animation after the stamp lands: Justin asked for it, beyond the reference.
   - The stamp pulses 1 to 1.06 every 1,600 ms.

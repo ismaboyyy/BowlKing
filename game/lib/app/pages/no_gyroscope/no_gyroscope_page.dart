@@ -70,7 +70,6 @@ TweenSequenceItem<double> _hold(double value, double weight) =>
 class NoGyroscopePage extends StatelessWidget {
   const NoGyroscopePage({super.key});
 
-  // TODO: play the no gyroscope sound once audio exists.
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);

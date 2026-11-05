@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:math';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:game/app/cubits/audio_cubit.dart';
 import 'package:game/app/cubits/locale_cubit.dart';
 import 'package:game/app/pages/home/home_cubit.dart';
 import 'package:game/app/pages/home/home_page.dart';
@@ -11,6 +13,7 @@ import 'package:game/app/pages/splash/splash_cubit.dart';
 import 'package:game/app/pages/splash/splash_state.dart';
 import 'package:game/app/theme/app_colors.dart';
 import 'package:game/app/theme/app_sizes.dart';
+import 'package:game/domain/entities/sound.dart';
 import 'package:game/domain/repositories/high_score_repository.dart';
 import 'package:game/domain/repositories/throw_detector_repository.dart';
 
@@ -21,21 +24,22 @@ const double _maxBlur = 8;
 
 const Duration _fadeDuration = Duration(milliseconds: 500);
 
-const Duration _logoDelay = Duration(milliseconds: 500);
+const Duration logoDelay = Duration(milliseconds: 500);
 const Duration _logoReveal = Duration(milliseconds: 440);
 const Duration _logoBounce = Duration(milliseconds: 160);
-const Duration _logoHold = Duration(milliseconds: 600);
+const Duration _logoHold = Duration(milliseconds: 940);
 const Duration _logoExit = Duration(milliseconds: 280);
+const Duration _logoGone = Duration(milliseconds: 200);
 
 final Animatable<double> _opacity = TweenSequence([
-  _hold(0, _logoDelay),
+  _hold(0, logoDelay),
   _step(0, 1, _logoReveal),
   _hold(1, _logoBounce * 4 + _logoHold),
   _step(1, 0, _logoExit),
 ]);
 
 final Animatable<double> _scale = TweenSequence([
-  _hold(0.6, _logoDelay),
+  _hold(0.6, logoDelay),
   _step(0.6, 1.08, _logoReveal),
   _step(1.08, 0.97, _logoBounce),
   _step(0.97, 1, _logoBounce),
@@ -46,7 +50,7 @@ final Animatable<double> _scale = TweenSequence([
 ]);
 
 final Animatable<double> _turn = TweenSequence([
-  _hold(-4 * _degree, _logoDelay),
+  _hold(-4 * _degree, logoDelay),
   _step(-4 * _degree, 1.5 * _degree, _logoReveal),
   _step(1.5 * _degree, -0.5 * _degree, _logoBounce),
   _step(-0.5 * _degree, 0, _logoBounce),
@@ -57,7 +61,7 @@ final Animatable<double> _turn = TweenSequence([
 ]);
 
 final Animatable<double> _blur = TweenSequence([
-  _hold(_maxBlur, _logoDelay),
+  _hold(_maxBlur, logoDelay),
   _step(_maxBlur, 0, _logoReveal),
   _hold(0, _logoBounce * 4 + _logoHold),
   _step(0, _maxBlur, _logoExit),
@@ -106,6 +110,9 @@ class SplashPage extends StatelessWidget {
       SplashNoGyroscope() => const NoGyroscopePage(),
     };
     if (next == null) return;
+    if (state is SplashNoGyroscope) {
+      context.read<AudioCubit>().play(Sound.noGyroscope);
+    }
     Navigator.of(context).pushAndRemoveUntil(
       PageRouteBuilder<void>(
         transitionDuration: _fadeDuration,
@@ -129,11 +136,19 @@ class _LogoRevealState extends State<_LogoReveal>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: splashDuration,
+    duration: splashDuration - _logoGone,
   )..forward();
+  late final Timer _jingle;
+
+  @override
+  void initState() {
+    super.initState();
+    _jingle = Timer(logoDelay, context.read<AudioCubit>().start);
+  }
 
   @override
   void dispose() {
+    _jingle.cancel();
     _controller.dispose();
     super.dispose();
   }

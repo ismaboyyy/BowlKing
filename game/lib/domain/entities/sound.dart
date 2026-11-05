@@ -1,0 +1,17 @@
+enum Sound {
+  splash,
+  throwRelease,
+  ballRoll,
+  pinHit,
+  strike,
+  spare,
+  gutter,
+  throwNotDetected,
+  noGyroscope,
+  gameOver,
+  newHighScore,
+  buttonTap,
+  chipSelect,
+  swingStart,
+  swingCancel,
+}

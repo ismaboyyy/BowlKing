@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:game/app/cubits/audio_cubit.dart';
 import 'package:game/app/cubits/locale_cubit.dart';
 import 'package:game/app/cubits/locale_state.dart';
 import 'package:game/app/l10n/app_localizations.dart';
@@ -7,6 +8,7 @@ import 'package:game/app/theme/home_sizes.dart';
 import 'package:game/app/widgets/info_chip.dart';
 import 'package:game/app/widgets/option_chip.dart';
 import 'package:game/domain/entities/language.dart';
+import 'package:game/domain/entities/sound.dart';
 
 class HomeHeader extends StatelessWidget {
   const HomeHeader({super.key, required this.highScore});
@@ -27,21 +29,24 @@ class HomeHeader extends StatelessWidget {
                 label: text.languageEnglish,
                 selected: state.language == Language.en,
                 semanticLabel: text.selectEnglish,
-                onSelected: () =>
-                    context.read<LocaleCubit>().selectLocale(Language.en),
+                onSelected: () => _select(context, Language.en),
               ),
               const SizedBox(width: HomeSizes.gap),
               OptionChip(
                 label: text.languageFrench,
                 selected: state.language == Language.fr,
                 semanticLabel: text.selectFrench,
-                onSelected: () =>
-                    context.read<LocaleCubit>().selectLocale(Language.fr),
+                onSelected: () => _select(context, Language.fr),
               ),
             ],
           ),
         ),
       ],
     );
+  }
+
+  void _select(BuildContext context, Language language) {
+    context.read<AudioCubit>().play(Sound.chipSelect);
+    context.read<LocaleCubit>().selectLocale(language);
   }
 }

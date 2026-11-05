@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:game/app/cubits/audio_cubit.dart';
 import 'package:game/app/l10n/app_localizations.dart';
 import 'package:game/app/pages/home/home_cubit.dart';
 import 'package:game/app/pages/home/home_state.dart';
@@ -14,6 +15,7 @@ import 'package:game/app/widgets/option_chip.dart';
 import 'package:game/app/widgets/primary_button.dart';
 import 'package:game/domain/entities/game_settings.dart';
 import 'package:game/domain/entities/pin_layout.dart';
+import 'package:game/domain/entities/sound.dart';
 
 class HomeSettingsCard extends StatelessWidget {
   const HomeSettingsCard({super.key, required this.state});
@@ -24,6 +26,7 @@ class HomeSettingsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
     final cubit = context.read<HomeCubit>();
+    final audio = context.read<AudioCubit>();
     return CandyCard(
       moving: true,
       child: Column(
@@ -36,7 +39,10 @@ class HomeSettingsCard extends StatelessWidget {
               LaneGuidesToggle(
                 value: state.settings.laneGuides,
                 label: text.laneGuides,
-                onChanged: cubit.toggleLaneGuides,
+                onChanged: () {
+                  audio.play(Sound.buttonTap);
+                  cubit.toggleLaneGuides();
+                },
               ),
             ],
           ),
@@ -47,7 +53,10 @@ class HomeSettingsCard extends StatelessWidget {
             counts: pinCounts,
             selected: state.settings.pinCount,
             label: text.pinOption,
-            onSelected: cubit.selectPins,
+            onSelected: (count) {
+              audio.play(Sound.chipSelect);
+              cubit.selectPins(count);
+            },
           ),
           const SizedBox(height: HomeSizes.sectionGap),
           _Heading(text.frames),
@@ -56,14 +65,22 @@ class HomeSettingsCard extends StatelessWidget {
             counts: List.generate(maxFrameCount, (i) => i + minFrameCount),
             selected: state.settings.frameCount,
             label: text.frameOption,
-            onSelected: cubit.selectFrames,
+            onSelected: (count) {
+              audio.play(Sound.chipSelect);
+              cubit.selectFrames(count);
+            },
             frames: true,
           ),
           const SizedBox(height: HomeSizes.sectionGap),
           PrimaryButton(
             label: text.startGame,
             pulsing: true,
-            onPressed: state.loading ? null : cubit.startGame,
+            onPressed: state.loading
+                ? null
+                : () {
+                    audio.play(Sound.buttonTap);
+                    cubit.startGame();
+                  },
           ),
         ],
       ),

@@ -121,6 +121,8 @@ package "domain/repositories (abstract)" {
     play(sound : Sound) : Future<void>
     stop(sound : Sound) : Future<void>
     startMusic() : Future<void>
+    pauseMusic() : Future<void>
+    resumeMusic() : Future<void>
   }
 
   interface HighScoreRepository {

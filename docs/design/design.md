@@ -69,28 +69,26 @@ Two fonts, bundled as assets:
 
 ## Motion
 
-Values are drafts until tested on a phone.
-
-- Splash: in 2,460 ms, the screen stays black for 500 ms, then the logo pops in, holds for 600 ms, then leaves the way it came (a small dip, a pop, then it shrinks, tilts, blurs and fades out). Then the next page fades in over 500 ms.
+- Splash: the screen stays black, then the logo pops in with the jingle and stays a little longer than it, then leaves the way it came (a small dip, a pop, then it shrinks, tilts, blurs and fades out). After a short black pause, the next page fades in.
 - No gyroscope: the dashed rings spin and fade, then the coral stamp lands on the phone and stays. After that the screen keeps moving gently, so it never looks frozen:
 
 | What | Starts | Motion |
 |---|---|---|
-| Stamp | when it lands | grows to 1.06× and back, every 1,600 ms |
-| Phone | 1,000 ms after the stamp lands | sways ±6°, every 3,200 ms |
-| Glow | at once | brightens and grows, then dims and shrinks, every 4,000 ms |
-| Title | after 2,500 ms | a wave runs over the letters, left to right, each growing to 1.15×, then a 900 ms rest |
-| Card stripes | at once | slide along the border, one stripe pair every 2,000 ms |
+| Stamp | when it lands | grows a little and back, in a loop |
+| Phone | a moment after the stamp lands | sways side to side, in a loop |
+| Glow | at once | brightens and grows, then dims and shrinks, in a loop |
+| Title | after a short pause | a wave runs over the letters, left to right, each one growing a little, then a rest |
+| Card stripes | at once | slide along the border, in a loop |
 
 - Home: the logo pops in, then the screen keeps moving gently:
 
 | What | Starts | Motion |
 |---|---|---|
-| Logo | when Home shows | pops in: grows to 1.18×, then settles, in 600 ms |
-| Logo | after the pop | tilts ±3° around its resting tilt, every 3,200 ms |
-| Start game | at once | grows to 1.04× and back, every 1,600 ms, while enabled |
-| Chip | when selected | pops to 1.1× and back, in 200 ms |
-| Card stripes | at once | slide along the border, one stripe pair every 2,000 ms |
+| Logo | when Home shows | pops in: grows past its size, then settles |
+| Logo | after the pop | tilts slightly around its resting tilt, in a loop |
+| Start game | at once | grows a little and back, in a loop, while enabled |
+| Chip | when selected | pops a little bigger and back |
+| Card stripes | at once | slide along the border, in a loop |
 
 ## Components
 

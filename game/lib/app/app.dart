@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:game/app/cubits/audio_cubit.dart';
 import 'package:game/app/cubits/locale_cubit.dart';
 import 'package:game/app/cubits/locale_state.dart';
 import 'package:game/app/l10n/app_localizations.dart';
@@ -14,11 +15,13 @@ class App extends StatelessWidget {
     super.key,
     required this.throwDetector,
     required this.localeCubit,
+    required this.audioCubit,
     required this.highScoreRepository,
   });
 
   final ThrowDetectorRepository throwDetector;
   final LocaleCubit localeCubit;
+  final AudioCubit audioCubit;
   final HighScoreRepository highScoreRepository;
 
   @override
@@ -28,24 +31,64 @@ class App extends StatelessWidget {
         RepositoryProvider.value(value: throwDetector),
         RepositoryProvider.value(value: highScoreRepository),
       ],
-      child: BlocProvider.value(
-        value: localeCubit,
-        child: BlocBuilder<LocaleCubit, LocaleState>(
-          builder: (context, state) => MaterialApp(
-            locale: Locale(state.language.name),
-            onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-            debugShowCheckedModeBanner: false,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            theme: ThemeData(fontFamily: AppTextStyles.body.fontFamily),
-            builder: (context, child) => MediaQuery.withClampedTextScaling(
-              maxScaleFactor: AppSizes.maxTextScale,
-              child: child!,
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: localeCubit),
+          BlocProvider.value(value: audioCubit),
+        ],
+        child: _MusicLifecycle(
+          audio: audioCubit,
+          child: BlocBuilder<LocaleCubit, LocaleState>(
+            builder: (context, state) => MaterialApp(
+              locale: Locale(state.language.name),
+              onGenerateTitle: (context) =>
+                  AppLocalizations.of(context).appTitle,
+              debugShowCheckedModeBanner: false,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              theme: ThemeData(fontFamily: AppTextStyles.body.fontFamily),
+              builder: (context, child) => MediaQuery.withClampedTextScaling(
+                maxScaleFactor: AppSizes.maxTextScale,
+                child: child!,
+              ),
+              home: const SplashPage(),
             ),
-            home: const SplashPage(),
           ),
         ),
       ),
     );
   }
+}
+
+/// Pauses the music while the app is in the background.
+class _MusicLifecycle extends StatefulWidget {
+  const _MusicLifecycle({required this.audio, required this.child});
+
+  final AudioCubit audio;
+  final Widget child;
+
+  @override
+  State<_MusicLifecycle> createState() => _MusicLifecycleState();
+}
+
+class _MusicLifecycleState extends State<_MusicLifecycle> {
+  late final AppLifecycleListener _listener;
+
+  @override
+  void initState() {
+    super.initState();
+    _listener = AppLifecycleListener(
+      onHide: widget.audio.pauseMusic,
+      onShow: widget.audio.resumeMusic,
+    );
+  }
+
+  @override
+  void dispose() {
+    _listener.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
