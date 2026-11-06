@@ -25,7 +25,7 @@ This file details the game's architecture.
 - Flow: Splash, Home, Game, Game over, then Home or Play again.
 - Each page has its own Cubit, except `NoGyroscopePage`, which has nothing to do.
 - Throw setup, Swing, Result and Throw not detected are views of one `GamePage`, picked by the `GameCubit` state. The back button can't jump back mid-throw.
-- Back is disabled on Game and Game over, so a game is never lost by accident.
+- The system back is disabled on Game and Game over, so a game is never lost by accident. On Throw setup, a Home chip leaves, and asks first once a ball has been thrown.
 
 ### Splash
 

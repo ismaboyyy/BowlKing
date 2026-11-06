@@ -17,8 +17,27 @@ package "domain/entities" {
     heavy
   }
 
-  class Frame
-  class Scorecard
+  class Frame {
+    pinCount : int
+    isLast : bool
+    balls : List<int> (pins down per ball)
+    isStrike : bool
+    isSpare : bool
+    isDone : bool
+    standingPins : int
+    marks : List<String> {X, /, - or pins}
+    addBall(pins : int) : Frame
+  }
+
+  class Scorecard {
+    frames : List<Frame>
+    isStarted : bool
+    isOver : bool
+    currentFrame : int
+    currentBall : int {1 to 3}
+    runningTotals : List<int?> (null until final)
+    addBall(pins : int) : Scorecard
+  }
 
   class PinLayout {
     pinCount : int {1, 3, 7 or 10}
@@ -142,6 +161,7 @@ package "domain/repositories (abstract)" {
 
 GameResult *-- GameSettings
 GameResult *-- Scorecard
+Scorecard ..> GameSettings
 Scorecard *-- "1..10" Frame
 PinLayout *-- "1..10" PinSpot
 

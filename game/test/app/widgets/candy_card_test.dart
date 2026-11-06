@@ -64,23 +64,23 @@ void main() {
           expect(boxes.last.color, AppColors.cardFill);
         });
 
-        testWidgets('keeps the stripes still by default', (tester) async {
+        testWidgets('slides the stripes by default', (tester) async {
           await tester.pumpWidget(
             _localized(language, const CandyCard(child: SizedBox())),
           );
 
-          expect(tester.hasRunningAnimations, isFalse);
+          expect(tester.hasRunningAnimations, isTrue);
         });
 
-        testWidgets('slides the stripes when asked', (tester) async {
+        testWidgets('keeps the stripes still when asked', (tester) async {
           await tester.pumpWidget(
             _localized(
               language,
-              const CandyCard(moving: true, child: SizedBox()),
+              const CandyCard(moving: false, child: SizedBox()),
             ),
           );
 
-          expect(tester.hasRunningAnimations, isTrue);
+          expect(tester.hasRunningAnimations, isFalse);
         });
       });
     }

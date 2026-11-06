@@ -72,6 +72,47 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String frameBall(int frame, int ball) {
+    return 'Frame $frame : Lancer $ball';
+  }
+
+  @override
+  String get ballWeight => 'Poids de la boule';
+
+  @override
+  String get ballLight => 'Légère';
+
+  @override
+  String get ballMedium => 'Moyenne';
+
+  @override
+  String get ballHeavy => 'Lourde';
+
+  @override
+  String get throwBall => 'Lance !';
+
+  @override
+  String get ballLightInfo => 'Dévie plus, renverse moins de quilles.';
+
+  @override
+  String get ballMediumInfo => 'Un équilibre entre contrôle et puissance.';
+
+  @override
+  String get ballHeavyInfo => 'Dévie moins, renverse plus de quilles.';
+
+  @override
+  String get home => 'Accueil';
+
+  @override
+  String get quitTitle => 'Quitter la partie ?';
+
+  @override
+  String get quitMessage => 'Ton score sera perdu.';
+
+  @override
+  String get keepPlaying => 'Continuer';
+
+  @override
   String get appTitle => 'BowlKing';
 
   @override

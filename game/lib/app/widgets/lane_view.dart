@@ -1,5 +1,4 @@
 import 'package:flutter/widgets.dart';
-import 'package:game/app/theme/app_colors.dart';
 import 'package:game/app/theme/home_sizes.dart';
 import 'package:game/app/widgets/lane_drawing.dart';
 import 'package:game/domain/entities/pin_layout.dart';
@@ -29,21 +28,7 @@ class _LanePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final drawing = LaneDrawing(size);
     drawing.paintLane(canvas);
-    if (laneGuides) {
-      drawing.paintBumpers(canvas);
-      final paint = Paint()..color = AppColors.coral;
-      for (
-        var along = HomeSizes.guideStart;
-        along < HomeSizes.guideEnd;
-        along += HomeSizes.guideStep
-      ) {
-        canvas.drawCircle(
-          drawing.project(0.5, along),
-          size.width * HomeSizes.guideRadius,
-          paint,
-        );
-      }
-    }
+    if (laneGuides) drawing.paintBumpers(canvas);
     final spots = pins.spots.reversed;
     for (final spot in spots) {
       final base = drawing.project(

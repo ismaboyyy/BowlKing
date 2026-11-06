@@ -24,7 +24,7 @@ Do a gyroscope test on a real phone first, then write the answers in a new Throw
 ### Throw result
 
 - How do swing speed and ball weight decide which pins fall?
-- Can the player aim? The spec says "trajectory" but Throw setup has no aim control. Are the dotted line and the diamonds just a visual guide?
+- Can the player aim? The spec says "trajectory" but Throw setup has no aim control.
 - How much luck is there? Does the same swing always knock the same pins, or is there some randomness, and how much?
 - Should we add a power bar that shows the "energy" of the throw? It would help the player understand how hard they threw. It's not in `docs/specs.md` or the screenshots yet. Where would it go: live on Swing, or on Result after the throw? It would need `speed` as a 0 to 1 strength (see Detection).
 - Which `ThrowResult` fields feed `ballLine` in the `ThrowAnimation` contract (`docs/architecture.md`, Throw animation)? Depends on the trajectory proposal below. The placeholder ignores `ballLine`, so Result is not blocked.
@@ -187,3 +187,13 @@ Justin likes it, the team still has to confirm.
 - No screen scrolls anymore (design.md). On screens shorter than 700, Home is drawn at 700 and scaled down as a whole, so on the SE the tap targets end up around 44 instead of 48. Check on a real SE that the chips are still easy to hit.
 - Home motion is a draft I picked, nothing in the screenshots or animations.css: logo pop 600 ms to 1.18×, logo tilt ±3° every 3,200 ms, Start game pulse to 1.04× every 1,600 ms, chip pop to 1.1× in 200 ms, card stripes sliding. Check on a phone that it doesn't feel too busy.
 - Lane guides now also show bumpers, and gameplay.md says the ball can't end in a gutter with them on. The throw result doesn't exist yet, so nothing enforces it: Result has to handle it (TODO in `game_settings.dart`). Also, specs.pdf is now behind specs.md.
+
+## Throw setup screen
+
+- Check the French: `Lancer`, `Poids de la boule`, `Légère`, `Moyenne`, `Lourde`, `Lance !`, `Accueil`, `Quitter la partie ?`, `Ton score sera perdu.`, `Continuer`.
+- Check the weight lines in both languages. They assume a heavier ball drifts less and knocks more pins: update them if the throw rule changes.
+- Try the quit dialog on the phone once Result can throw a ball.
+- Check the 10 scorecard cells stay readable on a narrow Android (they shrink below about 370 wide).
+- Tune on the phone: lane size, cells, ball dot, weight text size, dialog dimming (`game_sizes.dart`).
+- Save the last ball weight in preferences? Not for now, it always starts on Medium.
+- Update the Throw setup screenshot: no dotted line or diamonds, frame numbers, Home chip, weight line, `Frame 1 : Ball 1`.

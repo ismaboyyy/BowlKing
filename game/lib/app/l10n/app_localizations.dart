@@ -182,6 +182,84 @@ abstract class AppLocalizations {
   /// **'{count}'**
   String optionNumber(int count);
 
+  /// No description provided for @frameBall.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame {frame} : Ball {ball}'**
+  String frameBall(int frame, int ball);
+
+  /// No description provided for @ballWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Ball weight'**
+  String get ballWeight;
+
+  /// No description provided for @ballLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get ballLight;
+
+  /// No description provided for @ballMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get ballMedium;
+
+  /// No description provided for @ballHeavy.
+  ///
+  /// In en, this message translates to:
+  /// **'Heavy'**
+  String get ballHeavy;
+
+  /// No description provided for @throwBall.
+  ///
+  /// In en, this message translates to:
+  /// **'Throw!'**
+  String get throwBall;
+
+  /// No description provided for @ballLightInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Drifts more, knocks over fewer pins.'**
+  String get ballLightInfo;
+
+  /// No description provided for @ballMediumInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'A balance of control and power.'**
+  String get ballMediumInfo;
+
+  /// No description provided for @ballHeavyInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Drifts less, knocks over more pins.'**
+  String get ballHeavyInfo;
+
+  /// No description provided for @home.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get home;
+
+  /// No description provided for @quitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quit this game?'**
+  String get quitTitle;
+
+  /// No description provided for @quitMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your score will be lost.'**
+  String get quitMessage;
+
+  /// No description provided for @keepPlaying.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep playing'**
+  String get keepPlaying;
+
   /// App name. Android shows it in the recent apps screen. The home screen name is set in Info.plist and AndroidManifest.xml.
   ///
   /// In en, this message translates to:
