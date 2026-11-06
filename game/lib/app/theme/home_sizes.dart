@@ -44,10 +44,6 @@ abstract final class HomeSizes {
   static const double laneWidth = 1.3;
   static const double pinScale = 0.55;
   static const double pinSpread = 0.7;
-  static const double guideStart = 0.12;
-  static const double guideEnd = 0.68;
-  static const double guideStep = 0.025;
-  static const double guideRadius = 0.004;
   static const int framesPerNarrowRow = 5;
   static const int framesPerWideRow = 10;
   static const double cloudWidth = 100;

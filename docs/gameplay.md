@@ -14,7 +14,7 @@ The game rules of BowlKing. The settings change how many pins stand and how many
 ## Scorecard
 
 - One cell per frame. The cells keep the size shown in the screenshots and the row is centered, whatever the frame count.
-- Each cell shows the ball marks on top and the running total below.
+- Each cell shows the ball marks on top and the running total below. A cell not played yet shows its frame number.
 - Marks: `X` for a strike, `/` for a spare, `-` for a ball with no pin down, otherwise the number of pins.
 - A running total stays empty until the frame's score is final (a strike or a spare waits for its bonus balls).
 - The current frame is highlighted. The last frame's cell has room for 3 marks.
@@ -39,7 +39,7 @@ Hero text over the lane:
 | No pin down | GUTTER! |
 | Any other ball | None |
 
-The info chip shows the frame and the ball (`Frame 7 · Ball 2`), with `Ball 3` for a bonus ball in the last frame.
+The info chip shows the frame and the ball (`Frame 7 : Ball 2`), with `Ball 3` for a bonus ball in the last frame.
 
 ## Pin layouts
 

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:game/app/pages/game/game_placeholder_page.dart';
+import 'package:game/app/pages/game/game_page.dart';
 import 'package:game/app/pages/home/home_cubit.dart';
 import 'package:game/app/pages/home/home_header.dart';
 import 'package:game/app/pages/home/home_logo.dart';
@@ -21,9 +21,7 @@ class HomePage extends StatelessWidget {
         !previous.gameStarted && current.gameStarted,
     listener: (context, state) async {
       await Navigator.of(context).push<void>(
-        MaterialPageRoute(
-          builder: (_) => GamePlaceholderPage(settings: state.settings),
-        ),
+        MaterialPageRoute(builder: (_) => GamePage(settings: state.settings)),
       );
       if (context.mounted) context.read<HomeCubit>().returnHome();
     },

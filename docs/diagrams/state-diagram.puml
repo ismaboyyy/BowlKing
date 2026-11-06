@@ -57,6 +57,7 @@ state "BowlKing" as App {
   SplashLoading --> NoGyroscope : [splash time over,\nno gyroscope found]
   Swing --> NoGyroscope : [gyroscope no longer found]
   HomeReady --> Game : startGame()
+  ThrowSetup --> Home : Home chip\n[no ball thrown, or quit confirmed]
   Finished --> GameOver
   Shown --> Home : home()
   Shown --> Game : playAgain()\nsame settings

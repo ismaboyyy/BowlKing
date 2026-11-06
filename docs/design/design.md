@@ -90,20 +90,22 @@ Two fonts, bundled as assets:
 | Chip | when selected | pops a little bigger and back |
 | Card stripes | at once | slide along the border, in a loop |
 
+- Throw setup: the card stripes slide and THROW! pulses, as on Home. A selected chip pops.
+
 ## Components
 
 Built once and reused on every screen. They contain no business logic.
 
 | Component | Description |
 |---|---|
-| `PrimaryButton` | Teal button. Main action on every screen. It can pulse (`pulsing`), off by default. |
+| `PrimaryButton` | Teal button. Main action on every screen. It pulses while enabled (`pulsing`), on by default. |
 | `SecondaryButton` | Coral button. Only used for Home. |
 | `InfoChip` | Teal pill with white text (high score, frame and ball). |
 | `OptionChip` | Selectable chip: teal when selected, white when not. |
-| `CandyCard` | Lilac card with a coral and white striped border. The stripes can slide (`moving`), off by default. |
-| `Scorecard` | Row of frame cells inside a `CandyCard`. |
+| `CandyCard` | Lilac card with a coral and white striped border. The stripes slide (`moving`), on by default. |
+| `ScorecardView` | Row of frame cells inside a `CandyCard`. |
 | `HeroText` | Big outlined yellow text. |
 | `WaveText` | Outlined title text with a wave running over its letters, left to right. Lines break between words. |
 | `SkyBackground` | Sky gradient, hills and drifting clouds. |
 | `GlowBackground` | Teal gradient with a light glow behind the title, no clouds or hills. Used for No gyroscope and Throw not detected. The glow can pulse (`pulsing`), off by default. |
-| `LaneView` | Lane, pins and ball, drawn in code. With lane guides on, it adds the dotted center line and white bumpers along both gutters. |
+| `LaneView` | Lane, pins and ball, drawn in code. With lane guides on, it adds white bumpers along both gutters. |

@@ -28,7 +28,6 @@ class HomeSettingsCard extends StatelessWidget {
     final cubit = context.read<HomeCubit>();
     final audio = context.read<AudioCubit>();
     return CandyCard(
-      moving: true,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -74,7 +73,6 @@ class HomeSettingsCard extends StatelessWidget {
           const SizedBox(height: HomeSizes.sectionGap),
           PrimaryButton(
             label: text.startGame,
-            pulsing: true,
             onPressed: state.loading
                 ? null
                 : () {

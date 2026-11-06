@@ -169,17 +169,7 @@ class LaneDrawing {
         Paint()..color = AppColors.black.withValues(alpha: opacity),
       );
     }
-    canvas.drawCircle(
-      Offset.zero,
-      1,
-      Paint()
-        ..shader = Gradient.radial(
-          const Offset(0.25, 0.25),
-          1.2,
-          [AppColors.lighten(color, 0.7), color, AppColors.darken(color, 0.15)],
-          [0, 0.4, 1],
-        ),
-    );
+    paintBallBody(canvas, color);
     canvas.rotate(turn);
     final hole = Paint()..color = AppColors.ink;
     canvas.drawCircle(const Offset(-0.26, 0.2), 0.11, hole);
@@ -188,6 +178,19 @@ class LaneDrawing {
     if (opacity < 1) canvas.restore();
     canvas.restore();
   }
+
+  /// The shaded ball, without its holes, as a circle of radius 1 at the origin.
+  static void paintBallBody(Canvas canvas, Color color) => canvas.drawCircle(
+    Offset.zero,
+    1,
+    Paint()
+      ..shader = Gradient.radial(
+        const Offset(0.25, 0.25),
+        1.2,
+        [AppColors.lighten(color, 0.7), color, AppColors.darken(color, 0.15)],
+        [0, 0.4, 1],
+      ),
+  );
 
   /// A bumper rail along the whole length of one edge of the lane.
   Path bumper({required bool left}) {

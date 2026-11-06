@@ -1,0 +1,109 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:game/app/cubits/audio_cubit.dart';
+import 'package:game/app/l10n/app_localizations.dart';
+import 'package:game/app/pages/game/ball_weight_card.dart';
+import 'package:game/app/pages/game/game_cubit.dart';
+import 'package:game/app/pages/game/game_state.dart';
+import 'package:game/app/pages/game/quit_game_dialog.dart';
+import 'package:game/app/theme/game_sizes.dart';
+import 'package:game/app/theme/home_sizes.dart';
+import 'package:game/app/widgets/fit_screen.dart';
+import 'package:game/app/widgets/info_chip.dart';
+import 'package:game/app/widgets/lane_view.dart';
+import 'package:game/app/widgets/option_chip.dart';
+import 'package:game/app/widgets/scorecard_view.dart';
+import 'package:game/app/widgets/sky_background.dart';
+import 'package:game/domain/entities/pin_layout.dart';
+import 'package:game/domain/entities/sound.dart';
+
+class ThrowSetupView extends StatelessWidget {
+  const ThrowSetupView({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: SkyBackground(
+      child: SafeArea(
+        child: FitScreen(
+          minHeight: HomeSizes.minHeight,
+          builder: (context, size) => BlocBuilder<GameCubit, GameState>(
+            builder: (context, state) =>
+                _ThrowSetupScene(size: size, state: state),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _ThrowSetupScene extends StatelessWidget {
+  const _ThrowSetupScene({required this.size, required this.state});
+
+  final Size size;
+  final GameState state;
+
+  Future<void> _goHome(BuildContext context, bool started) async {
+    context.read<AudioCubit>().play(Sound.buttonTap);
+    final navigator = Navigator.of(context);
+    if (!started || await askToQuitGame(context)) navigator.pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
+    final scorecard = state.scorecard;
+    const laneTop = GameSizes.headerHeight + GameSizes.laneGap;
+    return Stack(
+      children: [
+        Positioned(
+          top: laneTop,
+          left: size.width * (1 - GameSizes.laneWidth) / 2,
+          width: size.width * GameSizes.laneWidth,
+          height: size.height * GameSizes.laneBottom - laneTop,
+          child: LaneView(
+            pins: PinLayout(state.settings.pinCount),
+            laneGuides: state.settings.laneGuides,
+          ),
+        ),
+        Positioned(
+          top: HomeSizes.pagePadding,
+          left: HomeSizes.pagePadding,
+          right: HomeSizes.pagePadding,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: HomeSizes.sectionGap,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                spacing: HomeSizes.sectionGap,
+                children: [
+                  Flexible(
+                    child: InfoChip(
+                      label: text.frameBall(
+                        scorecard.currentFrame + 1,
+                        scorecard.currentBall,
+                      ),
+                    ),
+                  ),
+                  OptionChip(
+                    key: const ValueKey('home'),
+                    label: text.home,
+                    selected: false,
+                    onSelected: () => _goHome(context, scorecard.isStarted),
+                  ),
+                ],
+              ),
+              ScorecardView(scorecard: scorecard),
+            ],
+          ),
+        ),
+        Positioned(
+          bottom: HomeSizes.pagePadding,
+          left: HomeSizes.pagePadding,
+          right: HomeSizes.pagePadding,
+          child: BallWeightCard(weight: state.weight),
+        ),
+      ],
+    );
+  }
+}

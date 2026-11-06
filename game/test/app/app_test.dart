@@ -6,7 +6,7 @@ import 'package:game/app/app.dart';
 import 'package:game/app/cubits/audio_cubit.dart';
 import 'package:game/app/cubits/locale_cubit.dart';
 import 'package:game/app/l10n/app_localizations.dart';
-import 'package:game/app/pages/game/game_placeholder_page.dart';
+import 'package:game/app/pages/game/game_page.dart';
 import 'package:game/app/pages/home/home_page.dart';
 import 'package:game/app/pages/no_gyroscope/no_gyroscope_page.dart';
 import 'package:game/app/pages/splash/splash_cubit.dart';
@@ -17,6 +17,8 @@ import 'package:game/app/widgets/lane_view.dart';
 import 'package:game/app/widgets/lane_guides_toggle.dart';
 import 'package:game/app/widgets/option_chip.dart';
 import 'package:game/app/widgets/primary_button.dart';
+import 'package:game/app/widgets/scorecard_view.dart';
+import 'package:game/domain/entities/ball_weight.dart';
 import 'package:game/domain/entities/game_settings.dart';
 import 'package:game/domain/entities/language.dart';
 import 'package:game/domain/entities/sound.dart';
@@ -284,30 +286,100 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('guides toggle and selected settings reach the placeholder', (
-    tester,
-  ) async {
+  Future<void> startGame(WidgetTester tester) async {
+    await tester.tap(find.byType(PrimaryButton));
+    await tester.pump();
+    await tester.pump(_transition);
+  }
+
+  testWidgets('guides toggle and selected settings reach Game', (tester) async {
     await pumpHome(tester, Language.en);
     await tester.tap(find.byKey(const ValueKey('pins-7')));
     await tester.tap(find.byKey(const ValueKey('frames-2')));
     await tester.tap(find.byType(LaneGuidesToggle));
     await tester.pump();
     expect(tester.widget<LaneView>(find.byType(LaneView)).laneGuides, isFalse);
-    await tester.tap(find.text('Start game').last);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await startGame(tester);
     expect(
-      tester
-          .widget<GamePlaceholderPage>(find.byType(GamePlaceholderPage))
-          .settings,
+      tester.widget<GamePage>(find.byType(GamePage)).settings,
       GameSettings(pinCount: 7, frameCount: 2, laneGuides: false),
     );
-    Navigator.of(tester.element(find.byType(GamePlaceholderPage))).pop();
+    final lane = tester.widget<LaneView>(find.byType(LaneView).last);
+    expect(lane.pins.pinCount, 7);
+    expect(lane.laneGuides, isFalse);
+    expect(find.byKey(const ValueKey('frame-1')), findsOneWidget);
+    expect(find.text('Frame 1 : Ball 1'), findsWidgets);
+    Navigator.of(tester.element(find.byType(GamePage))).pop();
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(_transition);
     expect(tester.widget<LaneView>(find.byType(LaneView)).pins.pinCount, 7);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('Throw setup picks a ball and throws it', (tester) async {
+    await pumpHome(tester, Language.en);
+    await startGame(tester);
+    audio.played.clear();
+
+    await tester.tap(find.byKey(const ValueKey('weight-heavy')));
+    await tester.pump();
+    expect(
+      tester.widget<OptionChip>(find.byKey(const ValueKey('weight-heavy'))),
+      isA<OptionChip>().having((chip) => chip.selected, 'selected', isTrue),
+    );
+    await tester.tap(find.byType(PrimaryButton));
+    await tester.pump();
+
+    expect(audio.played, [Sound.chipSelect, Sound.buttonTap]);
+    expect(find.text('Throw!'), findsNothing);
+    expect(find.byType(GamePage), findsOneWidget);
+  });
+
+  testWidgets('the Home chip leaves Game at once before the first ball', (
+    tester,
+  ) async {
+    await pumpHome(tester, Language.en);
+    await startGame(tester);
+    audio.played.clear();
+
+    await tester.tap(find.byKey(const ValueKey('home')));
+    await tester.pump();
+    await tester.pump(_transition);
+
+    expect(audio.played, [Sound.buttonTap]);
+    expect(find.byType(GamePage), findsNothing);
+    expect(find.byType(HomePage), findsOneWidget);
+  });
+
+  testWidgets('back does not leave Game', (tester) async {
+    await pumpHome(tester, Language.en);
+    await startGame(tester);
+
+    await tester.binding.handlePopRoute();
+    await tester.pump(_transition);
+
+    expect(find.byType(GamePage), findsOneWidget);
+    expect(find.byType(HomePage), findsNothing);
+  });
+
+  for (final language in Language.values) {
+    testWidgets('Throw setup is localized in ${language.name}', (tester) async {
+      await pumpHome(tester, language);
+      await startGame(tester);
+      final context = tester.element(find.byType(GamePage));
+      final text = AppLocalizations.of(context);
+      expect(find.text(text.frameBall(1, 1)), findsWidgets);
+      expect(find.text(text.ballWeight), findsOneWidget);
+      expect(find.text(text.ballMedium), findsOneWidget);
+      expect(find.text(text.throwBall), findsWidgets);
+      expect(find.text(text.ballMediumInfo), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('weight-heavy')));
+      await tester.pump();
+      expect(find.text(text.ballMediumInfo), findsNothing);
+      expect(find.text(text.ballHeavyInfo), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('settings card fits above the home indicator', (tester) async {
     const phone = Size(402, 874);
@@ -351,6 +423,17 @@ void main() {
       }
       expect(onScreen(find.byType(LaneGuidesToggle)), isTrue);
       expect(onScreen(find.text('Jouer').last), isTrue);
+      expect(tester.takeException(), isNull);
+
+      await startGame(tester);
+      expect(find.byType(Scrollable), findsNothing);
+      for (final weight in BallWeight.values) {
+        final chip = find.byKey(ValueKey('weight-${weight.name}'));
+        expect(tester.getSize(chip).height, greaterThanOrEqualTo(48));
+        expect(onScreen(chip), isTrue);
+      }
+      expect(onScreen(find.byType(ScorecardView)), isTrue);
+      expect(onScreen(find.text('Lance !').last), isTrue);
       expect(tester.takeException(), isNull);
     });
   }

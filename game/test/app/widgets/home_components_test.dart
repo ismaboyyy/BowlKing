@@ -9,6 +9,7 @@ import 'package:game/app/widgets/lane_guides_toggle.dart';
 import 'package:game/app/widgets/lane_view.dart';
 import 'package:game/app/widgets/option_chip.dart';
 import 'package:game/app/widgets/primary_button.dart';
+import 'package:game/app/widgets/secondary_button.dart';
 import 'package:game/app/widgets/sky_background.dart';
 import 'package:game/domain/entities/pin_layout.dart';
 
@@ -62,6 +63,10 @@ void main() {
                               label: text.startGame,
                               onPressed: () => taps++,
                             ),
+                            SecondaryButton(
+                              label: text.home,
+                              onPressed: () => taps++,
+                            ),
                           ],
                         ),
                       ),
@@ -81,9 +86,10 @@ void main() {
       await tester.tap(option);
       await tester.tap(find.byType(LaneGuidesToggle));
       await tester.tap(find.byType(PrimaryButton));
+      await tester.tap(find.byType(SecondaryButton));
       await tester.pump();
-      expect(taps, 3);
-      expect(haptics.length, 3);
+      expect(taps, 4);
+      expect(haptics.length, 4);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
       await tester.pump();
@@ -99,20 +105,25 @@ void main() {
       home: Scaffold(body: Center(child: child)),
     );
 
-    testWidgets('primary button pulses only when asked and enabled in '
+    testWidgets('primary button pulses by default while enabled in '
         '$language', (tester) async {
       for (final (pulsing, enabled, animates) in [
-        (true, true, true),
+        (null, true, true),
         (false, true, false),
-        (true, false, false),
+        (null, false, false),
       ]) {
         await tester.pumpWidget(
           localized(
-            PrimaryButton(
-              label: 'Start game',
-              pulsing: pulsing,
-              onPressed: enabled ? () {} : null,
-            ),
+            pulsing == null
+                ? PrimaryButton(
+                    label: 'Start game',
+                    onPressed: enabled ? () {} : null,
+                  )
+                : PrimaryButton(
+                    label: 'Start game',
+                    pulsing: pulsing,
+                    onPressed: enabled ? () {} : null,
+                  ),
           ),
         );
         expect(tester.hasRunningAnimations, animates);
@@ -134,6 +145,25 @@ void main() {
 
       await tester.pumpAndSettle();
       expect(tester.hasRunningAnimations, isFalse);
+    });
+
+    testWidgets('option chip shows a leading widget in $language', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(120, 200));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        localized(
+          OptionChip(
+            label: language == 'fr' ? 'Moyenne' : 'Medium',
+            selected: false,
+            onSelected: () {},
+            leading: const SizedBox.square(key: ValueKey('dot'), dimension: 16),
+          ),
+        ),
+      );
+      expect(find.byKey(const ValueKey('dot')), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   }
 

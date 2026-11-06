@@ -11,7 +11,7 @@ class PrimaryButton extends StatelessWidget {
     super.key,
     required this.label,
     required this.onPressed,
-    this.pulsing = false,
+    this.pulsing = true,
   });
 
   final String label;

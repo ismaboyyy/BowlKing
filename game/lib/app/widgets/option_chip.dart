@@ -28,12 +28,16 @@ class OptionChip extends StatefulWidget {
     required this.selected,
     required this.onSelected,
     this.semanticLabel,
+    this.leading,
+    this.style = AppTextStyles.heading,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onSelected;
   final String? semanticLabel;
+  final Widget? leading;
+  final TextStyle style;
 
   @override
   State<OptionChip> createState() => _OptionChipState();
@@ -71,11 +75,24 @@ class _OptionChipState extends State<OptionChip>
       borderColor: widget.selected
           ? AppColors.darken(AppColors.teal500, HomeSizes.borderShade)
           : AppColors.darken(AppColors.lilac, HomeSizes.borderShade),
-      child: Text(
-        widget.label,
-        style: AppTextStyles.heading.copyWith(color: AppColors.ink),
-        maxLines: 1,
-      ),
+      child: widget.leading == null
+          ? _label
+          : Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: HomeSizes.gap,
+              children: [
+                widget.leading!,
+                Flexible(
+                  child: FittedBox(fit: BoxFit.scaleDown, child: _label),
+                ),
+              ],
+            ),
     ),
+  );
+
+  Widget get _label => Text(
+    widget.label,
+    style: widget.style.copyWith(color: AppColors.ink),
+    maxLines: 1,
   );
 }

@@ -97,7 +97,6 @@ class NoGyroscopePage extends StatelessWidget {
                   ),
                   const SizedBox(height: AppSizes.gapSmall),
                   CandyCard(
-                    moving: true,
                     child: SizedBox(
                       width: double.infinity,
                       child: Text(

@@ -29,6 +29,7 @@ class InfoChip extends StatelessWidget {
       ],
     ),
     child: Center(
+      widthFactor: 1,
       child: OutlinedText(
         label,
         style: AppTextStyles.heading,

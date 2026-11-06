@@ -72,6 +72,47 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String frameBall(int frame, int ball) {
+    return 'Frame $frame : Ball $ball';
+  }
+
+  @override
+  String get ballWeight => 'Ball weight';
+
+  @override
+  String get ballLight => 'Light';
+
+  @override
+  String get ballMedium => 'Medium';
+
+  @override
+  String get ballHeavy => 'Heavy';
+
+  @override
+  String get throwBall => 'Throw!';
+
+  @override
+  String get ballLightInfo => 'Drifts more, knocks over fewer pins.';
+
+  @override
+  String get ballMediumInfo => 'A balance of control and power.';
+
+  @override
+  String get ballHeavyInfo => 'Drifts less, knocks over more pins.';
+
+  @override
+  String get home => 'Home';
+
+  @override
+  String get quitTitle => 'Quit this game?';
+
+  @override
+  String get quitMessage => 'Your score will be lost.';
+
+  @override
+  String get keepPlaying => 'Keep playing';
+
+  @override
   String get appTitle => 'BowlKing';
 
   @override

@@ -7,10 +7,16 @@ const double _stripePair = HomeSizes.stripeWidth * 2;
 const Duration _stripeSlide = Duration(milliseconds: 2_000);
 
 class CandyCard extends StatefulWidget {
-  const CandyCard({super.key, required this.child, this.moving = false});
+  const CandyCard({
+    super.key,
+    required this.child,
+    this.moving = true,
+    this.padding = HomeSizes.pagePadding,
+  });
 
   final Widget child;
   final bool moving;
+  final double padding;
 
   @override
   State<CandyCard> createState() => _CandyCardState();
@@ -60,7 +66,7 @@ class _CandyCardState extends State<CandyCard>
               ),
             ),
             child: Padding(
-              padding: const EdgeInsets.all(HomeSizes.pagePadding),
+              padding: EdgeInsets.all(widget.padding),
               child: widget.child,
             ),
           ),
