@@ -84,8 +84,10 @@ class NoGyroscopePage extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const SizedBox(height: AppSizes.gapLarge),
+                  // Animated phone showing that no motion sensor was found
                   const _MissingSensorIcon(),
                   const SizedBox(height: AppSizes.gapLarge),
+                  // Title that waves letter by letter
                   WaveText(
                     l10n.noGyroscopeTitle,
                     style: AppTextStyles.title,
@@ -96,6 +98,7 @@ class NoGyroscopePage extends StatelessWidget {
                     shadowOffset: AppSizes.textShadow,
                   ),
                   const SizedBox(height: AppSizes.gapSmall),
+                  // Card that explains why the game cannot be played
                   CandyCard(
                     child: SizedBox(
                       width: double.infinity,
@@ -219,10 +222,12 @@ class _MissingSensorPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final outline = Offset.zero & size;
+    // Outer edge of the phone
     canvas.drawRRect(
       RRect.fromRectAndRadius(outline, const Radius.circular(_bodyRadius)),
       Paint()..color = AppColors.white,
     );
+    // Phone body inside the edge
     final body = outline.deflate(_border);
     canvas.drawRRect(
       RRect.fromRectAndRadius(
@@ -236,6 +241,7 @@ class _MissingSensorPainter extends CustomPainter {
           colors: [AppColors.teal700, AppColors.ink],
         ).createShader(body),
     );
+    // Phone screen, where the search rings and the stamp appear
     final screen = outline.deflate(_screenInset);
     canvas.drawRRect(
       RRect.fromRectAndRadius(screen, const Radius.circular(_screenRadius)),
@@ -310,11 +316,13 @@ class _MissingSensorPainter extends CustomPainter {
     final scale =
         _stampScale.evaluate(progress) * (1 + _pulseGrowth * pulse.value);
     canvas.scale(scale);
+    // Shadow under the stamp
     canvas.drawCircle(
       _stampShadow,
       _stampRadius,
       Paint()..color = AppColors.darken(AppColors.coral, _stampShade),
     );
+    // Stamp landing on the screen, then pulsing
     canvas.drawCircle(
       Offset.zero,
       _stampRadius,
@@ -325,6 +333,7 @@ class _MissingSensorPainter extends CustomPainter {
       _stampRadius - _stampRing,
       Paint()..color = AppColors.coral,
     );
+    // Bar across the stamp that reads as no
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromCenter(

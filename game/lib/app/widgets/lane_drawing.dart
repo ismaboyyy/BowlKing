@@ -50,7 +50,9 @@ class LaneDrawing {
 
   void paintLane(Canvas canvas) {
     final surface = _trapezoid(0);
+    // Edge around the lane
     canvas.drawPath(_trapezoid(_borderWidth), Paint()..color = AppColors.ink);
+    // Lane surface where the ball rolls
     canvas.drawPath(
       surface,
       Paint()
@@ -65,6 +67,7 @@ class LaneDrawing {
           [0.2, 0.5, 0.8],
         ),
     );
+    // Lines between the lane boards, narrowing toward the pins
     final board = Paint()
       ..color = AppColors.darken(AppColors.yellow, 0.1)
       ..strokeWidth = size.width * 0.003;
@@ -114,6 +117,7 @@ class LaneDrawing {
         Paint()..color = AppColors.black.withValues(alpha: opacity),
       );
     }
+    // Pin body
     canvas.drawPath(
       _pinShape,
       Paint()
@@ -128,6 +132,7 @@ class LaneDrawing {
           [0, 0.45, 1],
         ),
     );
+    // Stripe around the pin neck, kept inside the pin
     canvas.save();
     canvas.clipPath(_pinShape);
     canvas.drawRect(
@@ -135,6 +140,7 @@ class LaneDrawing {
       Paint()..color = AppColors.coral,
     );
     canvas.restore();
+    // Pin outline
     canvas.drawPath(
       _pinShape,
       Paint()
@@ -170,6 +176,7 @@ class LaneDrawing {
       );
     }
     paintBallBody(canvas, color);
+    // Finger holes, turning as the ball rolls
     canvas.rotate(turn);
     final hole = Paint()..color = AppColors.ink;
     canvas.drawCircle(const Offset(-0.26, 0.2), 0.11, hole);

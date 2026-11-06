@@ -22,6 +22,7 @@ class HomeHeader extends StatelessWidget {
       children: [
         Expanded(child: InfoChip(label: text.highScore(highScore))),
         const SizedBox(width: HomeSizes.sectionGap),
+        // Language switch between English and French, saved for the next launch
         BlocBuilder<LocaleCubit, LocaleState>(
           builder: (context, state) => Row(
             children: [

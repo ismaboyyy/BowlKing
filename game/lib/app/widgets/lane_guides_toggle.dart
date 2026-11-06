@@ -33,6 +33,7 @@ class LaneGuidesToggle extends StatelessWidget {
           HapticFeedback.selectionClick();
           onChanged();
         },
+        // Track that shows whether the guides are on
         child: Container(
           height: HomeSizes.toggleHeight,
           padding: const EdgeInsets.all(HomeSizes.toggleInset),
@@ -41,6 +42,7 @@ class LaneGuidesToggle extends StatelessWidget {
             borderRadius: BorderRadius.circular(HomeSizes.radius),
             border: Border.all(color: AppColors.ink, width: HomeSizes.border),
           ),
+          // Thumb sliding to the right when on, to the left when off
           child: AnimatedAlign(
             duration: HomeSizes.toggleDuration,
             alignment: value ? Alignment.centerRight : Alignment.centerLeft,

@@ -37,6 +37,7 @@ class OutlinedText extends StatelessWidget {
       ..color = outlineColor;
     final layers = Stack(
       children: [
+        // Outline and shadow behind the letters, hidden from screen readers
         ExcludeSemantics(
           child: Text(
             text,
@@ -51,6 +52,7 @@ class OutlinedText extends StatelessWidget {
             ),
           ),
         ),
+        // Letters on top of the outline
         Text(
           text,
           maxLines: maxLines,

@@ -158,6 +158,7 @@ class _LogoRevealState extends State<_LogoReveal>
     return ColoredBox(
       color: AppColors.black,
       child: Center(
+        // Studio logo coming into focus with a bounce, then leaving the same way
         child: AnimatedBuilder(
           animation: _controller,
           builder: (context, child) {

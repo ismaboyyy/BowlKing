@@ -95,12 +95,14 @@ class _WaveTextState extends State<WaveText>
           alignment: WrapAlignment.center,
           spacing: widget.style.fontSize! * _wordGap,
           children: [
+            // One word per group, so lines only break between words
             for (final word in words)
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    // Each letter grows in turn, so a wave runs through the title
                     for (final (character, index) in word)
                       AnimatedBuilder(
                         animation: _wave,

@@ -28,6 +28,7 @@ class _SkyBackgroundState extends State<SkyBackground>
   Widget build(BuildContext context) => Stack(
     fit: StackFit.expand,
     children: [
+      // Sky, clouds and hills behind the screen content
       RepaintBoundary(child: CustomPaint(painter: _SkyPainter(_controller))),
       widget.child,
     ],
@@ -41,6 +42,7 @@ class _SkyPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    // Sky filling the whole screen
     canvas.drawRect(
       Offset.zero & size,
       Paint()
@@ -50,6 +52,7 @@ class _SkyPainter extends CustomPainter {
           colors: [AppColors.teal700, AppColors.teal500],
         ).createShader(Offset.zero & size),
     );
+    // Clouds drifting across, each at its own speed and height
     final elapsed = animation.value * HomeSizes.cloudCycle.inMilliseconds;
     final scale = size.width / HomeSizes.cloudReferenceWidth;
     for (var i = 0; i < HomeSizes.cloudDurations.length; i++) {
@@ -66,6 +69,7 @@ class _SkyPainter extends CustomPainter {
         scale,
       );
     }
+    // Front hill along the bottom of the screen
     final hill = Path()
       ..moveTo(0, size.height * HomeSizes.hillTop)
       ..quadraticBezierTo(
@@ -78,6 +82,7 @@ class _SkyPainter extends CustomPainter {
       ..lineTo(0, size.height)
       ..close();
     canvas.drawPath(hill, Paint()..color = AppColors.lilac);
+    // Same hill again, shifted right and down, so it reads as a second hill
     canvas.save();
     canvas.translate(
       size.width * HomeSizes.hillCenter,
@@ -95,6 +100,7 @@ class _SkyPainter extends CustomPainter {
       ..color = AppColors.white.withValues(alpha: HomeSizes.cloudOpacity);
     final width = HomeSizes.cloudWidth * scale;
     final height = HomeSizes.cloudHeight * scale;
+    // Main part of the cloud
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         position & Size(width, height),
@@ -102,6 +108,7 @@ class _SkyPainter extends CustomPainter {
       ),
       paint,
     );
+    // Smaller puff on its right
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         (position +

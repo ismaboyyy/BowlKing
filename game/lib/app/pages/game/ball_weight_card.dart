@@ -35,6 +35,7 @@ class BallWeightCard extends StatelessWidget {
             style: AppTextStyles.heading.copyWith(color: AppColors.ink),
           ),
           const SizedBox(height: HomeSizes.gap),
+          // One chip per ball weight, each with a small ball beside its name
           Row(
             spacing: HomeSizes.gap,
             children: [
@@ -59,6 +60,7 @@ class BallWeightCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: HomeSizes.gap),
+          // Short text under the chips that changes with the selected weight
           Text(
             switch (weight) {
               BallWeight.light => text.ballLightInfo,
@@ -72,6 +74,7 @@ class BallWeightCard extends StatelessWidget {
             maxLines: 2,
           ),
           const SizedBox(height: HomeSizes.sectionGap),
+          // Button that throws the ball with the selected weight
           PrimaryButton(
             label: text.throwBall,
             onPressed: () {

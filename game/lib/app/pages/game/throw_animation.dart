@@ -171,10 +171,12 @@ class _ThrowPainter extends CustomPainter {
 
     final ball = _ballAt(t, lane);
     final farFirst = [...standingPins]..sort((a, b) => b.row.compareTo(a.row));
+    // Pins farther down the lane than the ball, so the ball passes in front
     for (final pin in farFirst.where((pin) => lane.alongOf(pin) > ball.along)) {
       _paintPin(canvas, lane, pin, t);
     }
     _paintBall(canvas, lane, t);
+    // Pins nearer than the ball, so they hide it as it reaches them
     for (final pin in farFirst.where(
       (pin) => lane.alongOf(pin) <= ball.along,
     )) {
