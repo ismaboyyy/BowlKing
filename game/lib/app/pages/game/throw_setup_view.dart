@@ -55,6 +55,7 @@ class _ThrowSetupScene extends StatelessWidget {
     const laneTop = GameSizes.headerHeight + GameSizes.laneGap;
     return Stack(
       children: [
+        // Lane with the pins, starting just below the scorecard
         Positioned(
           top: laneTop,
           left: size.width * (1 - GameSizes.laneWidth) / 2,
@@ -73,6 +74,7 @@ class _ThrowSetupScene extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: HomeSizes.sectionGap,
             children: [
+              // Top bar with the current frame and ball, and the Home chip
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 spacing: HomeSizes.sectionGap,
@@ -93,10 +95,12 @@ class _ThrowSetupScene extends StatelessWidget {
                   ),
                 ],
               ),
+              // Scorecard with the marks and running totals of every frame
               ScorecardView(scorecard: scorecard),
             ],
           ),
         ),
+        // Bottom card where the player picks a ball weight and throws
         Positioned(
           bottom: HomeSizes.pagePadding,
           left: HomeSizes.pagePadding,

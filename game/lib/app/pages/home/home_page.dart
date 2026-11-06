@@ -58,6 +58,7 @@ class _HomeScene extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Stack(
     children: [
+      // Lane with the pins in the middle of the screen, showing the settings
       Positioned(
         top: height * HomeSizes.laneTop,
         left: width * (1 - HomeSizes.laneWidth) / 2,
@@ -68,12 +69,14 @@ class _HomeScene extends StatelessWidget {
           laneGuides: state.settings.laneGuides,
         ),
       ),
+      // Top bar with the high score and the language switch
       Positioned(
         top: HomeSizes.pagePadding,
         left: HomeSizes.pagePadding,
         right: HomeSizes.pagePadding,
         child: HomeHeader(highScore: state.highScore),
       ),
+      // Game logo above the lane, popping in then swaying
       Positioned(
         top: height * HomeSizes.logoTop,
         left: HomeSizes.pagePadding,
@@ -81,6 +84,7 @@ class _HomeScene extends StatelessWidget {
         height: height * HomeSizes.logoHeight,
         child: const HomeLogo(),
       ),
+      // Bottom card where the player sets up the game and starts it
       Positioned(
         bottom: HomeSizes.pagePadding,
         left: HomeSizes.pagePadding,

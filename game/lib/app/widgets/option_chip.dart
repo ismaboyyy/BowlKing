@@ -77,6 +77,7 @@ class _OptionChipState extends State<OptionChip>
           : AppColors.darken(AppColors.lilac, HomeSizes.borderShade),
       child: widget.leading == null
           ? _label
+          // Icon before the label, which shrinks to keep both on one line
           : Row(
               mainAxisAlignment: MainAxisAlignment.center,
               spacing: HomeSizes.gap,

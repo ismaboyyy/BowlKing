@@ -32,6 +32,7 @@ class HomeSettingsCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // Lane guides heading with its on and off switch
           Row(
             children: [
               Expanded(child: _Heading(text.laneGuides)),
@@ -46,6 +47,7 @@ class HomeSettingsCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: HomeSizes.sectionGap),
+          // Choice of how many pins stand on the lane
           _Heading(text.pins),
           const SizedBox(height: HomeSizes.gap),
           _OptionGrid(
@@ -58,6 +60,7 @@ class HomeSettingsCard extends StatelessWidget {
             },
           ),
           const SizedBox(height: HomeSizes.sectionGap),
+          // Choice of how many frames the game lasts, on several rows if narrow
           _Heading(text.frames),
           const SizedBox(height: HomeSizes.gap),
           _OptionGrid(
@@ -71,6 +74,7 @@ class HomeSettingsCard extends StatelessWidget {
             frames: true,
           ),
           const SizedBox(height: HomeSizes.sectionGap),
+          // Button that starts the game, off while the high score loads
           PrimaryButton(
             label: text.startGame,
             onPressed: state.loading

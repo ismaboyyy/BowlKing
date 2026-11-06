@@ -125,6 +125,7 @@ class _ControlSurface extends StatelessWidget {
     child: Stack(
       alignment: Alignment.center,
       children: [
+        // Shine over the control, behind its label
         if (control.glossy) const Positioned.fill(child: _Gloss()),
         control.child,
       ],

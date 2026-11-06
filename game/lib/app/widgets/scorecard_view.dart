@@ -76,9 +76,11 @@ class _FrameCell extends StatelessWidget {
     ),
     padding: const EdgeInsets.symmetric(vertical: GameSizes.cellGap),
     child: isPlayed
+        // Played frame with the ball marks on top and the total below once final
         ? Column(
             children: [_CellLine(marks), _CellLine(total?.toString() ?? '')],
           )
+        // Frame not played yet, showing only its number
         : Center(
             child: Text(
               '$number',

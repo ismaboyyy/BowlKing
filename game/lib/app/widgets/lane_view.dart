@@ -29,6 +29,7 @@ class _LanePainter extends CustomPainter {
     final drawing = LaneDrawing(size);
     drawing.paintLane(canvas);
     if (laneGuides) drawing.paintBumpers(canvas);
+    // Pins from the back row to the front, spread and enlarged to read on a phone
     final spots = pins.spots.reversed;
     for (final spot in spots) {
       final base = drawing.project(

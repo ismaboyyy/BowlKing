@@ -58,6 +58,7 @@ class _GlowBackgroundState extends State<GlowBackground>
   @override
   Widget build(BuildContext context) {
     return SizedBox.expand(
+      // Background filling the whole screen
       child: DecoratedBox(
         decoration: BoxDecoration(
           gradient: LinearGradient(
@@ -71,6 +72,7 @@ class _GlowBackgroundState extends State<GlowBackground>
             stops: _stops,
           ),
         ),
+        // Glow behind the content, breathing in and out when pulsing
         child: AnimatedBuilder(
           animation: _breath,
           builder: (context, child) => DecoratedBox(

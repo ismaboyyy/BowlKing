@@ -54,10 +54,12 @@ class _CandyCardState extends State<CandyCard>
     ),
     child: ClipRRect(
       borderRadius: BorderRadius.circular(HomeSizes.cardRadius),
+      // Striped border around the card, sliding when moving is on
       child: CustomPaint(
         painter: _StripePainter(_slide),
         child: Padding(
           padding: const EdgeInsets.all(HomeSizes.cardBorder),
+          // Card background behind the content
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: AppColors.cardFill,
