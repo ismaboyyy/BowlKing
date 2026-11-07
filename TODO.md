@@ -127,6 +127,7 @@ Justin likes it, the team still has to confirm.
 
 ## To check
 
+- Tap tick doesn't vibrate on Android, with touch feedback on. Tried `lightImpact()` instead of `selectionClick()`, still nothing, reverted. Next try: a short buzz through the `vibration` package instead, or accept no tick on some Androids.
 - Before coding: the record pattern syntax for `ThrowOutcome` (`case (status: ..., result: final result?)`) in the current Dart docs.
 - On a real Android phone: what `sensors_plus` does when the sensor dies without an error. Tune the no-reading window there.
 

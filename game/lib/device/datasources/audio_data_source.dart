@@ -4,15 +4,20 @@ import 'package:audioplayers/audioplayers.dart';
 /// lets the caller go on.
 const Duration _maxSoundLength = Duration(milliseconds: 10_000);
 
+/// Ambient on iOS: the silent switch mutes the game and sounds mix together.
+/// Android gets its own type, since the silent option there makes sounds
+/// ringtones, which play on the speaker even with headphones in.
+AudioContext buildAudioContext() => AudioContextConfig(respectSilence: true)
+    .build()
+    .copy(android: const AudioContextAndroid(usageType: AndroidUsageType.game));
+
 class AudioDataSource {
   final Map<String, AudioPlayer> _players = {};
   final AudioPlayer _loop = AudioPlayer();
   Future<void>? _context;
 
-  // Ambient on iOS: the silent switch mutes the game and sounds mix together.
-  Future<void> _ready() => _context ??= AudioPlayer.global.setAudioContext(
-    AudioContextConfig(respectSilence: true).build(),
-  );
+  Future<void> _ready() =>
+      _context ??= AudioPlayer.global.setAudioContext(buildAudioContext());
 
   /// Completes when the sound has finished, or after [_maxSoundLength].
   Future<void> play(String path, double volume) async {
