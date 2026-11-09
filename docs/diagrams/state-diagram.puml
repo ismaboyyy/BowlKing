@@ -13,12 +13,12 @@ state "BowlKing" as App {
   }
 
   state "HomePage (HomeCubit)" as Home {
-    state "Loading high score" as HomeLoading
+    state "Loading high score and lane guides" as HomeLoading
     state "Home" as HomeReady
 
     [*] --> HomeLoading
-    HomeLoading --> HomeReady : high score loaded\n(0 if none or unreadable)
-    HomeReady --> HomeReady : toggleLaneGuides()\nselectPins(count)\nselectFrames(count)
+    HomeLoading --> HomeReady : loaded\n(high score 0 if none or unreadable,\nlane guides on if none or unreadable)
+    HomeReady --> HomeReady : toggleLaneGuides() saved\nselectPins(count)\nselectFrames(count)
   }
 
   state "GamePage (GameCubit)" as Game {

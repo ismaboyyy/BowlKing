@@ -81,6 +81,10 @@ Simulators have no gyroscope. These flags fake it so every screen can be checked
 | `flutter run --dart-define=FAKE_GYROSCOPE=true` | The gyroscope is always found. Every throw is detected after a short wait, at a fixed speed |
 | `flutter run --dart-define=FAKE_GYROSCOPE=true --dart-define=FAKE_THROW_DETECTION=false` | Same, but every throw is not detected |
 
+### Settings
+
+- Lane guides are saved on the phone. Pins and frames are not: they start at 10 and 10 at each launch.
+
 ### Game over and high score
 
 - The high score is saved only if the new score is strictly greater. If saving fails, Game over still shows.
