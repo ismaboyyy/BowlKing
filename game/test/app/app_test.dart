@@ -324,7 +324,7 @@ void main() {
     await tester.tap(find.text('FR'));
     await tester.pump();
     expect(cubit.state.language, Language.fr);
-    expect(find.text('Barrières'), findsOneWidget);
+    expect(find.text('BARRIÈRES'), findsOneWidget);
     expect(tester.widget<LaneView>(find.byType(LaneView)).pins.length, 3);
     expect(tester.takeException(), isNull);
   });
