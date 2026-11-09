@@ -4,6 +4,14 @@ import 'package:game/device/repositories/haptics_repository_impl.dart';
 
 class _FakeVibrationDataSource implements VibrationDataSource {
   final List<List<int>> patterns = [];
+  int taps = 0;
+  bool fails = false;
+
+  @override
+  Future<void> tap() async {
+    if (fails) throw StateError('Vibrator unavailable');
+    taps++;
+  }
 
   @override
   Future<void> vibrate(List<int> pattern) async => patterns.add(pattern);
@@ -14,6 +22,18 @@ int _buzzCount(List<int> pattern) =>
 
 void main() {
   group('HapticsRepositoryImpl', () {
+    test('a tap forwards one light tick', () async {
+      final dataSource = _FakeVibrationDataSource();
+      await HapticsRepositoryImpl(dataSource).tap();
+      expect(dataSource.taps, 1);
+      expect(dataSource.patterns, isEmpty);
+    });
+
+    test('a failed tick does not block the control', () async {
+      final dataSource = _FakeVibrationDataSource()..fails = true;
+      await expectLater(HapticsRepositoryImpl(dataSource).tap(), completes);
+    });
+
     test('a confirmed throw buzzes once', () async {
       final dataSource = _FakeVibrationDataSource();
 

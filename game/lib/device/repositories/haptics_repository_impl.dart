@@ -11,6 +11,15 @@ class HapticsRepositoryImpl implements HapticsRepository {
   final VibrationDataSource _dataSource;
 
   @override
+  Future<void> tap() async {
+    try {
+      await _dataSource.tap();
+    } catch (_) {
+      // Touch feedback must never block a control.
+    }
+  }
+
+  @override
   Future<void> confirmThrow() =>
       _dataSource.vibrate([0, buzzLength.inMilliseconds]);
 
