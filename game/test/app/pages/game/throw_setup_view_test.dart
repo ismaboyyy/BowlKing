@@ -7,6 +7,7 @@ import 'package:game/app/pages/game/game_cubit.dart';
 import 'package:game/app/pages/game/game_state.dart';
 import 'package:game/app/pages/game/quit_game_dialog.dart';
 import 'package:game/app/pages/game/throw_setup_view.dart';
+import 'package:game/app/theme/app_text_styles.dart';
 import 'package:game/app/widgets/secondary_button.dart';
 import 'package:game/domain/entities/game_settings.dart';
 import 'package:game/domain/entities/scorecard.dart';
@@ -86,6 +87,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.byType(QuitGameDialog), findsOneWidget);
       expect(find.text(text.quitTitle), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.text(text.quitTitle)).style?.fontSize,
+        AppTextStyles.dialogTitle.fontSize,
+      );
       expect(find.text(text.quitMessage), findsOneWidget);
       expect(tester.takeException(), isNull);
 

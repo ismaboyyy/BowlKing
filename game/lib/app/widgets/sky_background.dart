@@ -35,6 +35,21 @@ class _SkyBackgroundState extends State<SkyBackground>
   );
 }
 
+/// Each puff as (x, y, radius), in fractions of the cloud's box.
+const List<(double, double, double)> _puffs = [
+  (0.17, 0.57, 0.17),
+  (0.83, 0.57, 0.17),
+  (0.36, 0.29, 0.18),
+  (0.63, 0.34, 0.17),
+  (0.34, 0.79, 0.13),
+  (0.62, 0.77, 0.15),
+];
+
+/// The middle of the cloud, filled so no gap shows between the puffs.
+const double _coreLeft = 0.2;
+const double _coreTop = 0.35;
+const double _coreBottom = 0.8;
+
 class _SkyPainter extends CustomPainter {
   _SkyPainter(this.animation) : super(repaint: animation);
 
@@ -96,30 +111,31 @@ class _SkyPainter extends CustomPainter {
   }
 
   void _paintCloud(Canvas canvas, Offset position, double scale) {
-    final paint = Paint()
-      ..color = AppColors.white.withValues(alpha: HomeSizes.cloudOpacity);
     final width = HomeSizes.cloudWidth * scale;
     final height = HomeSizes.cloudHeight * scale;
-    // Main part of the cloud
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        position & Size(width, height),
-        Radius.circular(height),
-      ),
-      paint,
-    );
-    // Smaller puff on its right
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        (position +
-                Offset(
-                  width * HomeSizes.cloudRight,
-                  height * HomeSizes.cloudTop,
-                )) &
-            Size(width * HomeSizes.cloudSideScale, height),
-        Radius.circular(height),
-      ),
-      paint,
+    // Round puffs joined into one shape, so the see-through white stays even
+    // where they overlap
+    final cloud = Path()
+      ..addRect(
+        Rect.fromLTRB(
+          position.dx + width * _coreLeft,
+          position.dy + height * _coreTop,
+          position.dx + width * (1 - _coreLeft),
+          position.dy + height * _coreBottom,
+        ),
+      );
+    for (final (x, y, radius) in _puffs) {
+      cloud.addOval(
+        Rect.fromCircle(
+          center: position + Offset(width * x, height * y),
+          radius: width * radius,
+        ),
+      );
+    }
+    canvas.drawPath(
+      cloud,
+      Paint()
+        ..color = AppColors.white.withValues(alpha: HomeSizes.cloudOpacity),
     );
   }
 

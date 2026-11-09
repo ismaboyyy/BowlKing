@@ -81,15 +81,18 @@ class _FrameCell extends StatelessWidget {
             children: [_CellLine(marks), _CellLine(total?.toString() ?? '')],
           )
         // Frame not played yet, showing only its number
-        : Center(
-            child: Text(
-              '$number',
-              style: _cellText.copyWith(
-                color: isCurrent
-                    ? AppColors.ink
-                    : AppColors.ink.withValues(
-                        alpha: GameSizes.frameNumberOpacity,
-                      ),
+        : Padding(
+            padding: const EdgeInsets.only(top: GameSizes.frameNumberDrop),
+            child: Center(
+              child: Text(
+                '$number',
+                style: _cellText.copyWith(
+                  color: isCurrent
+                      ? AppColors.ink
+                      : AppColors.ink.withValues(
+                          alpha: GameSizes.frameNumberOpacity,
+                        ),
+                ),
               ),
             ),
           ),

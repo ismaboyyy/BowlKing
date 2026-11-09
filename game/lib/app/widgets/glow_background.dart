@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:game/app/theme/app_colors.dart';
 
-const Alignment _glowCenter = Alignment(0, -0.25);
 const double _glowRadius = 0.7;
 const double _glowLightness = 0.35;
 
@@ -78,7 +77,6 @@ class _GlowBackgroundState extends State<GlowBackground>
           builder: (context, child) => DecoratedBox(
             decoration: BoxDecoration(
               gradient: RadialGradient(
-                center: _glowCenter,
                 radius: widget.pulsing ? _radius.value : _glowRadius,
                 colors: [
                   AppColors.lighten(

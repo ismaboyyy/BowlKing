@@ -13,6 +13,7 @@ import 'package:game/app/pages/splash/splash_cubit.dart';
 import 'package:game/app/pages/splash/splash_state.dart';
 import 'package:game/app/theme/app_colors.dart';
 import 'package:game/app/theme/app_sizes.dart';
+import 'package:game/app/widgets/fade_route.dart';
 import 'package:game/domain/entities/sound.dart';
 import 'package:game/domain/repositories/high_score_repository.dart';
 import 'package:game/domain/repositories/lane_guides_repository.dart';
@@ -22,8 +23,6 @@ const String studioLogo = 'assets/images/logos/studio-logo.png';
 
 const double _degree = pi / 180;
 const double _maxBlur = 8;
-
-const Duration _fadeDuration = Duration(milliseconds: 500);
 
 const Duration logoDelay = Duration(milliseconds: 500);
 const Duration _logoReveal = Duration(milliseconds: 440);
@@ -116,15 +115,7 @@ class SplashPage extends StatelessWidget {
     if (state is SplashNoGyroscope) {
       context.read<AudioCubit>().play(Sound.noGyroscope);
     }
-    Navigator.of(context).pushAndRemoveUntil(
-      PageRouteBuilder<void>(
-        transitionDuration: _fadeDuration,
-        pageBuilder: (_, _, _) => next,
-        transitionsBuilder: (_, animation, _, child) =>
-            FadeTransition(opacity: animation, child: child),
-      ),
-      (_) => false,
-    );
+    Navigator.of(context).pushAndRemoveUntil(FadeRoute(next), (_) => false);
   }
 }
 

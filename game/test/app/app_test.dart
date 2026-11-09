@@ -297,7 +297,7 @@ void main() {
     await tester.pump();
     expect(cubit.state.language, Language.fr);
     expect(find.text('Guides de piste'), findsOneWidget);
-    expect(tester.widget<LaneView>(find.byType(LaneView)).pins.pinCount, 3);
+    expect(tester.widget<LaneView>(find.byType(LaneView)).pins.length, 3);
     expect(tester.takeException(), isNull);
   });
 
@@ -320,14 +320,14 @@ void main() {
       GameSettings(pinCount: 7, frameCount: 2, laneGuides: false),
     );
     final lane = tester.widget<LaneView>(find.byType(LaneView).last);
-    expect(lane.pins.pinCount, 7);
+    expect(lane.pins.length, 7);
     expect(lane.laneGuides, isFalse);
     expect(find.byKey(const ValueKey('frame-1')), findsOneWidget);
     expect(find.text('Frame 1 : Ball 1'), findsWidgets);
     Navigator.of(tester.element(find.byType(GamePage))).pop();
     await tester.pump();
     await tester.pump(_transition);
-    expect(tester.widget<LaneView>(find.byType(LaneView)).pins.pinCount, 7);
+    expect(tester.widget<LaneView>(find.byType(LaneView)).pins.length, 7);
     expect(tester.takeException(), isNull);
   });
 
@@ -424,6 +424,22 @@ void main() {
     await pumpHome(tester, Language.en, size: phone);
     final card = tester.getRect(find.byType(CandyCard));
     expect(card.bottom, lessThanOrEqualTo(phone.height - homeIndicator));
+  });
+
+  testWidgets('the lane runs to the bottom of Home and Throw setup', (
+    tester,
+  ) async {
+    const phone = Size(402, 874);
+    tester.view.padding = FakeViewPadding(
+      top: 62 * tester.view.devicePixelRatio,
+      bottom: 34 * tester.view.devicePixelRatio,
+    );
+    addTearDown(tester.view.resetPadding);
+    await pumpHome(tester, Language.en, size: phone);
+    expect(tester.getRect(find.byType(LaneView)).bottom, phone.height);
+
+    await startGame(tester);
+    expect(tester.getRect(find.byType(LaneView).last).bottom, phone.height);
   });
 
   for (final size in [

@@ -8,6 +8,7 @@ import 'package:game/app/pages/home/home_settings_card.dart';
 import 'package:game/app/pages/home/home_state.dart';
 import 'package:game/app/theme/home_sizes.dart';
 import 'package:game/app/widgets/fit_screen.dart';
+import 'package:game/app/widgets/lane_slot.dart';
 import 'package:game/app/widgets/lane_view.dart';
 import 'package:game/app/widgets/sky_background.dart';
 import 'package:game/domain/entities/pin_layout.dart';
@@ -26,7 +27,7 @@ class HomePage extends StatelessWidget {
       if (context.mounted) context.read<HomeCubit>().returnHome();
     },
     child: const Scaffold(
-      body: SkyBackground(child: SafeArea(child: _HomeLayout())),
+      body: SkyBackground(child: SafeArea(bottom: false, child: _HomeLayout())),
     ),
   );
 }
@@ -58,14 +59,12 @@ class _HomeScene extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Stack(
     children: [
-      // Lane with the pins in the middle of the screen, showing the settings
-      Positioned(
+      // Lane with the pins below the title, showing the settings, running on to
+      // the bottom of the screen behind the card
+      LaneSlot(
         top: height * HomeSizes.laneTop,
-        left: width * (1 - HomeSizes.laneWidth) / 2,
-        width: width * HomeSizes.laneWidth,
-        height: height * HomeSizes.laneHeight,
         child: LaneView(
-          pins: PinLayout(state.settings.pinCount),
+          pins: PinLayout(state.settings.pinCount).spots,
           laneGuides: state.settings.laneGuides,
         ),
       ),
@@ -86,7 +85,7 @@ class _HomeScene extends StatelessWidget {
       ),
       // Bottom card where the player sets up the game and starts it
       Positioned(
-        bottom: HomeSizes.pagePadding,
+        bottom: HomeSizes.pagePadding + MediaQuery.paddingOf(context).bottom,
         left: HomeSizes.pagePadding,
         right: HomeSizes.pagePadding,
         child: HomeSettingsCard(state: state),

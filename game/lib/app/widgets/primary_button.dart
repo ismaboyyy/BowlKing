@@ -28,17 +28,20 @@ class PrimaryButton extends StatelessWidget {
       borderColor: AppColors.darken(AppColors.teal500, HomeSizes.borderShade),
       height: HomeSizes.buttonHeight,
       glossy: true,
-      child: OutlinedText(
-        label,
-        style: AppTextStyles.button,
-        color: AppColors.white,
-        outlineColor: AppColors.darken(
-          AppColors.teal500,
-          HomeSizes.borderShade,
+      child: Padding(
+        padding: const EdgeInsets.only(top: HomeSizes.labelDrop),
+        child: OutlinedText(
+          label,
+          style: AppTextStyles.button,
+          color: AppColors.white,
+          outlineColor: AppColors.darken(
+            AppColors.teal500,
+            HomeSizes.borderShade,
+          ),
+          outlineWidth: AppSizes.buttonOutline,
+          shadowColor: AppColors.ink,
+          shadowOffset: const Offset(0, HomeSizes.outlineWidth),
         ),
-        outlineWidth: AppSizes.buttonOutline,
-        shadowColor: AppColors.ink,
-        shadowOffset: const Offset(0, HomeSizes.outlineWidth),
       ),
     );
     return pulsing && onPressed != null ? _Pulse(child: button) : button;

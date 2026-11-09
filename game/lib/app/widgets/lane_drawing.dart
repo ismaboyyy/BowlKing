@@ -11,8 +11,6 @@ const double _borderWidth = 0.045;
 
 const int _boardCount = 18;
 
-const double _laneWidthInSpacings = 3.6;
-
 const double _headPinAlong = 0.80;
 
 const double _rowAlong = 0.035;
@@ -42,7 +40,7 @@ class LaneDrawing {
     );
   }
 
-  double acrossOf(PinSpot spot) => 0.5 + spot.x / _laneWidthInSpacings;
+  double acrossOf(PinSpot spot) => 0.5 + spot.x / laneWidthInPinSpacings;
 
   double alongOf(PinSpot spot) => alongOfRow(spot.row);
 

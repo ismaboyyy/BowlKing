@@ -14,4 +14,6 @@ abstract final class AppSizes {
 
   static const double splashLogoWidth = 260;
   static const Size phoneIconSize = Size(76, 140);
+
+  static const double laneWidth = 1.05;
 }

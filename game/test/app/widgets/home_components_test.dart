@@ -188,7 +188,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: LaneView(pins: PinLayout(pins), laneGuides: guides),
+              body: LaneView(pins: PinLayout(pins).spots, laneGuides: guides),
             ),
           ),
         );
@@ -211,7 +211,7 @@ void main() {
     Future<void> pumpLane({required bool guides}) => tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: LaneView(pins: PinLayout(10), laneGuides: guides),
+          body: LaneView(pins: PinLayout(10).spots, laneGuides: guides),
         ),
       ),
     );
