@@ -1,0 +1,50 @@
+import 'dart:math';
+
+import 'package:game/domain/entities/ball_weight.dart';
+import 'package:game/domain/entities/detection_status.dart';
+import 'package:game/domain/entities/pin_layout.dart';
+import 'package:game/domain/entities/throw_outcome.dart';
+import 'package:game/domain/entities/throw_result.dart';
+import 'package:game/domain/repositories/haptics_repository.dart';
+import 'package:game/domain/repositories/throw_detector_repository.dart';
+
+const Duration _hapticsTimeout = Duration(milliseconds: 1_000);
+
+class PlayThrow {
+  PlayThrow(this._throwDetector, this._haptics, {Random? random})
+    : _random = random ?? Random();
+
+  final ThrowDetectorRepository _throwDetector;
+  final HapticsRepository _haptics;
+  final Random _random;
+
+  /// Throws [GyroscopeUnavailableException] when the gyroscope is lost.
+  Future<ThrowOutcome> call({
+    required BallWeight weight,
+    required List<PinSpot> standing,
+    required bool laneGuides,
+  }) async {
+    final detection = await _throwDetector.detectThrow();
+    try {
+      await switch (detection.status) {
+        DetectionStatus.detected => _haptics.confirmThrow(),
+        DetectionStatus.notDetected => _haptics.rejectThrow(),
+        DetectionStatus.cancelled => Future<void>.value(),
+      }.timeout(_hapticsTimeout);
+    } catch (_) {
+      // A missing vibration must not stop the throw.
+    }
+    return (
+      status: detection.status,
+      result: detection.status == DetectionStatus.detected
+          ? ThrowResult.simulateThrow(
+              detection: detection,
+              weight: weight,
+              standing: standing,
+              laneGuides: laneGuides,
+              random: _random,
+            )
+          : null,
+    );
+  }
+}

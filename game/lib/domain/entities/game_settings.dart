@@ -18,7 +18,7 @@ class GameSettings extends Equatable {
     }
   }
 
-  // TODO: keep the ball out of the gutter when on, once the throw result exists.
+  /// Bumpers keep the ball out of the gutters on the sides.
   final bool laneGuides;
   final int pinCount;
   final int frameCount;
