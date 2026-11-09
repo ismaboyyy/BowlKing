@@ -32,6 +32,23 @@
   "quitTitle": "Quit this game?",
   "quitMessage": "Your score will be lost.",
   "keepPlaying": "Keep playing",
+  "swingTitle": "Swing now!",
+  "@swingTitle": {
+    "description": "Hero title of the Swing screen. Lines break only between words."
+  },
+  "swingMessage": "Hold your phone firmly and roll it down the lane, like a real throw.",
+  "cancel": "Cancel",
+  "notDetectedTitle": "Throw not detected. Try again!",
+  "notDetectedTipSwing": "Swing your arm like a real bowling throw",
+  "notDetectedTipStrong": "Make it one quick, strong swing",
+  "notDetectedTipTiming": "Throw right after \"Swing now!\" shows",
+  "tryAgain": "Try again",
+  "nextBall": "Next ball",
+  "nextFrame": "Next frame",
+  "finalScore": "Final score",
+  "strike": "STRIKE!",
+  "spare": "SPARE!",
+  "gutter": "GUTTER!",
   "appTitle": "BowlKing",
   "@appTitle": {
     "description": "App name. Android shows it in the recent apps screen. The home screen name is set in Info.plist and AndroidManifest.xml."

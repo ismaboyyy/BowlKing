@@ -21,4 +21,13 @@ abstract final class GameSizes {
   static const double ballDot = 18;
   static const double weightInfoSize = 16;
   static const double dimOpacity = 0.6;
+  static const double ringDiameter = 240;
+  static const double ringStroke = 6;
+  static const double tipBadge = 34;
+
+  /// The digits of the title font sit high, this brings them to the middle.
+  static const double tipDigitDrop = 4;
+  static const double tipRowGap = 12;
+  static const double tipDash = 6;
+  static const double tipDashStroke = 1.5;
 }

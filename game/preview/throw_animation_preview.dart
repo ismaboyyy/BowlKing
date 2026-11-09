@@ -3,6 +3,7 @@ import 'package:game/app/pages/game/throw_animation.dart';
 import 'package:game/app/theme/app_colors.dart';
 import 'package:game/domain/entities/ball_weight.dart';
 import 'package:game/domain/entities/pin_layout.dart';
+import 'package:game/domain/entities/throw_result.dart';
 
 void main() {
   runApp(

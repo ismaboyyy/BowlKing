@@ -15,7 +15,6 @@ import 'package:game/app/widgets/lane_view.dart';
 import 'package:game/app/widgets/option_chip.dart';
 import 'package:game/app/widgets/scorecard_view.dart';
 import 'package:game/app/widgets/sky_background.dart';
-import 'package:game/domain/entities/pin_layout.dart';
 import 'package:game/domain/entities/sound.dart';
 
 class ThrowSetupView extends StatelessWidget {
@@ -62,7 +61,7 @@ class _ThrowSetupScene extends StatelessWidget {
         LaneSlot(
           top: laneTop,
           child: LaneView(
-            pins: PinLayout(state.settings.pinCount).spots,
+            pins: state.standingPins,
             laneGuides: state.settings.laneGuides,
           ),
         ),

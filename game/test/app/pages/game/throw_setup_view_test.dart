@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,7 +14,11 @@ import 'package:game/app/widgets/secondary_button.dart';
 import 'package:game/domain/entities/game_settings.dart';
 import 'package:game/domain/entities/scorecard.dart';
 import 'package:game/domain/entities/sound.dart';
+import 'package:game/domain/entities/throw_detection.dart';
 import 'package:game/domain/repositories/audio_repository.dart';
+import 'package:game/domain/repositories/haptics_repository.dart';
+import 'package:game/domain/repositories/throw_detector_repository.dart';
+import 'package:game/domain/usecases/play_throw.dart';
 
 class _FakeAudioRepository implements AudioRepository {
   final List<Sound> played = [];
@@ -34,8 +40,34 @@ class _FakeAudioRepository implements AudioRepository {
 }
 
 /// Starts on a game with a ball thrown, which only Result can do for now.
+class _FakeThrowDetectorRepository implements ThrowDetectorRepository {
+  @override
+  Future<bool> hasGyroscope() async => true;
+
+  @override
+  Future<ThrowDetection> detectThrow() => Completer<ThrowDetection>().future;
+
+  @override
+  void cancelDetection() {}
+}
+
+class _FakeHapticsRepository implements HapticsRepository {
+  @override
+  Future<void> confirmThrow() async {}
+
+  @override
+  Future<void> rejectThrow() async {}
+}
+
+final ThrowDetectorRepository _throwDetector = _FakeThrowDetectorRepository();
+
 class _StartedGameCubit extends GameCubit {
-  _StartedGameCubit(GameSettings settings) : super(settings) {
+  _StartedGameCubit(GameSettings settings)
+    : super(
+        settings,
+        playThrow: PlayThrow(_throwDetector, _FakeHapticsRepository()),
+        throwDetector: _throwDetector,
+      ) {
     emit(GameState(settings, scorecard: Scorecard(settings).addBall(3)));
   }
 }

@@ -1,34 +1,72 @@
 import 'package:equatable/equatable.dart';
+import 'package:game/app/pages/game/thrown_ball.dart';
 import 'package:game/domain/entities/ball_weight.dart';
 import 'package:game/domain/entities/game_settings.dart';
+import 'package:game/domain/entities/pin_layout.dart';
 import 'package:game/domain/entities/scorecard.dart';
 
-enum GameView { throwSetup, swing }
+enum GameView { throwSetup, swing, result, notDetected, finished }
+
+/// What the Result button leads to.
+enum NextStep { nextBall, nextFrame, finalScore }
 
 class GameState extends Equatable {
   GameState(
     this.settings, {
     Scorecard? scorecard,
+    List<PinSpot>? standingPins,
+    this.thrownBall,
     this.weight = BallWeight.medium,
     this.view = GameView.throwSetup,
-  }) : scorecard = scorecard ?? Scorecard(settings);
+    this.gyroscopeLost = false,
+  }) : scorecard = scorecard ?? Scorecard(settings),
+       standingPins = standingPins ?? PinLayout(settings.pinCount).spots;
 
   final GameSettings settings;
   final Scorecard scorecard;
+
+  /// The pins the next ball is thrown at.
+  final List<PinSpot> standingPins;
+
+  /// Null until the first ball is thrown.
+  final ThrownBall? thrownBall;
+
   final BallWeight weight;
   final GameView view;
+  final bool gyroscopeLost;
+
+  NextStep get nextStep {
+    if (scorecard.isOver) return NextStep.finalScore;
+    return scorecard.currentFrame + 1 == thrownBall?.frame
+        ? NextStep.nextBall
+        : NextStep.nextFrame;
+  }
 
   GameState copyWith({
     Scorecard? scorecard,
+    List<PinSpot>? standingPins,
+    ThrownBall? thrownBall,
     BallWeight? weight,
     GameView? view,
+    bool? gyroscopeLost,
   }) => GameState(
     settings,
     scorecard: scorecard ?? this.scorecard,
+    standingPins: standingPins ?? this.standingPins,
+    thrownBall: thrownBall ?? this.thrownBall,
     weight: weight ?? this.weight,
     view: view ?? this.view,
+    gyroscopeLost: gyroscopeLost ?? this.gyroscopeLost,
   );
 
   @override
-  List<Object> get props => [settings, scorecard, weight, view];
+  List<Object?> get props => [
+    settings,
+    scorecard,
+    standingPins,
+    thrownBall,
+    weight,
+    view,
+    gyroscopeLost,
+  ];
 }
