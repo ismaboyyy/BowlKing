@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:game/app/theme/app_colors.dart';
 import 'package:game/app/theme/home_sizes.dart';
+import 'package:game/app/widgets/tap_feedback.dart';
 
 class LaneGuidesToggle extends StatelessWidget {
   const LaneGuidesToggle({
@@ -30,7 +30,7 @@ class LaneGuidesToggle extends StatelessWidget {
           ),
         ),
         onPressed: () {
-          HapticFeedback.selectionClick();
+          playTapFeedback(context);
           onChanged();
         },
         // Track that shows whether the guides are on

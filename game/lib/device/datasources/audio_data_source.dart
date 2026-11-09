@@ -7,9 +7,13 @@ const Duration _maxSoundLength = Duration(milliseconds: 10_000);
 /// Ambient on iOS: the silent switch mutes the game and sounds mix together.
 /// Android gets its own type, since the silent option there makes sounds
 /// ringtones, which play on the speaker even with headphones in.
-AudioContext buildAudioContext() => AudioContextConfig(respectSilence: true)
-    .build()
-    .copy(android: const AudioContextAndroid(usageType: AndroidUsageType.game));
+AudioContext buildAudioContext({bool music = false}) =>
+    AudioContextConfig(respectSilence: true).build().copy(
+      android: AudioContextAndroid(
+        usageType: AndroidUsageType.game,
+        audioFocus: music ? AndroidAudioFocus.gain : AndroidAudioFocus.none,
+      ),
+    );
 
 class AudioDataSource {
   final Map<String, AudioPlayer> _players = {};
@@ -33,6 +37,7 @@ class AudioDataSource {
 
   Future<void> loop(String path, double volume) async {
     await _ready();
+    await _loop.setAudioContext(buildAudioContext(music: true));
     await _loop.setReleaseMode(ReleaseMode.loop);
     await _loop.play(AssetSource(path), volume: volume);
   }

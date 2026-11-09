@@ -127,7 +127,9 @@ Justin likes it, the team still has to confirm.
 
 ## To check
 
-- Tap tick doesn't vibrate on Android, with touch feedback on. Tried `lightImpact()` instead of `selectionClick()`, still nothing, reverted. Next try: a short buzz through the `vibration` package instead, or accept no tick on some Androids.
+- Fairphone 6 startup: the first launch while locked and a foreground retry showed No gyroscope. Another cold launch reached Home with the real sensor. Android lists the gyroscope and sensor privacy is disabled. Check whether the first reading misses the startup timeout in debug mode before changing detection.
+- Android taps now use a short vibration independent of the touch feedback setting, at Jean-Nicolas's request. The draft duration and amplitude are named in `vibration_data_source.dart`; check the feel on the Fairphone against the native iOS tick.
+- Matching tap strength: the Fairphone reports no amplitude control and plays the requested tap at default strength. At Jean-Nicolas's request, I halved the Android tap duration to soften it toward the native iOS tick. Compare the feel on both phones; identical physical intensity cannot be guaranteed.
 - Before coding: the record pattern syntax for `ThrowOutcome` (`case (status: ..., result: final result?)`) in the current Dart docs.
 - On a real Android phone: what `sensors_plus` does when the sensor dies without an error. Tune the no-reading window there.
 

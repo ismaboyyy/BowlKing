@@ -26,9 +26,21 @@ import 'package:game/domain/entities/throw_detection.dart';
 import 'package:game/domain/repositories/audio_repository.dart';
 import 'package:game/domain/repositories/device_locale_repository.dart';
 import 'package:game/domain/repositories/high_score_repository.dart';
+import 'package:game/domain/repositories/haptics_repository.dart';
 import 'package:game/domain/repositories/locale_repository.dart';
 import 'package:game/domain/repositories/throw_detector_repository.dart';
 import 'package:game/domain/usecases/resolve_locale.dart';
+
+class FakeHapticsRepository implements HapticsRepository {
+  @override
+  Future<void> tap() async {}
+
+  @override
+  Future<void> confirmThrow() async {}
+
+  @override
+  Future<void> rejectThrow() async {}
+}
 
 class FakeThrowDetectorRepository implements ThrowDetectorRepository {
   FakeThrowDetectorRepository({this.found = true});
@@ -138,6 +150,7 @@ void main() {
         localeCubit: cubit,
         audioCubit: audioCubit,
         highScoreRepository: FakeHighScoreRepository()..score = 128,
+        hapticsRepository: FakeHapticsRepository(),
       ),
     );
     await tester.pump();

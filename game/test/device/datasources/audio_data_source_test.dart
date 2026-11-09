@@ -5,6 +5,17 @@ import 'package:game/device/datasources/audio_data_source.dart';
 
 void main() {
   group('buildAudioContext', () {
+    test('music retains audio focus', () {
+      expect(
+        buildAudioContext(music: true).android.audioFocus,
+        AndroidAudioFocus.gain,
+      );
+    });
+
+    test('effects do not take audio focus from the music', () {
+      expect(buildAudioContext().android.audioFocus, AndroidAudioFocus.none);
+    });
+
     test('plays as a game on Android, so headphones take the sound', () {
       debugDefaultTargetPlatformOverride = TargetPlatform.android;
       addTearDown(() => debugDefaultTargetPlatformOverride = null);

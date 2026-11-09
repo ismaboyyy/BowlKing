@@ -56,7 +56,7 @@ This file details the game's architecture.
 
 ### Touch feedback
 
-- The shared components give a light tick on tap with `HapticFeedback.selectionClick()`. It is the only device call outside a repository: it carries no data and can't fail.
+- Shared controls request a light tap through `HapticsRepository`; its data source uses a short Android vibration and the native iOS selection tick.
 
 ### Gyroscope availability
 
