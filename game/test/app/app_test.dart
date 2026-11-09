@@ -32,12 +32,23 @@ import 'package:game/domain/entities/sound.dart';
 import 'package:game/domain/entities/throw_detection.dart';
 import 'package:game/domain/repositories/audio_repository.dart';
 import 'package:game/domain/repositories/device_locale_repository.dart';
+import 'package:game/domain/repositories/bumpers_repository.dart';
 import 'package:game/domain/repositories/haptics_repository.dart';
 import 'package:game/domain/repositories/high_score_repository.dart';
-import 'package:game/domain/repositories/bumpers_repository.dart';
 import 'package:game/domain/repositories/locale_repository.dart';
 import 'package:game/domain/repositories/throw_detector_repository.dart';
 import 'package:game/domain/usecases/resolve_locale.dart';
+
+class FakeHapticsRepository implements HapticsRepository {
+  @override
+  Future<void> tap() async {}
+
+  @override
+  Future<void> confirmThrow() async {}
+
+  @override
+  Future<void> rejectThrow() async {}
+}
 
 class FakeThrowDetectorRepository implements ThrowDetectorRepository {
   FakeThrowDetectorRepository({this.found = true});
@@ -68,14 +79,6 @@ class FakeBumpersRepository implements BumpersRepository {
 
   @override
   Future<void> saveBumpers(bool on) async => bumpers = on;
-}
-
-class FakeHapticsRepository implements HapticsRepository {
-  @override
-  Future<void> confirmThrow() async {}
-
-  @override
-  Future<void> rejectThrow() async {}
 }
 
 class FakeHighScoreRepository implements HighScoreRepository {
@@ -176,7 +179,7 @@ void main() {
         localeCubit: cubit,
         audioCubit: audioCubit,
         highScoreRepository: FakeHighScoreRepository()..score = 128,
-        haptics: FakeHapticsRepository(),
+        hapticsRepository: FakeHapticsRepository(),
         bumpersRepository: bumpers,
       ),
     );

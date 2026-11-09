@@ -67,7 +67,7 @@ Two fonts, bundled as assets:
 ## Touch feedback
 
 - Every tap on a button, chip, toggle or the EN and FR switch gives a light haptic tick, much lighter than the throw buzzes.
-- It follows the phone's touch vibration setting.
+- Android uses a short vibration independent of the touch feedback setting; iOS keeps its native selection tick.
 
 ## Motion
 

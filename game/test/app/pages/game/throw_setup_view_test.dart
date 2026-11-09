@@ -53,6 +53,9 @@ class _FakeThrowDetectorRepository implements ThrowDetectorRepository {
 
 class _FakeHapticsRepository implements HapticsRepository {
   @override
+  Future<void> tap() async {}
+
+  @override
   Future<void> confirmThrow() async {}
 
   @override
@@ -83,24 +86,27 @@ void main() {
       final game = _StartedGameCubit(GameSettings());
       addTearDown(game.close);
       await tester.pumpWidget(
-        BlocProvider.value(
-          value: audioCubit,
-          child: MaterialApp(
-            locale: Locale(language),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: Builder(
-              builder: (context) => Center(
-                child: TextButton(
-                  onPressed: () => Navigator.of(context).push<void>(
-                    MaterialPageRoute(
-                      builder: (_) => BlocProvider<GameCubit>.value(
-                        value: game,
-                        child: const ThrowSetupView(),
+        RepositoryProvider<HapticsRepository>.value(
+          value: _FakeHapticsRepository(),
+          child: BlocProvider.value(
+            value: audioCubit,
+            child: MaterialApp(
+              locale: Locale(language),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: Builder(
+                builder: (context) => Center(
+                  child: TextButton(
+                    onPressed: () => Navigator.of(context).push<void>(
+                      MaterialPageRoute(
+                        builder: (_) => BlocProvider<GameCubit>.value(
+                          value: game,
+                          child: const ThrowSetupView(),
+                        ),
                       ),
                     ),
+                    child: const Text('open'),
                   ),
-                  child: const Text('open'),
                 ),
               ),
             ),

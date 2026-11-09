@@ -51,7 +51,7 @@ Future<void> main() async {
       localeCubit: localeCubit,
       audioCubit: audioCubit,
       highScoreRepository: HighScoreRepositoryImpl(preferences),
-      haptics: HapticsRepositoryImpl(VibrationDataSource()),
+      hapticsRepository: HapticsRepositoryImpl(VibrationDataSource()),
       bumpersRepository: BumpersRepositoryImpl(preferences),
     ),
   );

@@ -96,6 +96,7 @@ GameOverCubit -right-> GameOverState : emits
 GameOverPage --> GameOverState : reads
 App --> LocaleCubit
 App --> AudioCubit
+app --> HapticsRepository : tap feedback
 
 AudioCubit --> AudioRepository
 SplashCubit --> ThrowDetectorRepository

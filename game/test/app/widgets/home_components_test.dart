@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game/app/l10n/app_localizations.dart';
 import 'package:game/app/theme/home_sizes.dart';
@@ -12,69 +12,73 @@ import 'package:game/app/widgets/primary_button.dart';
 import 'package:game/app/widgets/secondary_button.dart';
 import 'package:game/app/widgets/sky_background.dart';
 import 'package:game/domain/entities/pin_layout.dart';
+import 'package:game/domain/repositories/haptics_repository.dart';
+
+class _FakeHapticsRepository implements HapticsRepository {
+  int taps = 0;
+
+  @override
+  Future<void> tap() async => taps++;
+
+  @override
+  Future<void> confirmThrow() async {}
+
+  @override
+  Future<void> rejectThrow() async {}
+}
 
 void main() {
   for (final language in ['en', 'fr']) {
     testWidgets('shared Home controls work in $language', (tester) async {
       var taps = 0;
-      final haptics = <MethodCall>[];
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        SystemChannels.platform,
-        (call) async {
-          if (call.method == 'HapticFeedback.vibrate') haptics.add(call);
-          return null;
-        },
-      );
-      addTearDown(
-        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-          SystemChannels.platform,
-          null,
-        ),
-      );
+      final haptics = _FakeHapticsRepository();
       await tester.pumpWidget(
-        MaterialApp(
-          locale: Locale(language),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Builder(
-            builder: (context) {
-              final text = AppLocalizations.of(context);
-              return Scaffold(
-                body: SkyBackground(
-                  child: Center(
-                    child: SizedBox(
-                      width: 300,
-                      child: CandyCard(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            InfoChip(label: text.highScore(128)),
-                            OptionChip(
-                              label: text.languageFrench,
-                              selected: true,
-                              onSelected: () => taps++,
-                            ),
-                            BumpersToggle(
-                              value: true,
-                              label: text.bumpers,
-                              onChanged: () => taps++,
-                            ),
-                            PrimaryButton(
-                              label: text.startGame,
-                              onPressed: () => taps++,
-                            ),
-                            SecondaryButton(
-                              label: text.home,
-                              onPressed: () => taps++,
-                            ),
-                          ],
+        RepositoryProvider<HapticsRepository>.value(
+          value: haptics,
+          child: MaterialApp(
+            locale: Locale(language),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Builder(
+              builder: (context) {
+                final text = AppLocalizations.of(context);
+                return Scaffold(
+                  body: SkyBackground(
+                    child: Center(
+                      child: SizedBox(
+                        width: 300,
+                        child: CandyCard(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              InfoChip(label: text.highScore(128)),
+                              OptionChip(
+                                label: text.languageFrench,
+                                selected: true,
+                                onSelected: () => taps++,
+                              ),
+                              BumpersToggle(
+                                value: true,
+                                label: text.bumpers,
+                                onChanged: () => taps++,
+                              ),
+                              PrimaryButton(
+                                label: text.startGame,
+                                onPressed: () => taps++,
+                              ),
+                              SecondaryButton(
+                                label: text.home,
+                                onPressed: () => taps++,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
         ),
       );
@@ -89,7 +93,7 @@ void main() {
       await tester.tap(find.byType(SecondaryButton));
       await tester.pump();
       expect(taps, 4);
-      expect(haptics.length, 4);
+      expect(haptics.taps, 4);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
       await tester.pump();

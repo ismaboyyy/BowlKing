@@ -143,6 +143,7 @@ package "domain/repositories (abstract)" {
   class GyroscopeUnavailableException <<exception>>
 
   interface HapticsRepository {
+    tap() : Future<void>
     confirmThrow() : Future<void>
     rejectThrow() : Future<void>
   }

@@ -33,6 +33,9 @@ class _FakeHapticsRepository implements HapticsRepository {
   final List<String> buzzes = [];
 
   @override
+  Future<void> tap() async {}
+
+  @override
   Future<void> confirmThrow() async {
     if (fails) throw Exception('no vibrator');
     buzzes.add('confirm');

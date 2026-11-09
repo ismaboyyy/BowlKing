@@ -57,6 +57,9 @@ class _FakeThrowDetectorRepository implements ThrowDetectorRepository {
 
 class _FakeHapticsRepository implements HapticsRepository {
   @override
+  Future<void> tap() async {}
+
+  @override
   Future<void> confirmThrow() async {}
 
   @override

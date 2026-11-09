@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:game/app/theme/app_colors.dart';
 import 'package:game/app/theme/home_sizes.dart';
+import 'package:game/app/widgets/tap_feedback.dart';
 
 class CandyControl extends StatefulWidget {
   const CandyControl({
@@ -35,7 +36,7 @@ class _CandyControlState extends State<CandyControl> {
 
   void _activate() {
     if (widget.onPressed == null) return;
-    HapticFeedback.selectionClick();
+    playTapFeedback(context);
     widget.onPressed!();
   }
 
