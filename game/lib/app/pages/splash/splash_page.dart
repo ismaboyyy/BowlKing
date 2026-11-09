@@ -16,7 +16,7 @@ import 'package:game/app/theme/app_sizes.dart';
 import 'package:game/app/widgets/fade_route.dart';
 import 'package:game/domain/entities/sound.dart';
 import 'package:game/domain/repositories/high_score_repository.dart';
-import 'package:game/domain/repositories/lane_guides_repository.dart';
+import 'package:game/domain/repositories/bumpers_repository.dart';
 import 'package:game/domain/repositories/throw_detector_repository.dart';
 
 const String studioLogo = 'assets/images/logos/studio-logo.png';
@@ -105,7 +105,7 @@ class SplashPage extends StatelessWidget {
       SplashReady() => BlocProvider(
         create: (context) => HomeCubit(
           context.read<HighScoreRepository>(),
-          context.read<LaneGuidesRepository>(),
+          context.read<BumpersRepository>(),
         )..load(),
         child: const HomePage(),
       ),

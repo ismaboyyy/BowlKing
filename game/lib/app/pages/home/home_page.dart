@@ -65,7 +65,7 @@ class _HomeScene extends StatelessWidget {
         top: height * HomeSizes.laneTop,
         child: LaneView(
           pins: PinLayout(state.settings.pinCount).spots,
-          laneGuides: state.settings.laneGuides,
+          bumpers: state.settings.bumpers,
         ),
       ),
       // Top bar with the high score and the language switch

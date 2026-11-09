@@ -19,7 +19,7 @@ import 'package:game/app/pages/splash/splash_page.dart';
 import 'package:game/app/theme/app_sizes.dart';
 import 'package:game/app/widgets/candy_card.dart';
 import 'package:game/app/widgets/lane_view.dart';
-import 'package:game/app/widgets/lane_guides_toggle.dart';
+import 'package:game/app/widgets/bumpers_toggle.dart';
 import 'package:game/app/widgets/option_chip.dart';
 import 'package:game/app/widgets/primary_button.dart';
 import 'package:game/app/widgets/scorecard_view.dart';
@@ -34,7 +34,7 @@ import 'package:game/domain/repositories/audio_repository.dart';
 import 'package:game/domain/repositories/device_locale_repository.dart';
 import 'package:game/domain/repositories/haptics_repository.dart';
 import 'package:game/domain/repositories/high_score_repository.dart';
-import 'package:game/domain/repositories/lane_guides_repository.dart';
+import 'package:game/domain/repositories/bumpers_repository.dart';
 import 'package:game/domain/repositories/locale_repository.dart';
 import 'package:game/domain/repositories/throw_detector_repository.dart';
 import 'package:game/domain/usecases/resolve_locale.dart';
@@ -60,14 +60,14 @@ class FakeThrowDetectorRepository implements ThrowDetectorRepository {
   );
 }
 
-class FakeLaneGuidesRepository implements LaneGuidesRepository {
-  bool? laneGuides;
+class FakeBumpersRepository implements BumpersRepository {
+  bool? bumpers;
 
   @override
-  Future<bool?> readLaneGuides() async => laneGuides;
+  Future<bool?> readBumpers() async => bumpers;
 
   @override
-  Future<void> saveLaneGuides(bool on) async => laneGuides = on;
+  Future<void> saveBumpers(bool on) async => bumpers = on;
 }
 
 class FakeHapticsRepository implements HapticsRepository {
@@ -148,14 +148,14 @@ const Duration _transition = Duration(milliseconds: 1_000);
 void main() {
   late FakeAudioRepository audio;
   late FakeThrowDetectorRepository throwDetector;
-  late FakeLaneGuidesRepository laneGuides;
+  late FakeBumpersRepository bumpers;
 
   Future<LocaleCubit> pumpApp(
     WidgetTester tester,
     Language language, {
     bool gyroscopeFound = true,
     Size size = const Size(390, 844),
-    bool? savedLaneGuides,
+    bool? savedBumpers,
   }) async {
     await tester.binding.setSurfaceSize(size);
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -169,7 +169,7 @@ void main() {
     final audioCubit = AudioCubit(audio);
     addTearDown(audioCubit.close);
     throwDetector = FakeThrowDetectorRepository(found: gyroscopeFound);
-    laneGuides = FakeLaneGuidesRepository()..laneGuides = savedLaneGuides;
+    bumpers = FakeBumpersRepository()..bumpers = savedBumpers;
     await tester.pumpWidget(
       App(
         throwDetector: throwDetector,
@@ -177,7 +177,7 @@ void main() {
         audioCubit: audioCubit,
         highScoreRepository: FakeHighScoreRepository()..score = 128,
         haptics: FakeHapticsRepository(),
-        laneGuidesRepository: laneGuides,
+        bumpersRepository: bumpers,
       ),
     );
     await tester.pump();
@@ -280,7 +280,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('frames-2')));
     await tester.tap(find.text('FR'));
     await tester.pump();
-    await tester.tap(find.byType(LaneGuidesToggle));
+    await tester.tap(find.byType(BumpersToggle));
     await tester.tap(find.byType(PrimaryButton));
     await tester.pump();
 
@@ -302,7 +302,7 @@ void main() {
       expect(text.localeName, language.name);
       expect(find.text(text.highScore(128)), findsWidgets);
       expect(find.text(text.startGame), findsWidgets);
-      expect(find.text(text.laneGuides), findsOneWidget);
+      expect(find.text(text.bumpers), findsOneWidget);
       expect(tester.widget<CandyCard>(find.byType(CandyCard)).moving, isTrue);
       expect(
         tester.widget<PrimaryButton>(find.byType(PrimaryButton)).pulsing,
@@ -321,7 +321,7 @@ void main() {
     await tester.tap(find.text('FR'));
     await tester.pump();
     expect(cubit.state.language, Language.fr);
-    expect(find.text('Guides de piste'), findsOneWidget);
+    expect(find.text('Barrières'), findsOneWidget);
     expect(tester.widget<LaneView>(find.byType(LaneView)).pins.length, 3);
     expect(tester.takeException(), isNull);
   });
@@ -332,21 +332,23 @@ void main() {
     await tester.pump(_transition);
   }
 
-  testWidgets('guides toggle and selected settings reach Game', (tester) async {
+  testWidgets('bumpers toggle and selected settings reach Game', (
+    tester,
+  ) async {
     await pumpHome(tester, Language.en);
     await tester.tap(find.byKey(const ValueKey('pins-7')));
     await tester.tap(find.byKey(const ValueKey('frames-2')));
-    await tester.tap(find.byType(LaneGuidesToggle));
+    await tester.tap(find.byType(BumpersToggle));
     await tester.pump();
-    expect(tester.widget<LaneView>(find.byType(LaneView)).laneGuides, isFalse);
+    expect(tester.widget<LaneView>(find.byType(LaneView)).bumpers, isFalse);
     await startGame(tester);
     expect(
       tester.widget<GamePage>(find.byType(GamePage)).settings,
-      GameSettings(pinCount: 7, frameCount: 2, laneGuides: false),
+      GameSettings(pinCount: 7, frameCount: 2, bumpers: false),
     );
     final lane = tester.widget<LaneView>(find.byType(LaneView).last);
     expect(lane.pins.length, 7);
-    expect(lane.laneGuides, isFalse);
+    expect(lane.bumpers, isFalse);
     expect(find.byKey(const ValueKey('frame-1')), findsOneWidget);
     expect(find.text('Frame 1 : Ball 1'), findsWidgets);
     Navigator.of(tester.element(find.byType(GamePage))).pop();
@@ -375,20 +377,20 @@ void main() {
     expect(find.byType(SwingView), findsOneWidget);
   });
 
-  testWidgets('Home shows the saved lane guides and saves a change', (
+  testWidgets('Home shows the saved bumpers and saves a change', (
     tester,
   ) async {
-    await pumpApp(tester, Language.en, savedLaneGuides: false);
+    await pumpApp(tester, Language.en, savedBumpers: false);
     await finishSplash(tester);
     expect(
-      tester.widget<LaneGuidesToggle>(find.byType(LaneGuidesToggle)).value,
+      tester.widget<BumpersToggle>(find.byType(BumpersToggle)).value,
       isFalse,
     );
 
-    await tester.tap(find.byType(LaneGuidesToggle));
+    await tester.tap(find.byType(BumpersToggle));
     await tester.pump();
 
-    expect(laneGuides.laneGuides, isTrue);
+    expect(bumpers.bumpers, isTrue);
   });
 
   for (final language in Language.values) {
@@ -645,7 +647,7 @@ void main() {
         expect(box.height, greaterThanOrEqualTo(48));
         expect(onScreen(find.byWidget(option.widget)), isTrue);
       }
-      expect(onScreen(find.byType(LaneGuidesToggle)), isTrue);
+      expect(onScreen(find.byType(BumpersToggle)), isTrue);
       expect(onScreen(find.text('Jouer').last), isTrue);
       expect(tester.takeException(), isNull);
 

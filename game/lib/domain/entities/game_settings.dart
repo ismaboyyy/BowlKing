@@ -6,7 +6,7 @@ const int maxFrameCount = 10;
 
 class GameSettings extends Equatable {
   GameSettings({
-    this.laneGuides = true,
+    this.bumpers = true,
     this.pinCount = 10,
     this.frameCount = maxFrameCount,
   }) {
@@ -19,17 +19,17 @@ class GameSettings extends Equatable {
   }
 
   /// Bumpers keep the ball out of the gutters on the sides.
-  final bool laneGuides;
+  final bool bumpers;
   final int pinCount;
   final int frameCount;
 
-  GameSettings copyWith({bool? laneGuides, int? pinCount, int? frameCount}) =>
+  GameSettings copyWith({bool? bumpers, int? pinCount, int? frameCount}) =>
       GameSettings(
-        laneGuides: laneGuides ?? this.laneGuides,
+        bumpers: bumpers ?? this.bumpers,
         pinCount: pinCount ?? this.pinCount,
         frameCount: frameCount ?? this.frameCount,
       );
 
   @override
-  List<Object> get props => [laneGuides, pinCount, frameCount];
+  List<Object> get props => [bumpers, pinCount, frameCount];
 }

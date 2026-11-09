@@ -6,7 +6,7 @@ hide empty members
 
 package "domain/entities" {
   class GameSettings {
-    laneGuides : bool
+    bumpers : bool
     pinCount : int {1, 3, 7 or 10}
     frameCount : int {1 to 10}
   }
@@ -81,7 +81,7 @@ package "domain/entities" {
   class ThrowResult {
     ballLine : (start, end) {0 to 1 across the lane}
     knockedPins : Set<int>
-    {static} simulateThrow(detection : ThrowDetection, weight : BallWeight, standing : List<PinSpot>, laneGuides : bool, random : Random) : ThrowResult
+    {static} simulateThrow(detection : ThrowDetection, weight : BallWeight, standing : List<PinSpot>, bumpers : bool, random : Random) : ThrowResult
   }
 
   class ThrowOutcome <<record>> {
@@ -121,7 +121,7 @@ package "domain/entities" {
 
 package "domain/usecases" {
   class PlayThrow {
-    call(weight : BallWeight, standing : List<PinSpot>, laneGuides : bool) : Future<ThrowOutcome>
+    call(weight : BallWeight, standing : List<PinSpot>, bumpers : bool) : Future<ThrowOutcome>
   }
 
   class SaveHighScore {
@@ -160,9 +160,9 @@ package "domain/repositories (abstract)" {
     saveHighScore(score : int) : Future<void>
   }
 
-  interface LaneGuidesRepository {
-    readLaneGuides() : Future<bool?>
-    saveLaneGuides(on : bool) : Future<void>
+  interface BumpersRepository {
+    readBumpers() : Future<bool?>
+    saveBumpers(on : bool) : Future<void>
   }
 
   interface LocaleRepository {

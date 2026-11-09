@@ -7,7 +7,7 @@ import 'package:game/app/pages/home/home_state.dart';
 import 'package:game/domain/entities/game_settings.dart';
 
 import 'package:game/domain/repositories/high_score_repository.dart';
-import 'package:game/domain/repositories/lane_guides_repository.dart';
+import 'package:game/domain/repositories/bumpers_repository.dart';
 
 class FakeHighScoreRepository implements HighScoreRepository {
   int score = 0;
@@ -26,32 +26,32 @@ class FakeHighScoreRepository implements HighScoreRepository {
   }
 }
 
-class FakeLaneGuidesRepository implements LaneGuidesRepository {
-  bool? laneGuides;
+class FakeBumpersRepository implements BumpersRepository {
+  bool? bumpers;
   bool fail = false;
 
   @override
-  Future<bool?> readLaneGuides() async {
+  Future<bool?> readBumpers() async {
     if (fail) throw StateError('Storage unavailable');
-    return laneGuides;
+    return bumpers;
   }
 
   @override
-  Future<void> saveLaneGuides(bool on) async {
+  Future<void> saveBumpers(bool on) async {
     if (fail) throw StateError('Storage unavailable');
-    laneGuides = on;
+    bumpers = on;
   }
 }
 
 void main() {
   late FakeHighScoreRepository repository;
-  late FakeLaneGuidesRepository laneGuides;
+  late FakeBumpersRepository bumpers;
   setUp(() {
     repository = FakeHighScoreRepository();
-    laneGuides = FakeLaneGuidesRepository();
+    bumpers = FakeBumpersRepository();
   });
 
-  HomeCubit buildCubit() => HomeCubit(repository, laneGuides);
+  HomeCubit buildCubit() => HomeCubit(repository, bumpers);
 
   blocTest<HomeCubit, HomeState>(
     'loads the saved record',
@@ -64,21 +64,21 @@ void main() {
   );
 
   blocTest<HomeCubit, HomeState>(
-    'loads the saved lane guides',
+    'loads the saved bumpers',
     build: () {
-      laneGuides.laneGuides = false;
+      bumpers.bumpers = false;
       return buildCubit();
     },
     act: (cubit) => cubit.load(),
     expect: () => [
-      HomeState(settings: GameSettings(laneGuides: false), loading: false),
+      HomeState(settings: GameSettings(bumpers: false), loading: false),
     ],
   );
 
   blocTest<HomeCubit, HomeState>(
-    'keeps lane guides on when none are saved or reading fails',
+    'keeps bumpers on when none are saved or reading fails',
     build: () {
-      laneGuides.fail = true;
+      bumpers.fail = true;
       return buildCubit();
     },
     act: (cubit) => cubit.load(),
@@ -86,23 +86,23 @@ void main() {
   );
 
   blocTest<HomeCubit, HomeState>(
-    'saves the lane guides when toggled',
+    'saves the bumpers when toggled',
     build: buildCubit,
     act: (cubit) => cubit
-      ..toggleLaneGuides()
-      ..toggleLaneGuides()
-      ..toggleLaneGuides(),
-    verify: (_) => expect(laneGuides.laneGuides, isFalse),
+      ..toggleBumpers()
+      ..toggleBumpers()
+      ..toggleBumpers(),
+    verify: (_) => expect(bumpers.bumpers, isFalse),
   );
 
   blocTest<HomeCubit, HomeState>(
     'toggles even when saving fails',
     build: () {
-      laneGuides.fail = true;
+      bumpers.fail = true;
       return buildCubit();
     },
-    act: (cubit) => cubit.toggleLaneGuides(),
-    expect: () => [HomeState(settings: GameSettings(laneGuides: false))],
+    act: (cubit) => cubit.toggleBumpers(),
+    expect: () => [HomeState(settings: GameSettings(bumpers: false))],
   );
 
   blocTest<HomeCubit, HomeState>(
@@ -129,7 +129,7 @@ void main() {
     },
     act: (cubit) async {
       final loading = cubit.load();
-      cubit.toggleLaneGuides();
+      cubit.toggleBumpers();
       cubit.selectPins(3);
       cubit.selectFrames(1);
       repository.pending!.complete(90);
@@ -138,7 +138,7 @@ void main() {
     verify: (cubit) {
       expect(
         cubit.state.settings,
-        GameSettings(laneGuides: false, pinCount: 3, frameCount: 1),
+        GameSettings(bumpers: false, pinCount: 3, frameCount: 1),
       );
       expect(cubit.state.highScore, 90);
     },

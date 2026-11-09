@@ -6,7 +6,7 @@ import 'package:game/app/cubits/audio_cubit.dart';
 import 'package:game/app/cubits/locale_cubit.dart';
 import 'package:game/data/datasources/preferences_data_source.dart';
 import 'package:game/data/repositories/high_score_repository_impl.dart';
-import 'package:game/data/repositories/lane_guides_repository_impl.dart';
+import 'package:game/data/repositories/bumpers_repository_impl.dart';
 import 'package:game/data/repositories/locale_repository_impl.dart';
 import 'package:game/device/datasources/audio_data_source.dart';
 import 'package:game/device/datasources/gyroscope_data_source.dart';
@@ -52,7 +52,7 @@ Future<void> main() async {
       audioCubit: audioCubit,
       highScoreRepository: HighScoreRepositoryImpl(preferences),
       haptics: HapticsRepositoryImpl(VibrationDataSource()),
-      laneGuidesRepository: LaneGuidesRepositoryImpl(preferences),
+      bumpersRepository: BumpersRepositoryImpl(preferences),
     ),
   );
 }

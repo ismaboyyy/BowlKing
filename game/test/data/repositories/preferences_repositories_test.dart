@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game/data/datasources/preferences_data_source.dart';
 import 'package:game/data/repositories/high_score_repository_impl.dart';
-import 'package:game/data/repositories/lane_guides_repository_impl.dart';
+import 'package:game/data/repositories/bumpers_repository_impl.dart';
 import 'package:game/data/repositories/locale_repository_impl.dart';
 import 'package:game/domain/entities/language.dart';
 
@@ -23,14 +23,14 @@ class _MemorySource implements PreferencesDataSource {
     writes++;
   }
 
-  bool? laneGuides;
+  bool? bumpers;
 
   @override
-  Future<bool?> readLaneGuides() async => laneGuides;
+  Future<bool?> readBumpers() async => bumpers;
 
   @override
-  Future<void> writeLaneGuides(bool on) async {
-    laneGuides = on;
+  Future<void> writeBumpers(bool on) async {
+    bumpers = on;
   }
 
   @override
@@ -77,11 +77,11 @@ void main() {
     expect(await LocaleRepositoryImpl(source).readLanguage(), isNull);
   });
 
-  test('lane guides are absent until saved, then round trip', () async {
-    final repository = LaneGuidesRepositoryImpl(_MemorySource());
-    expect(await repository.readLaneGuides(), isNull);
-    await repository.saveLaneGuides(false);
-    expect(await repository.readLaneGuides(), isFalse);
+  test('bumpers are absent until saved, then round trip', () async {
+    final repository = BumpersRepositoryImpl(_MemorySource());
+    expect(await repository.readBumpers(), isNull);
+    await repository.saveBumpers(false);
+    expect(await repository.readBumpers(), isFalse);
   });
 
   for (final language in Language.values) {

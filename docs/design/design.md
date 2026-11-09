@@ -113,5 +113,5 @@ Built once and reused on every screen. They contain no business logic.
 | `WaveText` | Outlined title text with a wave running over its letters, left to right. Lines break between words. |
 | `SkyBackground` | Sky gradient, hills and drifting clouds. |
 | `GlowBackground` | Teal gradient with a light glow in the middle of the screen, no clouds or hills. Used for No gyroscope, Swing and Throw not detected. The glow can pulse (`pulsing`), off by default. |
-| `LaneView` | Lane and pins, drawn in code. With lane guides on, it adds white bumpers along both gutters. |
+| `LaneView` | Lane and pins, drawn in code. With bumpers on, it adds white bumpers along both gutters. |
 | `LaneSlot` | Places the lane on a screen: centered, a bit wider than the screen, from where the screen says down to its bottom edge. Used by Home, Throw setup and Result. |

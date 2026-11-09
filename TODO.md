@@ -26,7 +26,7 @@ The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/ga
 
 - Everyone tests the gameplay on their phone: does it feel fair, do skill and luck balance? Then we confirm the rule or change it.
 - The ball always aims at the middle, so a second ball can hardly reach pins left on one side (a 7 or a 10 alone). Aim the next ball at the standing pins instead?
-- Gutters and lane guides: with guides on, the ball stays on the lane and never ends in a gutter. With guides off, a drift past the lane edge is a gutter and knocks nothing. Is that the rule we want? The lane has no gutter drawn, so the ball just rolls off the edge: draw one?
+- Gutters and bumpers: with bumpers on, the ball stays on the lane and never ends in a gutter. With bumpers off, a drift past the lane edge is a gutter and knocks nothing. Is that the rule we want? The lane has no gutter drawn, so the ball just rolls off the edge: draw one?
 - Tune the drafts (named constants in `throw_result.dart`):
   - Good speed 7 to 10 rad/s, full penalty 3 rad/s outside.
   - Wobble clean under 20°, wobbly over 45°. Never measured on a phone.
@@ -172,7 +172,9 @@ The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/ga
 - Home motion is a draft I picked, nothing in the screenshots or animations.css: logo pop 600 ms to 1.18×, logo tilt ±3° every 3,200 ms, Start game pulse to 1.04× every 1,600 ms, chip pop to 1.1× in 200 ms, card stripes sliding. Check on a phone that it doesn't feel too busy.
 - With the Result lane on Home (pins at real size), the lane top is at 31% so the logo has room, and the front pins sit behind the top of the settings card. Check on the phones, SE included.
 - The lane is now 4 pin spacings wide (was 3.6), so the outer pins stand clear of the bumpers. The throw rule uses the same width, so a drifting ball misses a bit more often: part of the gameplay test.
-- Lane guides now also show bumpers, and gameplay.md says the ball can't end in a gutter with them on. The throw result doesn't exist yet, so nothing enforces it: Result has to handle it (TODO in `game_settings.dart`). Also, specs.pdf is now behind specs.md.
+- The Lane guides setting is now Bumpers (FR "Barrières"): we dropped the aiming lines. Still to update with the team: `docs/specs.md` (Lane guides, "guiding lines on the lane to help aim"), specs.pdf and the Home screenshot.
+- The saved key changed from `laneGuides` to `bumpers`, so a choice saved before resets to on once.
+- Check the French `Barrières`.
 
 ## Throw setup screen
 
@@ -198,7 +200,7 @@ The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/ga
 
 - Check the French of `nextBall`, `nextFrame`, `finalScore` and `gutter` in `app_fr.arb`. STRIKE and SPARE stay in English, as in French bowling.
 - Hero text place (`_place` in `hero_pop.dart`) and size picked by eye, no screenshot shows it. Check on the phone.
-- The Result screenshot has no bumpers. With lane guides on, the lane shows them: update the screenshot?
+- The Result screenshot has no bumpers. With bumpers on, the lane shows them: update the screenshot?
 
 ## Throw not detected screen
 

@@ -3,29 +3,26 @@ import 'package:game/app/pages/home/home_state.dart';
 import 'package:game/domain/entities/game_settings.dart';
 import 'package:game/domain/entities/pin_layout.dart';
 import 'package:game/domain/repositories/high_score_repository.dart';
-import 'package:game/domain/repositories/lane_guides_repository.dart';
+import 'package:game/domain/repositories/bumpers_repository.dart';
 
 const Duration _recordTimeout = Duration(milliseconds: 3_000);
 
 class HomeCubit extends Cubit<HomeState> {
-  HomeCubit(this._repository, this._laneGuidesRepository) : super(HomeState());
+  HomeCubit(this._repository, this._bumpersRepository) : super(HomeState());
 
   final HighScoreRepository _repository;
-  final LaneGuidesRepository _laneGuidesRepository;
+  final BumpersRepository _bumpersRepository;
 
   Future<void> load() async {
-    final (score, laneGuides) = await (
-      _readHighScore(),
-      _readLaneGuides(),
-    ).wait;
+    final (score, bumpers) = await (_readHighScore(), _readBumpers()).wait;
     if (isClosed) return;
     emit(
       state.copyWith(
         highScore: score,
         loading: false,
-        settings: laneGuides == null
+        settings: bumpers == null
             ? null
-            : state.settings.copyWith(laneGuides: laneGuides),
+            : state.settings.copyWith(bumpers: bumpers),
       ),
     );
   }
@@ -39,23 +36,19 @@ class HomeCubit extends Cubit<HomeState> {
     }
   }
 
-  Future<bool?> _readLaneGuides() async {
+  Future<bool?> _readBumpers() async {
     try {
-      return await _laneGuidesRepository.readLaneGuides().timeout(
-        _recordTimeout,
-      );
+      return await _bumpersRepository.readBumpers().timeout(_recordTimeout);
     } catch (_) {
-      // Unreadable lane guides fall back to the default.
+      // An unreadable choice falls back to the default.
       return null;
     }
   }
 
-  void toggleLaneGuides() {
-    final laneGuides = !state.settings.laneGuides;
-    emit(
-      state.copyWith(settings: state.settings.copyWith(laneGuides: laneGuides)),
-    );
-    _laneGuidesRepository.saveLaneGuides(laneGuides).catchError((Object _) {
+  void toggleBumpers() {
+    final bumpers = !state.settings.bumpers;
+    emit(state.copyWith(settings: state.settings.copyWith(bumpers: bumpers)));
+    _bumpersRepository.saveBumpers(bumpers).catchError((Object _) {
       // A failed save keeps the switch for this session only.
     });
   }

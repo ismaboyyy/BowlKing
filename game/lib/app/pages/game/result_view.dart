@@ -104,7 +104,7 @@ class _ResultSceneState extends State<_ResultScene> {
           child: _Throw(
             ball: ball,
             weight: state.weight,
-            laneGuides: state.settings.laneGuides,
+            bumpers: state.settings.bumpers,
             heroText: _heroOf(text, ball.call),
             onHeroShown: _onHeroShown,
           ),
@@ -165,14 +165,14 @@ class _Throw extends StatelessWidget {
   const _Throw({
     required this.ball,
     required this.weight,
-    required this.laneGuides,
+    required this.bumpers,
     required this.heroText,
     required this.onHeroShown,
   });
 
   final ThrownBall ball;
   final BallWeight weight;
-  final bool laneGuides;
+  final bool bumpers;
   final String? heroText;
   final VoidCallback onHeroShown;
 
@@ -192,7 +192,7 @@ class _Throw extends StatelessWidget {
       knockedPins: ball.result.knockedPins,
       ballLine: ball.result.ballLine,
       weight: weight,
-      laneGuides: laneGuides,
+      bumpers: bumpers,
       heroText: heroText,
       onRelease: () {
         audio.play(Sound.throwRelease);

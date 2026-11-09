@@ -59,7 +59,7 @@ Future<ThrowOutcome> _play(
   _FakeThrowDetectorRepository(() async => detection),
   haptics,
   random: Random(_seed),
-)(weight: BallWeight.heavy, standing: PinLayout(10).spots, laneGuides: true);
+)(weight: BallWeight.heavy, standing: PinLayout(10).spots, bumpers: true);
 
 void main() {
   group('PlayThrow', () {
@@ -75,7 +75,7 @@ void main() {
           detection: _detected,
           weight: BallWeight.heavy,
           standing: PinLayout(10).spots,
-          laneGuides: true,
+          bumpers: true,
           random: Random(_seed),
         ),
       );
@@ -122,7 +122,7 @@ void main() {
         playThrow(
           weight: BallWeight.medium,
           standing: PinLayout(10).spots,
-          laneGuides: true,
+          bumpers: true,
         ),
         throwsA(isA<GyroscopeUnavailableException>()),
       );

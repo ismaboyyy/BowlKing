@@ -31,26 +31,26 @@ class _MemoryPreferences extends Fake implements SharedPreferencesAsync {
 }
 
 void main() {
-  test('record, locale and lane guides use the agreed storage keys', () async {
+  test('record, locale and bumpers use the agreed storage keys', () async {
     final preferences = _MemoryPreferences();
     final source = PreferencesDataSource(preferences);
     await source.writeHighScore(128);
     await source.writeLocale('fr');
-    await source.writeLaneGuides(false);
+    await source.writeBumpers(false);
     expect(preferences.values, {
       'highScore': 128,
       'locale': 'fr',
-      'laneGuides': false,
+      'bumpers': false,
     });
     expect(await source.readHighScore(), 128);
     expect(await source.readLocale(), 'fr');
-    expect(await source.readLaneGuides(), isFalse);
+    expect(await source.readBumpers(), isFalse);
   });
 
   test('missing preferences remain absent', () async {
     final source = PreferencesDataSource(_MemoryPreferences());
     expect(await source.readHighScore(), isNull);
     expect(await source.readLocale(), isNull);
-    expect(await source.readLaneGuides(), isNull);
+    expect(await source.readBumpers(), isNull);
   });
 }

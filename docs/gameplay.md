@@ -1,6 +1,6 @@
 # Gameplay
 
-The game rules of BowlKing. The settings change how many pins stand and how many frames are played. With lane guides on, bumpers line both gutters, so the ball can't end in a gutter. Every other rule is standard bowling.
+The game rules of BowlKing. The settings change how many pins stand and how many frames are played. With bumpers on, rails line both gutters, so the ball can't end in a gutter. Every other rule is standard bowling.
 
 ## Scoring
 
@@ -29,7 +29,7 @@ Draft rule, for the team to test on phones. The numbers are drafts.
 - A heavier ball drifts less and knocks over a wider path.
 - The pins on the ball's path fall, and each can take down the pins right behind it.
 - The next ball is thrown at the pins still standing.
-- With lane guides on, the ball rolls along the bumper instead of falling in the gutter. With them off, a ball past the lane edge is a gutter.
+- With bumpers on, the ball rolls along the bumper instead of falling in the gutter. With them off, a ball past the lane edge is a gutter.
 
 ## Result screen
 

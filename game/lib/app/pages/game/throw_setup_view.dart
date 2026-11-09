@@ -62,7 +62,7 @@ class _ThrowSetupScene extends StatelessWidget {
           top: laneTop,
           child: LaneView(
             pins: state.standingPins,
-            laneGuides: state.settings.laneGuides,
+            bumpers: state.settings.bumpers,
           ),
         ),
         Positioned(

@@ -51,7 +51,7 @@ package "domain layer" as domain {
     interface LocaleRepository
     interface DeviceLocaleRepository
     interface HighScoreRepository
-    interface LaneGuidesRepository
+    interface BumpersRepository
     interface ThrowDetectorRepository
     interface HapticsRepository
   }
@@ -61,7 +61,7 @@ package "data layer" as dataLayer {
   package "data" as data {
     [LocaleRepositoryImpl]
     [HighScoreRepositoryImpl]
-    [LaneGuidesRepositoryImpl]
+    [BumpersRepositoryImpl]
     [PreferencesDataSource] as PreferencesDataSource
   }
 
@@ -100,7 +100,7 @@ App --> AudioCubit
 AudioCubit --> AudioRepository
 SplashCubit --> ThrowDetectorRepository
 HomeCubit --> HighScoreRepository
-HomeCubit --> LaneGuidesRepository
+HomeCubit --> BumpersRepository
 GameCubit --> PlayThrow
 GameCubit --> ThrowDetectorRepository
 GameOverCubit --> SaveHighScore
@@ -117,7 +117,7 @@ ResolveLocale --> DeviceLocaleRepository
 
 LocaleRepositoryImpl .up.|> LocaleRepository
 HighScoreRepositoryImpl .up.|> HighScoreRepository
-LaneGuidesRepositoryImpl .up.|> LaneGuidesRepository
+BumpersRepositoryImpl .up.|> BumpersRepository
 AudioRepositoryImpl .up.|> AudioRepository
 ThrowDetectorRepositoryImpl .up.|> ThrowDetectorRepository
 FakeThrowDetectorRepository .up.|> ThrowDetectorRepository
@@ -126,7 +126,7 @@ DeviceLocaleRepositoryImpl .up.|> DeviceLocaleRepository
 
 LocaleRepositoryImpl --> PreferencesDataSource
 HighScoreRepositoryImpl --> PreferencesDataSource
-LaneGuidesRepositoryImpl --> PreferencesDataSource
+BumpersRepositoryImpl --> PreferencesDataSource
 AudioRepositoryImpl --> AudioDataSource
 ThrowDetectorRepositoryImpl --> GyroscopeDataSource
 ThrowDetectorRepositoryImpl --> Entities
