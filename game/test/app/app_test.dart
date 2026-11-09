@@ -26,6 +26,7 @@ import 'package:game/domain/entities/throw_detection.dart';
 import 'package:game/domain/repositories/audio_repository.dart';
 import 'package:game/domain/repositories/device_locale_repository.dart';
 import 'package:game/domain/repositories/high_score_repository.dart';
+import 'package:game/domain/repositories/lane_guides_repository.dart';
 import 'package:game/domain/repositories/locale_repository.dart';
 import 'package:game/domain/repositories/throw_detector_repository.dart';
 import 'package:game/domain/usecases/resolve_locale.dart';
@@ -43,6 +44,16 @@ class FakeThrowDetectorRepository implements ThrowDetectorRepository {
 
   @override
   void cancelDetection() {}
+}
+
+class FakeLaneGuidesRepository implements LaneGuidesRepository {
+  bool? laneGuides;
+
+  @override
+  Future<bool?> readLaneGuides() async => laneGuides;
+
+  @override
+  Future<void> saveLaneGuides(bool on) async => laneGuides = on;
 }
 
 class FakeHighScoreRepository implements HighScoreRepository {
@@ -114,12 +125,14 @@ const Duration _transition = Duration(milliseconds: 1_000);
 
 void main() {
   late FakeAudioRepository audio;
+  late FakeLaneGuidesRepository laneGuides;
 
   Future<LocaleCubit> pumpApp(
     WidgetTester tester,
     Language language, {
     bool gyroscopeFound = true,
     Size size = const Size(390, 844),
+    bool? savedLaneGuides,
   }) async {
     await tester.binding.setSurfaceSize(size);
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -132,12 +145,14 @@ void main() {
     audio = FakeAudioRepository();
     final audioCubit = AudioCubit(audio);
     addTearDown(audioCubit.close);
+    laneGuides = FakeLaneGuidesRepository()..laneGuides = savedLaneGuides;
     await tester.pumpWidget(
       App(
         throwDetector: FakeThrowDetectorRepository(found: gyroscopeFound),
         localeCubit: cubit,
         audioCubit: audioCubit,
         highScoreRepository: FakeHighScoreRepository()..score = 128,
+        laneGuidesRepository: laneGuides,
       ),
     );
     await tester.pump();
@@ -333,6 +348,22 @@ void main() {
     expect(audio.played, [Sound.chipSelect, Sound.buttonTap]);
     expect(find.text('Throw!'), findsNothing);
     expect(find.byType(GamePage), findsOneWidget);
+  });
+
+  testWidgets('Home shows the saved lane guides and saves a change', (
+    tester,
+  ) async {
+    await pumpApp(tester, Language.en, savedLaneGuides: false);
+    await finishSplash(tester);
+    expect(
+      tester.widget<LaneGuidesToggle>(find.byType(LaneGuidesToggle)).value,
+      isFalse,
+    );
+
+    await tester.tap(find.byType(LaneGuidesToggle));
+    await tester.pump();
+
+    expect(laneGuides.laneGuides, isTrue);
   });
 
   testWidgets('the Home chip leaves Game at once before the first ball', (

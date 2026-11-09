@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game/data/datasources/preferences_data_source.dart';
 import 'package:game/data/repositories/high_score_repository_impl.dart';
+import 'package:game/data/repositories/lane_guides_repository_impl.dart';
 import 'package:game/data/repositories/locale_repository_impl.dart';
 import 'package:game/domain/entities/language.dart';
 
@@ -20,6 +21,16 @@ class _MemorySource implements PreferencesDataSource {
   Future<void> writeHighScore(int score) async {
     this.score = score;
     writes++;
+  }
+
+  bool? laneGuides;
+
+  @override
+  Future<bool?> readLaneGuides() async => laneGuides;
+
+  @override
+  Future<void> writeLaneGuides(bool on) async {
+    laneGuides = on;
   }
 
   @override
@@ -64,6 +75,13 @@ void main() {
   test('unknown saved locale is ignored', () async {
     final source = _MemorySource()..language = 'de';
     expect(await LocaleRepositoryImpl(source).readLanguage(), isNull);
+  });
+
+  test('lane guides are absent until saved, then round trip', () async {
+    final repository = LaneGuidesRepositoryImpl(_MemorySource());
+    expect(await repository.readLaneGuides(), isNull);
+    await repository.saveLaneGuides(false);
+    expect(await repository.readLaneGuides(), isFalse);
   });
 
   for (final language in Language.values) {

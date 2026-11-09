@@ -8,6 +8,7 @@ import 'package:game/app/pages/splash/splash_page.dart';
 import 'package:game/app/theme/app_sizes.dart';
 import 'package:game/app/theme/app_text_styles.dart';
 import 'package:game/domain/repositories/high_score_repository.dart';
+import 'package:game/domain/repositories/lane_guides_repository.dart';
 import 'package:game/domain/repositories/throw_detector_repository.dart';
 
 class App extends StatelessWidget {
@@ -17,12 +18,14 @@ class App extends StatelessWidget {
     required this.localeCubit,
     required this.audioCubit,
     required this.highScoreRepository,
+    required this.laneGuidesRepository,
   });
 
   final ThrowDetectorRepository throwDetector;
   final LocaleCubit localeCubit;
   final AudioCubit audioCubit;
   final HighScoreRepository highScoreRepository;
+  final LaneGuidesRepository laneGuidesRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +33,7 @@ class App extends StatelessWidget {
       providers: [
         RepositoryProvider.value(value: throwDetector),
         RepositoryProvider.value(value: highScoreRepository),
+        RepositoryProvider.value(value: laneGuidesRepository),
       ],
       child: MultiBlocProvider(
         providers: [
