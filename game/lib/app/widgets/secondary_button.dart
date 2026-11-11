@@ -25,14 +25,17 @@ class SecondaryButton extends StatelessWidget {
       borderColor: border,
       height: HomeSizes.buttonHeight,
       glossy: true,
-      child: OutlinedText(
-        label,
-        style: AppTextStyles.button,
-        color: AppColors.white,
-        outlineColor: border,
-        outlineWidth: AppSizes.buttonOutline,
-        shadowColor: AppColors.ink,
-        shadowOffset: const Offset(0, HomeSizes.outlineWidth),
+      child: Padding(
+        padding: const EdgeInsets.only(top: HomeSizes.labelDrop),
+        child: OutlinedText(
+          label,
+          style: AppTextStyles.button,
+          color: AppColors.white,
+          outlineColor: border,
+          outlineWidth: AppSizes.buttonOutline,
+          shadowColor: AppColors.ink,
+          shadowOffset: const Offset(0, HomeSizes.outlineWidth),
+        ),
       ),
     );
   }

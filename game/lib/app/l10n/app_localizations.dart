@@ -46,12 +46,12 @@ import 'app_localizations_fr.dart';
 ///
 /// iOS applications define key application metadata, including supported
 /// locales, in an Info.plist file that is built into the application bundle.
-/// To configure the locales supported by your app, you’ll need to edit this
+/// To configure the locales supported by your app, you'll need to edit this
 /// file.
 ///
-/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// First, open your project's ios/Runner.xcworkspace Xcode workspace file.
 /// Then, in the Project Navigator, open the Info.plist file under the Runner
-/// project’s Runner folder.
+/// project's Runner folder.
 ///
 /// Next, select the Information Property List item, select Add Item from the
 /// Editor menu, then select Localizations from the pop-up menu.
@@ -140,11 +140,11 @@ abstract class AppLocalizations {
   /// **'KING'**
   String get logoKing;
 
-  /// No description provided for @laneGuides.
+  /// No description provided for @bumpers.
   ///
   /// In en, this message translates to:
-  /// **'Lane guides'**
-  String get laneGuides;
+  /// **'Bumpers'**
+  String get bumpers;
 
   /// No description provided for @pins.
   ///
@@ -259,6 +259,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep playing'**
   String get keepPlaying;
+
+  /// Hero title of the Swing screen. Lines break only between words.
+  ///
+  /// In en, this message translates to:
+  /// **'Swing now!'**
+  String get swingTitle;
+
+  /// No description provided for @swingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold your phone firmly and roll it down the lane, like a real throw.'**
+  String get swingMessage;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @notDetectedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Throw not detected. Try again!'**
+  String get notDetectedTitle;
+
+  /// No description provided for @notDetectedTipSwing.
+  ///
+  /// In en, this message translates to:
+  /// **'Swing your arm like a real bowling throw'**
+  String get notDetectedTipSwing;
+
+  /// No description provided for @notDetectedTipStrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Make it one quick, strong swing'**
+  String get notDetectedTipStrong;
+
+  /// No description provided for @notDetectedTipTiming.
+  ///
+  /// In en, this message translates to:
+  /// **'Throw right after \"Swing now!\" shows'**
+  String get notDetectedTipTiming;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgain;
+
+  /// No description provided for @nextBall.
+  ///
+  /// In en, this message translates to:
+  /// **'Next ball'**
+  String get nextBall;
+
+  /// No description provided for @nextFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Next frame'**
+  String get nextFrame;
+
+  /// No description provided for @finalScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Final score'**
+  String get finalScore;
+
+  /// No description provided for @strike.
+  ///
+  /// In en, this message translates to:
+  /// **'STRIKE!'**
+  String get strike;
+
+  /// No description provided for @spare.
+  ///
+  /// In en, this message translates to:
+  /// **'SPARE!'**
+  String get spare;
+
+  /// No description provided for @gutter.
+  ///
+  /// In en, this message translates to:
+  /// **'GUTTER!'**
+  String get gutter;
 
   /// App name. Android shows it in the recent apps screen. The home screen name is set in Info.plist and AndroidManifest.xml.
   ///

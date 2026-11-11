@@ -33,7 +33,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logoKing => 'KING';
 
   @override
-  String get laneGuides => 'Lane guides';
+  String get bumpers => 'Bumpers';
 
   @override
   String get pins => 'Pins';
@@ -111,6 +111,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get keepPlaying => 'Keep playing';
+
+  @override
+  String get swingTitle => 'Swing now!';
+
+  @override
+  String get swingMessage =>
+      'Hold your phone firmly and roll it down the lane, like a real throw.';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get notDetectedTitle => 'Throw not detected. Try again!';
+
+  @override
+  String get notDetectedTipSwing => 'Swing your arm like a real bowling throw';
+
+  @override
+  String get notDetectedTipStrong => 'Make it one quick, strong swing';
+
+  @override
+  String get notDetectedTipTiming => 'Throw right after \"Swing now!\" shows';
+
+  @override
+  String get tryAgain => 'Try again';
+
+  @override
+  String get nextBall => 'Next ball';
+
+  @override
+  String get nextFrame => 'Next frame';
+
+  @override
+  String get finalScore => 'Final score';
+
+  @override
+  String get strike => 'STRIKE!';
+
+  @override
+  String get spare => 'SPARE!';
+
+  @override
+  String get gutter => 'GUTTER!';
 
   @override
   String get appTitle => 'BowlKing';

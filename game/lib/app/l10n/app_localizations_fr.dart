@@ -33,7 +33,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get logoKing => 'KING';
 
   @override
-  String get laneGuides => 'Guides de piste';
+  String get bumpers => 'BARRIÈRES';
 
   @override
   String get pins => 'Quilles';
@@ -111,6 +111,51 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get keepPlaying => 'Continuer';
+
+  @override
+  String get swingTitle => 'Lance maintenant !';
+
+  @override
+  String get swingMessage =>
+      'Tiens bien ton téléphone et fais-le rouler sur la piste, comme pour un vrai lancer.';
+
+  @override
+  String get cancel => 'Annuler';
+
+  @override
+  String get notDetectedTitle => 'Lancer non détecté. Réessaie !';
+
+  @override
+  String get notDetectedTipSwing =>
+      'Balance ton bras comme pour un vrai lancer';
+
+  @override
+  String get notDetectedTipStrong => 'Fais un seul geste rapide et fort';
+
+  @override
+  String get notDetectedTipTiming =>
+      'Lance dès que « Lance maintenant ! » s\'affiche';
+
+  @override
+  String get tryAgain => 'Réessayer';
+
+  @override
+  String get nextBall => 'Lancer suivant';
+
+  @override
+  String get nextFrame => 'Frame suivante';
+
+  @override
+  String get finalScore => 'Score final';
+
+  @override
+  String get strike => 'STRIKE !';
+
+  @override
+  String get spare => 'SPARE !';
+
+  @override
+  String get gutter => 'GOUTTIÈRE !';
 
   @override
   String get appTitle => 'BowlKing';

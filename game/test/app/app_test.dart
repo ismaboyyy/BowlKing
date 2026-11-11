@@ -7,6 +7,11 @@ import 'package:game/app/cubits/audio_cubit.dart';
 import 'package:game/app/cubits/locale_cubit.dart';
 import 'package:game/app/l10n/app_localizations.dart';
 import 'package:game/app/pages/game/game_page.dart';
+import 'package:game/app/pages/game/result_view.dart';
+import 'package:game/app/pages/game/swing_view.dart';
+import 'package:game/app/pages/game/throw_animation.dart';
+import 'package:game/app/pages/game/throw_not_detected_view.dart';
+import 'package:game/app/pages/game/throw_setup_view.dart';
 import 'package:game/app/pages/home/home_page.dart';
 import 'package:game/app/pages/no_gyroscope/no_gyroscope_page.dart';
 import 'package:game/app/pages/splash/splash_cubit.dart';
@@ -14,19 +19,22 @@ import 'package:game/app/pages/splash/splash_page.dart';
 import 'package:game/app/theme/app_sizes.dart';
 import 'package:game/app/widgets/candy_card.dart';
 import 'package:game/app/widgets/lane_view.dart';
-import 'package:game/app/widgets/lane_guides_toggle.dart';
+import 'package:game/app/widgets/bumpers_toggle.dart';
 import 'package:game/app/widgets/option_chip.dart';
 import 'package:game/app/widgets/primary_button.dart';
 import 'package:game/app/widgets/scorecard_view.dart';
+import 'package:game/app/widgets/wave_text.dart';
 import 'package:game/domain/entities/ball_weight.dart';
+import 'package:game/domain/entities/detection_status.dart';
 import 'package:game/domain/entities/game_settings.dart';
 import 'package:game/domain/entities/language.dart';
 import 'package:game/domain/entities/sound.dart';
 import 'package:game/domain/entities/throw_detection.dart';
 import 'package:game/domain/repositories/audio_repository.dart';
 import 'package:game/domain/repositories/device_locale_repository.dart';
-import 'package:game/domain/repositories/high_score_repository.dart';
+import 'package:game/domain/repositories/bumpers_repository.dart';
 import 'package:game/domain/repositories/haptics_repository.dart';
+import 'package:game/domain/repositories/high_score_repository.dart';
 import 'package:game/domain/repositories/locale_repository.dart';
 import 'package:game/domain/repositories/throw_detector_repository.dart';
 import 'package:game/domain/usecases/resolve_locale.dart';
@@ -46,15 +54,31 @@ class FakeThrowDetectorRepository implements ThrowDetectorRepository {
   FakeThrowDetectorRepository({this.found = true});
 
   final bool found;
+  Completer<ThrowDetection> detection = Completer();
 
   @override
   Future<bool> hasGyroscope() async => found;
 
   @override
-  Future<ThrowDetection> detectThrow() => throw UnimplementedError();
+  Future<ThrowDetection> detectThrow() {
+    detection = Completer();
+    return detection.future;
+  }
 
   @override
-  void cancelDetection() {}
+  void cancelDetection() => detection.complete(
+    const ThrowDetection(status: DetectionStatus.cancelled),
+  );
+}
+
+class FakeBumpersRepository implements BumpersRepository {
+  bool? bumpers;
+
+  @override
+  Future<bool?> readBumpers() async => bumpers;
+
+  @override
+  Future<void> saveBumpers(bool on) async => bumpers = on;
 }
 
 class FakeHighScoreRepository implements HighScoreRepository {
@@ -126,12 +150,15 @@ const Duration _transition = Duration(milliseconds: 1_000);
 
 void main() {
   late FakeAudioRepository audio;
+  late FakeThrowDetectorRepository throwDetector;
+  late FakeBumpersRepository bumpers;
 
   Future<LocaleCubit> pumpApp(
     WidgetTester tester,
     Language language, {
     bool gyroscopeFound = true,
     Size size = const Size(390, 844),
+    bool? savedBumpers,
   }) async {
     await tester.binding.setSurfaceSize(size);
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -144,13 +171,16 @@ void main() {
     audio = FakeAudioRepository();
     final audioCubit = AudioCubit(audio);
     addTearDown(audioCubit.close);
+    throwDetector = FakeThrowDetectorRepository(found: gyroscopeFound);
+    bumpers = FakeBumpersRepository()..bumpers = savedBumpers;
     await tester.pumpWidget(
       App(
-        throwDetector: FakeThrowDetectorRepository(found: gyroscopeFound),
+        throwDetector: throwDetector,
         localeCubit: cubit,
         audioCubit: audioCubit,
         highScoreRepository: FakeHighScoreRepository()..score = 128,
         hapticsRepository: FakeHapticsRepository(),
+        bumpersRepository: bumpers,
       ),
     );
     await tester.pump();
@@ -253,7 +283,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('frames-2')));
     await tester.tap(find.text('FR'));
     await tester.pump();
-    await tester.tap(find.byType(LaneGuidesToggle));
+    await tester.tap(find.byType(BumpersToggle));
     await tester.tap(find.byType(PrimaryButton));
     await tester.pump();
 
@@ -275,7 +305,7 @@ void main() {
       expect(text.localeName, language.name);
       expect(find.text(text.highScore(128)), findsWidgets);
       expect(find.text(text.startGame), findsWidgets);
-      expect(find.text(text.laneGuides), findsOneWidget);
+      expect(find.text(text.bumpers), findsOneWidget);
       expect(tester.widget<CandyCard>(find.byType(CandyCard)).moving, isTrue);
       expect(
         tester.widget<PrimaryButton>(find.byType(PrimaryButton)).pulsing,
@@ -294,8 +324,8 @@ void main() {
     await tester.tap(find.text('FR'));
     await tester.pump();
     expect(cubit.state.language, Language.fr);
-    expect(find.text('Guides de piste'), findsOneWidget);
-    expect(tester.widget<LaneView>(find.byType(LaneView)).pins.pinCount, 3);
+    expect(find.text('BARRIÈRES'), findsOneWidget);
+    expect(tester.widget<LaneView>(find.byType(LaneView)).pins.length, 3);
     expect(tester.takeException(), isNull);
   });
 
@@ -305,27 +335,29 @@ void main() {
     await tester.pump(_transition);
   }
 
-  testWidgets('guides toggle and selected settings reach Game', (tester) async {
+  testWidgets('bumpers toggle and selected settings reach Game', (
+    tester,
+  ) async {
     await pumpHome(tester, Language.en);
     await tester.tap(find.byKey(const ValueKey('pins-7')));
     await tester.tap(find.byKey(const ValueKey('frames-2')));
-    await tester.tap(find.byType(LaneGuidesToggle));
+    await tester.tap(find.byType(BumpersToggle));
     await tester.pump();
-    expect(tester.widget<LaneView>(find.byType(LaneView)).laneGuides, isFalse);
+    expect(tester.widget<LaneView>(find.byType(LaneView)).bumpers, isFalse);
     await startGame(tester);
     expect(
       tester.widget<GamePage>(find.byType(GamePage)).settings,
-      GameSettings(pinCount: 7, frameCount: 2, laneGuides: false),
+      GameSettings(pinCount: 7, frameCount: 2, bumpers: false),
     );
     final lane = tester.widget<LaneView>(find.byType(LaneView).last);
-    expect(lane.pins.pinCount, 7);
-    expect(lane.laneGuides, isFalse);
+    expect(lane.pins.length, 7);
+    expect(lane.bumpers, isFalse);
     expect(find.byKey(const ValueKey('frame-1')), findsOneWidget);
     expect(find.text('Frame 1 : Ball 1'), findsWidgets);
     Navigator.of(tester.element(find.byType(GamePage))).pop();
     await tester.pump();
     await tester.pump(_transition);
-    expect(tester.widget<LaneView>(find.byType(LaneView)).pins.pinCount, 7);
+    expect(tester.widget<LaneView>(find.byType(LaneView)).pins.length, 7);
     expect(tester.takeException(), isNull);
   });
 
@@ -343,9 +375,177 @@ void main() {
     await tester.tap(find.byType(PrimaryButton));
     await tester.pump();
 
-    expect(audio.played, [Sound.chipSelect, Sound.buttonTap]);
+    expect(audio.played, [Sound.chipSelect, Sound.buttonTap, Sound.swingStart]);
     expect(find.text('Throw!'), findsNothing);
-    expect(find.byType(GamePage), findsOneWidget);
+    expect(find.byType(SwingView), findsOneWidget);
+  });
+
+  testWidgets('Home shows the saved bumpers and saves a change', (
+    tester,
+  ) async {
+    await pumpApp(tester, Language.en, savedBumpers: false);
+    await finishSplash(tester);
+    expect(
+      tester.widget<BumpersToggle>(find.byType(BumpersToggle)).value,
+      isFalse,
+    );
+
+    await tester.tap(find.byType(BumpersToggle));
+    await tester.pump();
+
+    expect(bumpers.bumpers, isTrue);
+  });
+
+  for (final language in Language.values) {
+    testWidgets('Swing is localized in ${language.name} and cancels', (
+      tester,
+    ) async {
+      await pumpHome(tester, language);
+      await startGame(tester);
+      await tester.tap(find.byType(PrimaryButton));
+      await tester.pump();
+      final text = AppLocalizations.of(tester.element(find.byType(SwingView)));
+      expect(
+        tester.widget<WaveText>(find.byType(WaveText)).text,
+        text.swingTitle,
+      );
+      expect(find.text(text.swingMessage), findsWidgets);
+      expect(tester.takeException(), isNull);
+      audio.played.clear();
+
+      await tester.tap(find.text(text.cancel).last);
+      await tester.pump();
+
+      expect(audio.played, [Sound.swingCancel]);
+      expect(find.byType(SwingView), findsNothing);
+      expect(find.byType(ThrowSetupView), findsOneWidget);
+    });
+  }
+
+  for (final language in Language.values) {
+    testWidgets('a detected throw shows Result in ${language.name}', (
+      tester,
+    ) async {
+      await pumpHome(tester, language);
+      await startGame(tester);
+      await tester.tap(find.byType(PrimaryButton));
+      await tester.pump();
+      audio.played.clear();
+
+      throwDetector.detection.complete(
+        const ThrowDetection(status: DetectionStatus.detected, speed: 8.5),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      final text = AppLocalizations.of(tester.element(find.byType(ResultView)));
+      expect(find.text(text.frameBall(1, 1)), findsWidgets);
+      expect(audio.played, [Sound.throwRelease, Sound.ballRoll]);
+      // The button only works once the card has risen in after the hero text
+      await tester.tap(find.byType(PrimaryButton), warnIfMissed: false);
+      await tester.pump();
+      expect(find.byType(ResultView), findsOneWidget);
+      await tester.pump(throwDuration);
+      await tester.pump(_transition);
+      expect(audio.played, contains(Sound.pinHit));
+      final label = find.descendant(
+        of: find.byType(PrimaryButton),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is Text &&
+              [text.nextBall, text.nextFrame].contains(widget.data),
+        ),
+      );
+      expect(label, findsWidgets);
+      expect(tester.takeException(), isNull);
+      final strike = find.text(text.nextFrame).evaluate().isNotEmpty;
+
+      await tester.tap(find.byType(PrimaryButton));
+      await tester.pump();
+
+      expect(find.byType(ThrowSetupView), findsOneWidget);
+      expect(
+        find.text(strike ? text.frameBall(2, 1) : text.frameBall(1, 2)),
+        findsWidgets,
+      );
+    });
+
+    testWidgets('a missed throw shows Throw not detected in ${language.name}', (
+      tester,
+    ) async {
+      await pumpHome(tester, language);
+      await startGame(tester);
+      await tester.tap(find.byType(PrimaryButton));
+      await tester.pump();
+      audio.played.clear();
+
+      throwDetector.detection.complete(
+        const ThrowDetection(status: DetectionStatus.notDetected),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      final context = tester.element(find.byType(ThrowNotDetectedView));
+      final text = AppLocalizations.of(context);
+      expect(audio.played, [Sound.throwNotDetected]);
+      expect(
+        tester.widget<WaveText>(find.byType(WaveText)).text,
+        text.notDetectedTitle,
+      );
+      for (final tip in [
+        text.notDetectedTipSwing,
+        text.notDetectedTipStrong,
+        text.notDetectedTipTiming,
+      ]) {
+        expect(find.text(tip), findsOneWidget);
+      }
+      expect(tester.takeException(), isNull);
+      audio.played.clear();
+
+      await tester.tap(find.text(text.tryAgain).last);
+      await tester.pump();
+
+      expect(audio.played, [Sound.buttonTap, Sound.swingStart]);
+      expect(find.byType(SwingView), findsOneWidget);
+    });
+  }
+
+  testWidgets('leaving the app during Swing goes back to Throw setup', (
+    tester,
+  ) async {
+    await pumpHome(tester, Language.en);
+    await startGame(tester);
+    await tester.tap(find.byType(PrimaryButton));
+    await tester.pump();
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    await tester.pump();
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+
+    expect(find.byType(ThrowSetupView), findsOneWidget);
+  });
+
+  testWidgets('a lost gyroscope during Swing shows No gyroscope', (
+    tester,
+  ) async {
+    await pumpHome(tester, Language.en);
+    await startGame(tester);
+    await tester.tap(find.byType(PrimaryButton));
+    await tester.pump();
+    audio.played.clear();
+
+    throwDetector.detection.completeError(
+      const GyroscopeUnavailableException(),
+    );
+    await tester.pump();
+    await tester.pump(_transition);
+
+    expect(audio.played, [Sound.noGyroscope]);
+    expect(find.byType(NoGyroscopePage), findsOneWidget);
+    expect(find.byType(GamePage), findsNothing);
   });
 
   testWidgets('the Home chip leaves Game at once before the first ball', (
@@ -408,6 +608,22 @@ void main() {
     expect(card.bottom, lessThanOrEqualTo(phone.height - homeIndicator));
   });
 
+  testWidgets('the lane runs to the bottom of Home and Throw setup', (
+    tester,
+  ) async {
+    const phone = Size(402, 874);
+    tester.view.padding = FakeViewPadding(
+      top: 62 * tester.view.devicePixelRatio,
+      bottom: 34 * tester.view.devicePixelRatio,
+    );
+    addTearDown(tester.view.resetPadding);
+    await pumpHome(tester, Language.en, size: phone);
+    expect(tester.getRect(find.byType(LaneView)).bottom, phone.height);
+
+    await startGame(tester);
+    expect(tester.getRect(find.byType(LaneView).last).bottom, phone.height);
+  });
+
   for (final size in [
     const Size(320, 568),
     const Size(390, 844),
@@ -434,7 +650,7 @@ void main() {
         expect(box.height, greaterThanOrEqualTo(48));
         expect(onScreen(find.byWidget(option.widget)), isTrue);
       }
-      expect(onScreen(find.byType(LaneGuidesToggle)), isTrue);
+      expect(onScreen(find.byType(BumpersToggle)), isTrue);
       expect(onScreen(find.text('Jouer').last), isTrue);
       expect(tester.takeException(), isNull);
 

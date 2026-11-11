@@ -1,32 +1,104 @@
+import 'dart:async';
+import 'dart:math';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game/app/pages/game/game_cubit.dart';
 import 'package:game/app/pages/game/game_state.dart';
+import 'package:game/domain/entities/ball_call.dart';
 import 'package:game/domain/entities/ball_weight.dart';
+import 'package:game/domain/entities/detection_status.dart';
 import 'package:game/domain/entities/game_settings.dart';
+import 'package:game/domain/entities/pin_layout.dart';
 import 'package:game/domain/entities/scorecard.dart';
+import 'package:game/domain/entities/throw_detection.dart';
+import 'package:game/domain/repositories/haptics_repository.dart';
+import 'package:game/domain/repositories/throw_detector_repository.dart';
+import 'package:game/domain/usecases/play_throw.dart';
+
+const double _goodSpeed = 8.5;
+
+/// A seed whose first ball on 10 pins leaves some pins standing.
+const int _openFrameSeed = 1;
+
+Matcher _showing(GameView view) =>
+    isA<GameState>().having((state) => state.view, 'view', view);
+
+class _FakeThrowDetectorRepository implements ThrowDetectorRepository {
+  Completer<ThrowDetection> _detection = Completer();
+  bool cancelled = false;
+
+  /// A detected throw is clean and at a good speed.
+  void finish(DetectionStatus status) => _detection.complete(
+    ThrowDetection(
+      status: status,
+      speed: status == DetectionStatus.detected ? _goodSpeed : 0,
+    ),
+  );
+
+  void fail() =>
+      _detection.completeError(const GyroscopeUnavailableException());
+
+  @override
+  Future<bool> hasGyroscope() async => true;
+
+  @override
+  Future<ThrowDetection> detectThrow() {
+    _detection = Completer();
+    return _detection.future;
+  }
+
+  @override
+  void cancelDetection() {
+    cancelled = true;
+    finish(DetectionStatus.cancelled);
+  }
+}
+
+class _FakeHapticsRepository implements HapticsRepository {
+  @override
+  Future<void> tap() async {}
+
+  @override
+  Future<void> confirmThrow() async {}
+
+  @override
+  Future<void> rejectThrow() async {}
+}
 
 void main() {
-  final settings = GameSettings(pinCount: 7, frameCount: 2, laneGuides: false);
+  final settings = GameSettings(pinCount: 7, frameCount: 2, bumpers: false);
+  late _FakeThrowDetectorRepository throwDetector;
+
+  setUp(() => throwDetector = _FakeThrowDetectorRepository());
+
+  GameCubit buildCubit() => GameCubit(
+    settings,
+    playThrow: PlayThrow(throwDetector, _FakeHapticsRepository()),
+    throwDetector: throwDetector,
+  );
+
+  final swing = GameState(settings, view: GameView.swing);
 
   test('starts on Throw setup with the settings and a medium ball', () {
-    final state = GameCubit(settings).state;
+    final state = buildCubit().state;
     expect(state.settings, settings);
     expect(state.scorecard, Scorecard(settings));
     expect(state.weight, BallWeight.medium);
     expect(state.view, GameView.throwSetup);
+    expect(state.gyroscopeLost, isFalse);
   });
 
   blocTest<GameCubit, GameState>(
     'selects a ball weight',
-    build: () => GameCubit(settings),
+    build: buildCubit,
     act: (cubit) => cubit.selectWeight(BallWeight.heavy),
     expect: () => [GameState(settings, weight: BallWeight.heavy)],
   );
 
   blocTest<GameCubit, GameState>(
     'throws with the selected weight',
-    build: () => GameCubit(settings),
+    build: buildCubit,
     act: (cubit) => cubit
       ..selectWeight(BallWeight.light)
       ..throwBall(),
@@ -35,4 +107,171 @@ void main() {
       GameState(settings, weight: BallWeight.light, view: GameView.swing),
     ],
   );
+
+  blocTest<GameCubit, GameState>(
+    'shows the result when the throw is detected',
+    build: buildCubit,
+    act: (cubit) async {
+      unawaited(cubit.throwBall());
+      throwDetector.finish(DetectionStatus.detected);
+    },
+    expect: () => [swing, _showing(GameView.result)],
+  );
+
+  blocTest<GameCubit, GameState>(
+    'shows not detected when no throw comes',
+    build: buildCubit,
+    act: (cubit) async {
+      unawaited(cubit.throwBall());
+      throwDetector.finish(DetectionStatus.notDetected);
+    },
+    expect: () => [swing, GameState(settings, view: GameView.notDetected)],
+  );
+
+  blocTest<GameCubit, GameState>(
+    'goes back to Throw setup on cancel and counts nothing',
+    build: buildCubit,
+    act: (cubit) async {
+      unawaited(cubit.throwBall());
+      cubit.cancelThrow();
+    },
+    expect: () => [swing, GameState(settings)],
+    verify: (_) => expect(throwDetector.cancelled, isTrue),
+  );
+
+  blocTest<GameCubit, GameState>(
+    'retries a missed throw until it is detected',
+    build: buildCubit,
+    act: (cubit) async {
+      unawaited(cubit.throwBall());
+      throwDetector.finish(DetectionStatus.notDetected);
+      await Future<void>.delayed(Duration.zero);
+      unawaited(cubit.retryThrow());
+      throwDetector.finish(DetectionStatus.detected);
+    },
+    expect: () => [
+      swing,
+      GameState(settings, view: GameView.notDetected),
+      swing,
+      _showing(GameView.result),
+    ],
+  );
+
+  blocTest<GameCubit, GameState>(
+    'retries only after a missed throw',
+    build: buildCubit,
+    act: (cubit) => cubit.retryThrow(),
+    expect: () => <GameState>[],
+  );
+
+  blocTest<GameCubit, GameState>(
+    'reports a lost gyroscope',
+    build: buildCubit,
+    act: (cubit) async {
+      unawaited(cubit.throwBall());
+      throwDetector.fail();
+    },
+    expect: () => [swing, swing.copyWith(gyroscopeLost: true)],
+  );
+
+  group('with 1 pin, where a clean throw always hits', () {
+    GameCubit buildOnePinCubit(int frameCount) => GameCubit(
+      GameSettings(pinCount: 1, frameCount: frameCount),
+      playThrow: PlayThrow(throwDetector, _FakeHapticsRepository()),
+      throwDetector: throwDetector,
+    );
+
+    Future<void> throwStrike(GameCubit cubit) async {
+      unawaited(cubit.throwBall());
+      throwDetector.finish(DetectionStatus.detected);
+      await Future<void>.delayed(Duration.zero);
+    }
+
+    test('a detected throw adds the ball and shows what was thrown', () async {
+      final cubit = buildOnePinCubit(2);
+      await throwStrike(cubit);
+
+      final state = cubit.state;
+      expect(state.view, GameView.result);
+      expect(state.scorecard.frames.first.balls, [1]);
+      expect(state.thrownBall!.frame, 1);
+      expect(state.thrownBall!.ball, 1);
+      expect(state.thrownBall!.call, BallCall.strike);
+      expect(state.thrownBall!.standingBefore, PinLayout(1).spots);
+      expect(state.thrownBall!.result.knockedPins, {1});
+      expect(state.nextStep, NextStep.nextFrame);
+      await cubit.close();
+    });
+
+    test('next sets up a full rack for the next frame', () async {
+      final cubit = buildOnePinCubit(2);
+      await throwStrike(cubit);
+      cubit.nextThrow();
+
+      expect(cubit.state.view, GameView.throwSetup);
+      expect(cubit.state.standingPins, PinLayout(1).spots);
+      expect(cubit.state.scorecard.currentFrame, 1);
+      await cubit.close();
+    });
+
+    test('the last frame gives bonus balls, then the final score', () async {
+      final cubit = buildOnePinCubit(1);
+      await throwStrike(cubit);
+      expect(cubit.state.nextStep, NextStep.nextBall);
+      cubit.nextThrow();
+      expect(cubit.state.standingPins, PinLayout(1).spots);
+      await throwStrike(cubit);
+      expect(cubit.state.nextStep, NextStep.nextBall);
+      cubit.nextThrow();
+      await throwStrike(cubit);
+      expect(cubit.state.nextStep, NextStep.finalScore);
+
+      cubit.nextThrow();
+
+      expect(cubit.state.view, GameView.finished);
+      expect(cubit.state.scorecard.runningTotals.last, 3);
+      await cubit.close();
+    });
+
+    test('next does nothing outside Result', () {
+      final cubit = buildOnePinCubit(1)..nextThrow();
+      expect(cubit.state.view, GameView.throwSetup);
+    });
+  });
+
+  test('a second ball shows Next frame and sets up a full rack', () async {
+    final cubit = GameCubit(
+      GameSettings(pinCount: 10, frameCount: 2),
+      playThrow: PlayThrow(
+        throwDetector,
+        _FakeHapticsRepository(),
+        random: Random(_openFrameSeed),
+      ),
+      throwDetector: throwDetector,
+    );
+    unawaited(cubit.throwBall());
+    throwDetector.finish(DetectionStatus.detected);
+    await Future<void>.delayed(Duration.zero);
+    final afterFirst = cubit.state;
+    final knocked = afterFirst.thrownBall!.result.knockedPins;
+    expect(knocked.length, lessThan(10));
+    expect(afterFirst.nextStep, NextStep.nextBall);
+    expect(afterFirst.standingPins, hasLength(10 - knocked.length));
+    expect(
+      afterFirst.standingPins.map((spot) => spot.number),
+      isNot(anyElement(isIn(knocked))),
+    );
+
+    cubit.nextThrow();
+    unawaited(cubit.throwBall());
+    throwDetector.finish(DetectionStatus.detected);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(cubit.state.thrownBall!.standingBefore, afterFirst.standingPins);
+    expect(cubit.state.thrownBall!.ball, 2);
+    expect(cubit.state.nextStep, NextStep.nextFrame);
+    cubit.nextThrow();
+    expect(cubit.state.standingPins, PinLayout(10).spots);
+    await cubit.close();
+  });
 }

@@ -16,6 +16,10 @@ abstract final class AppTextStyles {
     fontFamily: _luckiestGuy,
     fontSize: 40,
   );
+  static const TextStyle dialogTitle = TextStyle(
+    fontFamily: _luckiestGuy,
+    fontSize: 24,
+  );
   static const TextStyle button = TextStyle(
     fontFamily: _luckiestGuy,
     fontSize: 26,

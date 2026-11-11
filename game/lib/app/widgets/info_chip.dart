@@ -12,7 +12,6 @@ class InfoChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     height: HomeSizes.controlHeight,
-    padding: const EdgeInsets.symmetric(horizontal: HomeSizes.gap),
     decoration: BoxDecoration(
       gradient: LinearGradient(
         begin: Alignment.topCenter,
@@ -27,6 +26,11 @@ class InfoChip extends StatelessWidget {
       boxShadow: const [
         BoxShadow(color: AppColors.ink, offset: Offset(0, HomeSizes.shadow)),
       ],
+    ),
+    padding: const EdgeInsets.only(
+      left: HomeSizes.gap,
+      right: HomeSizes.gap,
+      top: HomeSizes.chipLabelDrop,
     ),
     child: Center(
       widthFactor: 1,

@@ -44,7 +44,7 @@ class QuitGameDialog extends StatelessWidget {
               Text(
                 text.quitTitle,
                 textAlign: TextAlign.center,
-                style: AppTextStyles.heading.copyWith(color: AppColors.ink),
+                style: AppTextStyles.dialogTitle.copyWith(color: AppColors.ink),
               ),
               Text(
                 text.quitMessage,

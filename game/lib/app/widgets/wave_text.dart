@@ -4,7 +4,7 @@ import 'dart:math';
 import 'package:flutter/widgets.dart';
 import 'package:game/app/widgets/outlined_text.dart';
 
-const Duration _firstWaveDelay = Duration(milliseconds: 2_500);
+const Duration firstWaveDelay = Duration(milliseconds: 2_500);
 const Duration _letterDelay = Duration(milliseconds: 50);
 const Duration _letterPulse = Duration(milliseconds: 400);
 const Duration _wavePause = Duration(milliseconds: 900);
@@ -50,7 +50,7 @@ class _WaveTextState extends State<WaveText>
   @override
   void initState() {
     super.initState();
-    _firstWave = Timer(_firstWaveDelay, _wave.repeat);
+    _firstWave = Timer(firstWaveDelay, _wave.repeat);
   }
 
   @override

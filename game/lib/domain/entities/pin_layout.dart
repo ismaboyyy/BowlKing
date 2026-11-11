@@ -2,6 +2,8 @@ import 'package:equatable/equatable.dart';
 
 const List<int> pinCounts = [1, 3, 7, 10];
 
+const double laneWidthInPinSpacings = 4.0;
+
 class PinLayout extends Equatable {
   /// Throws an [ArgumentError] unless [pinCount] is in [pinCounts].
   PinLayout(this.pinCount) {

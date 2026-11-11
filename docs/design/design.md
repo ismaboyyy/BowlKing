@@ -44,6 +44,7 @@ Two fonts, bundled as assets:
 | `scoreXL` | Luckiest Guy | 96 | Final score |
 | `hero` | Luckiest Guy | 72 | Logo, "Swing now!", STRIKE!/SPARE!/GUTTER! |
 | `title` | Luckiest Guy | 40 | Screen messages |
+| `dialogTitle` | Luckiest Guy | 24 | Dialog titles |
 | `button` | Luckiest Guy | 26 | Button labels |
 | `heading` | Luckiest Guy | 20 | Card headings, chips |
 | `body` | Fredoka | 20 | Instructions, tips |
@@ -61,6 +62,7 @@ Two fonts, bundled as assets:
 - Big, chunky buttons. Every tap target is at least the platform minimum at the reference size.
 - Even spacing, on a small grid.
 - No screen scrolls, vertically or horizontally. A screen too short for its content scales down as a whole.
+- The lane looks the same on Home, Throw setup and Result: same width, pins at their real size, running to the very bottom of the screen behind the bottom card. On Home it starts below the title.
 
 ## Touch feedback
 
@@ -91,6 +93,9 @@ Two fonts, bundled as assets:
 | Card stripes | at once | slide along the border, in a loop |
 
 - Throw setup: the card stripes slide and THROW! pulses, as on Home. A selected chip pops.
+- Swing: rings pulse out from the phone while it swings side to side, in a loop. The title waves, as on No gyroscope. Cancel does not pulse.
+- Throw not detected: the title waves and the glow pulses, as on No gyroscope. The phone starts buzzing with the first wave.
+- Result: the ball rolls up the lane, the pins it hits fall, then STRIKE!, SPARE! or GUTTER! pops over the pins and fades out. Once it has popped, the bottom card with the button rises in. After a plain ball it rises at the same moment.
 
 ## Components
 
@@ -107,5 +112,6 @@ Built once and reused on every screen. They contain no business logic.
 | `HeroText` | Big outlined yellow text. |
 | `WaveText` | Outlined title text with a wave running over its letters, left to right. Lines break between words. |
 | `SkyBackground` | Sky gradient, hills and drifting clouds. |
-| `GlowBackground` | Teal gradient with a light glow behind the title, no clouds or hills. Used for No gyroscope and Throw not detected. The glow can pulse (`pulsing`), off by default. |
-| `LaneView` | Lane, pins and ball, drawn in code. With lane guides on, it adds white bumpers along both gutters. |
+| `GlowBackground` | Teal gradient with a light glow in the middle of the screen, no clouds or hills. Used for No gyroscope, Swing and Throw not detected. The glow can pulse (`pulsing`), off by default. |
+| `LaneView` | Lane and pins, drawn in code. With bumpers on, it adds white bumpers along both gutters. |
+| `LaneSlot` | Places the lane on a screen: centered, a bit wider than the screen, from where the screen says down to its bottom edge. Used by Home, Throw setup and Result. |

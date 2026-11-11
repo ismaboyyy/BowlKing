@@ -16,6 +16,8 @@ abstract final class HomeSizes {
   static const double stripeWidth = 12;
   static const double controlHeight = 48;
   static const double buttonHeight = 62;
+  static const double labelDrop = 6;
+  static const double chipLabelDrop = 4;
   static const double toggleWidth = 62;
   static const double toggleHeight = 36;
   static const double toggleThumb = 26;
@@ -40,21 +42,14 @@ abstract final class HomeSizes {
   // Half a sway: one side to the other.
   static const Duration logoSwayHalf = Duration(milliseconds: 1_600);
   static const double laneTop = 0.31;
-  static const double laneHeight = 0.43;
-  static const double laneWidth = 1.3;
-  static const double pinScale = 0.55;
-  static const double pinSpread = 0.7;
   static const int framesPerNarrowRow = 5;
   static const int framesPerWideRow = 10;
-  static const double cloudWidth = 100;
-  static const double cloudHeight = 36;
+  static const double cloudWidth = 90;
+  static const double cloudHeight = 55;
   static const double cloudTravel = 740;
   static const double cloudStart = -180;
   static const double cloudReferenceWidth = 400;
   static const double cloudOpacity = 0.85;
-  static const double cloudSideScale = 0.7;
-  static const double cloudRight = 0.65;
-  static const double cloudTop = -0.25;
   static const double hillTop = 0.57;
   static const double hillShoulder = 0.48;
   static const double hillDip = 0.67;

@@ -91,9 +91,16 @@ class _OptionChipState extends State<OptionChip>
     ),
   );
 
-  Widget get _label => Text(
-    widget.label,
-    style: widget.style.copyWith(color: AppColors.ink),
-    maxLines: 1,
+  Widget get _label => Padding(
+    padding: EdgeInsets.only(
+      top: widget.style.fontFamily == AppTextStyles.heading.fontFamily
+          ? HomeSizes.chipLabelDrop
+          : 0,
+    ),
+    child: Text(
+      widget.label,
+      style: widget.style.copyWith(color: AppColors.ink),
+      maxLines: 1,
+    ),
   );
 }

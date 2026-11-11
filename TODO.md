@@ -15,39 +15,25 @@ Questions and open points to go over with the team.
 
 ## To decide
 
-Do a gyroscope test on a real phone first, then write the answers in a new Throw section of `docs/gameplay.md`.
-
-- Write that Throw section once the team agrees on the trajectory proposal, and before Result is built. Keep it to what the player feels: a throw is a swing back then forward with any grip, and what decides the pins (speed range, ball weight, luck spread), with the final numbers. How detection works stays in `docs/architecture.md`.
-
 - Should we also use the accelerometer, on top of the gyroscope? Let's decide once the first version of the game is playable.
+- Should we add a power bar that shows the "energy" of the throw? Not in `docs/specs.md` or the screenshots. Live on Swing, or on Result? It would need `speed` as a 0 to 1 strength (see Detection).
+- Failures that do not block the player are caught with `catch (_)`, which also hides real bugs (a `TypeError`, for example). Switch to `on Exception catch (_)` everywhere in one small PR, or keep it. Files: `audio_cubit.dart`, `locale_cubit.dart`, `home_cubit.dart` (also its `catchError`), `splash_cubit.dart` (`catchError`), `throw_detector_repository_impl.dart`, `resolve_locale.dart`, `play_throw.dart`.
+- In `play_throw.dart`, move the vibration step into a private `_vibrate(status)` so `call` reads detect, vibrate, simulate.
 
-### Throw result
+### Throw rule: test it on the phones
 
-- How do swing speed and ball weight decide which pins fall?
-- Can the player aim? The spec says "trajectory" but Throw setup has no aim control.
-- How much luck is there? Does the same swing always knock the same pins, or is there some randomness, and how much?
-- Should we add a power bar that shows the "energy" of the throw? It would help the player understand how hard they threw. It's not in `docs/specs.md` or the screenshots yet. Where would it go: live on Swing, or on Result after the throw? It would need `speed` as a 0 to 1 strength (see Detection).
-- Which `ThrowResult` fields feed `ballLine` in the `ThrowAnimation` contract (`docs/architecture.md`, Throw animation)? Depends on the trajectory proposal below. The placeholder ignores `ballLine`, so Result is not blocked.
+The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/gameplay.md`), so we can feel it.
 
-### Trajectory proposal: skill shrinks the luck
-
-Justin likes it, the team still has to confirm.
-
-- `simulateThrow` computes the trajectory. The player does not aim and the ball does not curve.
-- The ball starts in the middle of the lane (the dotted line on Throw setup) and drifts left or right in a straight line.
-- The side is random, because the gyroscope can't tell left from right for every grip (see Curve below).
-- What the gyroscope decides is how wide the random spread is:
-  - Speed: in a good range the spread is small, too soft or too hard and it grows.
-  - Wobble: how far the phone turns off the swing axis during the forward swing, in degrees, size only. Clean swing, small spread. Wobbly swing, large spread.
-  - Follow-through (forward angle against back angle): skipped for now. Add it if throws feel too alike.
-- A heavier ball drifts less and knocks more pins over on impact.
-- The pins on the ball's line fall, and they can take their neighbors down.
-- Draft numbers, to tune on the phone:
-  - Good speed range: 7 to 10 rad/s. Measured throws go from 6.3 (soft) to 11.4.
-  - Clean wobble under 20°, wobbly over 45°. Not measured yet. The debug page that showed `wobble` is gone. I kept a copy outside the repo (session scratchpad), but it needs the old public helpers of `throw_detection.dart` to compile.
-  - Spread from 1/8 of the lane width (clean throw, good speed) to 1/2 (worst throw).
-- The cost: `ThrowDetection` gets a `wobble` field next to `speed`, so we update the class diagram, `docs/gameplay.md` (Throw rules) and the tests. The code lands with `ThrowResult` and `simulateThrow` in Result.
-- `docs/specs.md` says "trajectory", so this fits. The lane guides only show the middle line, they don't aim.
+- Everyone tests the gameplay on their phone: does it feel fair, do skill and luck balance? Then we confirm the rule or change it.
+- The ball always aims at the middle, so a second ball can hardly reach pins left on one side (a 7 or a 10 alone). Aim the next ball at the standing pins instead?
+- Gutters and bumpers: with bumpers on, the ball stays on the lane and never ends in a gutter. With bumpers off, a drift past the lane edge is a gutter and knocks nothing. Is that the rule we want? The lane has no gutter drawn, so the ball just rolls off the edge: draw one?
+- Tune the drafts (named constants in `throw_result.dart`):
+  - Good speed 7 to 10 rad/s, full penalty 3 rad/s outside.
+  - Wobble clean under 20°, wobbly over 45°. Never measured on a phone.
+  - Drift from 1/8 to 1/2 of the lane, the worse of speed and wobble decides. Average them instead?
+  - Weight: drift × 1.2 / 1 / 0.8, hit reach 0.5 / 0.6 / 0.7 pin spacing, chain chance 0.4 / 0.55 / 0.7.
+- Detection stops at the first reading that makes a throw, so speed and wobble only cover the start of the forward swing. Wait for the peak?
+- Follow-through (forward angle against back angle) is left out. Add it if throws feel too alike.
 
 ### Curve (decided: no curve for now)
 
@@ -109,7 +95,6 @@ Justin likes it, the team still has to confirm.
 
 ### Bowling animation
 
-- Hero text pop (STRIKE!, SPARE!, GUTTER!) is left out until `HeroText` and the fonts exist (Result). `onHeroShown` already fires at the pop time (44%).
 - The reference's pin shadow and spark scatter aren't drawn as such. The impact burst below takes the spark's place.
 - Juice pass: an experiment Justin asked for, beyond the reference animation.
   - Release pop (ball 1.18× then settles), a 3-ball trail, and at impact a lane shake plus a teal and coral burst (none on a gutter).
@@ -154,12 +139,11 @@ Justin likes it, the team still has to confirm.
   - `WaveText` runs a bump over the title letters left to right: first wave after 2,500 ms, then each letter goes 1 to 1.15 over 400 ms, 50 ms apart, with a 900 ms pause.
   - `CandyCard(moving: true)` slides its stripes one pair every 2,000 ms.
   - `WaveText` draws each letter alone, so the font's kerning is lost.
-  - Open: `WaveText` on every screen title (Throw not detected, Swing, Game over) or only here? Which cards move? Should Throw not detected pulse its glow too? Once decided, describe it in `docs/design/design.md` (and `GlowBackground`) and add the motion to the animation reference. Tune the draft values on the phone.
+  - Open: `WaveText` on the Game over title too? Swing and Throw not detected have it. Which cards move? Once decided, describe it in `docs/design/design.md` (and `GlowBackground`) and add the motion to the animation reference. Tune the draft values on the phone.
 - Draft sizes picked by eye from the screenshots, in `AppSizes`: title outline 3, card stripe width 6, card padding 20, card shadow 6 below, gaps 16 and 32, splash logo width 260, phone icon 76 × 140. The phone drawing, the ghost rings and the stamp sizes are named constants in `no_gyroscope_page.dart`. Compare on the phone, then write the design ones in `docs/design/design.md`.
 - `CandyCard` shadow is ink at 25% opacity so it reads as a darker shade on any background. Confirm against Home and Game over once they exist.
-- `GlowBackground`: top of the gradient halfway from `teal500` to `teal700`, glow centered at 37% of the height. Throw not detected shows the glow at the same height.
+- `GlowBackground`: top of the gradient halfway from `teal500` to `teal700`, glow in the middle of the screen on every page. The No gyroscope and Throw not detected screenshots show it higher (about 40%): update them, or check on the phone that it still reads well.
 - `FakeThrowDetectorRepository` draft values: a fake swing ends after 1,000 ms at 9 rad/s (`fakeSwingTime`, `fakeSwingSpeed`). Tune when Swing is built.
-- The phone icon is private to `NoGyroscopePage`, but Swing and Throw not detected draw the same phone. Extract it to `app/widgets/` when Swing is built.
 - Splash to Home or No gyroscope fades in 500 ms (Justin's call, replaces the default slide). Draft duration.
 - `body` is 20 (Justin's call after trying it), same as `heading`. Check on Throw setup that body text and headings still read as different.
 - Tried and removed (Justin's call): tilting the No gyroscope title (4° left, 2° right, 1° right). It looked bad, titles stay straight.
@@ -189,7 +173,11 @@ Justin likes it, the team still has to confirm.
 - The settings card lost its bottom border on the iPhone 17 Pro simulator: Home's minimum height was 800 but the safe area is only about 778, so the bottom scrolled out of view. I lowered it to 700 (iPhone 16 has about 759, 13 mini about 728). Check on a real phone, and with large system text.
 - No screen scrolls anymore (design.md). On screens shorter than 700, Home is drawn at 700 and scaled down as a whole, so on the SE the tap targets end up around 44 instead of 48. Check on a real SE that the chips are still easy to hit.
 - Home motion is a draft I picked, nothing in the screenshots or animations.css: logo pop 600 ms to 1.18×, logo tilt ±3° every 3,200 ms, Start game pulse to 1.04× every 1,600 ms, chip pop to 1.1× in 200 ms, card stripes sliding. Check on a phone that it doesn't feel too busy.
-- Lane guides now also show bumpers, and gameplay.md says the ball can't end in a gutter with them on. The throw result doesn't exist yet, so nothing enforces it: Result has to handle it (TODO in `game_settings.dart`). Also, specs.pdf is now behind specs.md.
+- With the Result lane on Home (pins at real size), the lane top is at 31% so the logo has room, and the front pins sit behind the top of the settings card. Check on the phones, SE included.
+- The lane is now 4 pin spacings wide (was 3.6), so the outer pins stand clear of the bumpers. The throw rule uses the same width, so a drifting ball misses a bit more often: part of the gameplay test.
+- The Lane guides setting is now Bumpers (FR "Barrières"): we dropped the aiming lines. Still to update with the team: `docs/specs.md` (Lane guides, "guiding lines on the lane to help aim"), specs.pdf and the Home screenshot.
+- The saved key changed from `laneGuides` to `bumpers`, so a choice saved before resets to on once.
+- Check the French `Barrières`.
 
 ## Throw setup screen
 
@@ -200,3 +188,27 @@ Justin likes it, the team still has to confirm.
 - Tune on the phone: lane size, cells, ball dot, weight text size, dialog dimming (`game_sizes.dart`).
 - Save the last ball weight in preferences? Not for now, it always starts on Medium.
 - Update the Throw setup screenshot: no dotted line or diamonds, frame numbers, Home chip, weight line, `Frame 1 : Ball 1`.
+
+## Swing screen
+
+- Check the French of `swingTitle`, `swingMessage` and `cancel` in `app_fr.arb`.
+- Draft sizes picked by eye from the screenshot (`GameSizes`): ring diameter 240, ring stroke 6, message outline 2. Tune on the phone.
+- The screenshot phone has a shadow under it, the drawn phone has none (same drawing as No gyroscope). Add it to both, or leave it?
+- The two rings look different in the screenshot (one pale and thick, one white and thin). I drew both the same, fading as they grow, as in `animations.css`.
+- On a real phone: one buzz on a detected throw, two on a missed one, a gyroscope lost mid-swing shows No gyroscope, the swing-start sound with the silent switch.
+- The buzzes failed on iOS (Core Haptics error -4823, a 0 ms buzz), fixed by sending intensities with the pattern. The error is gone from the iPhone logs. Still to feel on the iPhone, and to check on Android that the buzzes still work.
+- After the last ball, Final score leads to an empty placeholder until Game over exists.
+
+## Result screen
+
+- Check the French of `nextBall`, `nextFrame`, `finalScore` and `gutter` in `app_fr.arb`. STRIKE and SPARE stay in English, as in French bowling.
+- Hero text place (`_place` in `hero_pop.dart`) and size picked by eye, no screenshot shows it. Check on the phone.
+- The Result screenshot has no bumpers. With bumpers on, the lane shows them: update the screenshot?
+
+## Throw not detected screen
+
+- Check the French of `notDetectedTitle`, the three `notDetectedTip` keys and `tryAgain` in `app_fr.arb`.
+- The tips differ from the screenshot on purpose (clearer, and a backwards swing counts). Update the screenshot? `docs/specs.md` still says a backwards throw gives two vibrations: update specs.md?
+- The motion lines beside the phone are gone (Justin's call), the screenshot still shows them.
+- Draft sizes picked by eye from the screenshot (`GameSizes`): badge 30, row gap 12, dash 6. The "?" uses the `title` size, a bit smaller than the screenshot's. Tune on the phone.
+- No Home or quit button here (none in the screenshot): the only way out of a missed throw is to throw again. Is that fine?

@@ -3,8 +3,8 @@ import 'package:game/app/theme/app_colors.dart';
 import 'package:game/app/theme/home_sizes.dart';
 import 'package:game/app/widgets/tap_feedback.dart';
 
-class LaneGuidesToggle extends StatelessWidget {
-  const LaneGuidesToggle({
+class BumpersToggle extends StatelessWidget {
+  const BumpersToggle({
     super.key,
     required this.value,
     required this.label,
@@ -33,7 +33,7 @@ class LaneGuidesToggle extends StatelessWidget {
           playTapFeedback(context);
           onChanged();
         },
-        // Track that shows whether the guides are on
+        // Track that shows whether the bumpers are on
         child: Container(
           height: HomeSizes.toggleHeight,
           padding: const EdgeInsets.all(HomeSizes.toggleInset),

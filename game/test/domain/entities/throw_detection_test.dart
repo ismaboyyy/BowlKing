@@ -166,4 +166,40 @@ void main() {
       );
     });
   });
+
+  group('evaluateSwing wobble', () {
+    test('is 0 for a swing that stays on its axis', () {
+      final detection = ThrowDetection.evaluateSwing([
+        _at(0, z: 5),
+        _at(100, z: -10),
+      ]);
+
+      expect(detection.wobble, 0);
+    });
+
+    test('adds up the turn off the axis during the forward swing', () {
+      final detection = ThrowDetection.evaluateSwing([
+        _at(0, z: 5),
+        _at(100, z: -10, x: 3),
+        _at(200, z: -10, x: 3),
+      ]);
+
+      expect(detection.status, DetectionStatus.detected);
+      expect(detection.wobble, closeTo(0.6, 1e-9));
+    });
+
+    test('ignores readings after the swing window', () {
+      final detection = ThrowDetection.evaluateSwing([
+        _at(0, z: 5),
+        _at(100, z: -10),
+        _at(swingWindow.inMilliseconds + 100, z: -10, x: 3),
+      ]);
+
+      expect(detection.wobble, 0);
+    });
+
+    test('is 0 when no throw is detected', () {
+      expect(ThrowDetection.evaluateSwing([_at(0, x: 4)]).wobble, 0);
+    });
+  });
 }

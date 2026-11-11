@@ -9,6 +9,7 @@ import 'package:game/app/theme/app_text_styles.dart';
 import 'package:game/app/widgets/candy_card.dart';
 import 'package:game/app/widgets/fit_content.dart';
 import 'package:game/app/widgets/glow_background.dart';
+import 'package:game/app/widgets/phone_drawing.dart';
 import 'package:game/app/widgets/wave_text.dart';
 
 const Duration _cycle = Duration(milliseconds: 3_200);
@@ -187,11 +188,6 @@ class _MissingSensorIconState extends State<_MissingSensorIcon>
   }
 }
 
-const double _border = 4;
-const double _bodyRadius = 18;
-const double _screenInset = 11;
-const double _screenRadius = 10;
-
 const double _stampRadius = 20;
 const double _stampRing = 3;
 const Offset _stampShadow = Offset(0, 3);
@@ -206,8 +202,6 @@ const int _innerDashes = 8;
 /// The ghost rings are faint so they read as a search, not as the result.
 const double _ringOpacity = 0.6;
 
-const double _screenLightness = 0.4;
-const double _screenShade = 0.06;
 const double _stampShade = 0.3;
 
 class _MissingSensorPainter extends CustomPainter {
@@ -221,40 +215,8 @@ class _MissingSensorPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final outline = Offset.zero & size;
-    // Outer edge of the phone
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(outline, const Radius.circular(_bodyRadius)),
-      Paint()..color = AppColors.white,
-    );
-    // Phone body inside the edge
-    final body = outline.deflate(_border);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        body,
-        const Radius.circular(_bodyRadius - _border),
-      ),
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [AppColors.teal700, AppColors.ink],
-        ).createShader(body),
-    );
-    // Phone screen, where the search rings and the stamp appear
-    final screen = outline.deflate(_screenInset);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(screen, const Radius.circular(_screenRadius)),
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            AppColors.lighten(AppColors.yellow, _screenLightness),
-            AppColors.darken(AppColors.yellow, _screenShade),
-          ],
-        ).createShader(screen),
-    );
+    // Phone, with the search rings and the stamp on its screen
+    final screen = PhoneDrawing(size).paintPhone(canvas);
     _paintGhost(canvas, screen.center);
     _paintStamp(canvas, screen.center);
   }

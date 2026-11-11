@@ -10,11 +10,11 @@ import 'package:game/app/theme/game_sizes.dart';
 import 'package:game/app/theme/home_sizes.dart';
 import 'package:game/app/widgets/fit_screen.dart';
 import 'package:game/app/widgets/info_chip.dart';
+import 'package:game/app/widgets/lane_slot.dart';
 import 'package:game/app/widgets/lane_view.dart';
 import 'package:game/app/widgets/option_chip.dart';
 import 'package:game/app/widgets/scorecard_view.dart';
 import 'package:game/app/widgets/sky_background.dart';
-import 'package:game/domain/entities/pin_layout.dart';
 import 'package:game/domain/entities/sound.dart';
 
 class ThrowSetupView extends StatelessWidget {
@@ -24,6 +24,7 @@ class ThrowSetupView extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     body: SkyBackground(
       child: SafeArea(
+        bottom: false,
         child: FitScreen(
           minHeight: HomeSizes.minHeight,
           builder: (context, size) => BlocBuilder<GameCubit, GameState>(
@@ -55,15 +56,13 @@ class _ThrowSetupScene extends StatelessWidget {
     const laneTop = GameSizes.headerHeight + GameSizes.laneGap;
     return Stack(
       children: [
-        // Lane with the pins, starting just below the scorecard
-        Positioned(
+        // Lane with the pins, starting just below the scorecard and running on
+        // to the bottom of the screen behind the card
+        LaneSlot(
           top: laneTop,
-          left: size.width * (1 - GameSizes.laneWidth) / 2,
-          width: size.width * GameSizes.laneWidth,
-          height: size.height * GameSizes.laneBottom - laneTop,
           child: LaneView(
-            pins: PinLayout(state.settings.pinCount),
-            laneGuides: state.settings.laneGuides,
+            pins: state.standingPins,
+            bumpers: state.settings.bumpers,
           ),
         ),
         Positioned(
@@ -102,7 +101,7 @@ class _ThrowSetupScene extends StatelessWidget {
         ),
         // Bottom card where the player picks a ball weight and throws
         Positioned(
-          bottom: HomeSizes.pagePadding,
+          bottom: HomeSizes.pagePadding + MediaQuery.paddingOf(context).bottom,
           left: HomeSizes.pagePadding,
           right: HomeSizes.pagePadding,
           child: BallWeightCard(weight: state.weight),

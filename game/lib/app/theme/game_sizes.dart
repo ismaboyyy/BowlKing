@@ -1,9 +1,6 @@
 import 'package:game/app/theme/home_sizes.dart';
 
 abstract final class GameSizes {
-  /// Fraction of the screen height.
-  static const double laneBottom = 0.77;
-  static const double laneWidth = 1.05;
   static const double laneGap = 20;
   static const double scorecardPadding = 6;
   static const double cellWidth = 29;
@@ -20,7 +17,17 @@ abstract final class GameSizes {
   static const double cellRadius = 8;
   static const double paleCell = 0.6;
   static const double frameNumberOpacity = 0.4;
+  static const double frameNumberDrop = 2;
   static const double ballDot = 18;
   static const double weightInfoSize = 16;
   static const double dimOpacity = 0.6;
+  static const double ringDiameter = 240;
+  static const double ringStroke = 6;
+  static const double tipBadge = 34;
+
+  /// The digits of the title font sit high, this brings them to the middle.
+  static const double tipDigitDrop = 4;
+  static const double tipRowGap = 12;
+  static const double tipDash = 6;
+  static const double tipDashStroke = 1.5;
 }

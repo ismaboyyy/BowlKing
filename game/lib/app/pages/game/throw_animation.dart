@@ -3,12 +3,11 @@ import 'dart:math';
 import 'package:flutter/widgets.dart';
 import 'package:game/app/theme/app_colors.dart';
 import 'package:game/app/theme/ball_style.dart';
+import 'package:game/app/pages/game/hero_pop.dart';
 import 'package:game/app/widgets/lane_drawing.dart';
 import 'package:game/domain/entities/ball_weight.dart';
 import 'package:game/domain/entities/pin_layout.dart';
-
-/// Each from 0 (left edge) to 1 (right edge).
-typedef BallLine = ({double start, double end});
+import 'package:game/domain/entities/throw_result.dart';
 
 const Duration throwDuration = Duration(milliseconds: 3_200);
 
@@ -64,13 +63,14 @@ const int _wobbleCount = 4;
 const double _wobbleReach = 1.1;
 
 class ThrowAnimation extends StatefulWidget {
-  // TODO: add the message (STRIKE!, SPARE!, ...) and the sound effects, played by the Result view in the callbacks.
   const ThrowAnimation({
     super.key,
     required this.standingPins,
     required this.knockedPins,
     required this.ballLine,
     required this.weight,
+    this.bumpers = false,
+    this.heroText,
     this.onRelease,
     this.onPinsReached,
     this.onHeroShown,
@@ -82,6 +82,10 @@ class ThrowAnimation extends StatefulWidget {
 
   final BallLine ballLine;
   final BallWeight weight;
+  final bool bumpers;
+
+  /// Pops over the lane as the pins fall. None for a plain ball.
+  final String? heroText;
   final VoidCallback? onRelease;
   final VoidCallback? onPinsReached;
   final VoidCallback? onHeroShown;
@@ -127,6 +131,7 @@ class _ThrowAnimationState extends State<ThrowAnimation>
 
   @override
   Widget build(BuildContext context) {
+    final heroText = widget.heroText;
     return SizedBox.expand(
       child: CustomPaint(
         painter: _ThrowPainter(
@@ -135,7 +140,12 @@ class _ThrowAnimationState extends State<ThrowAnimation>
           knockedPins: widget.knockedPins,
           ballLine: widget.ballLine,
           weight: widget.weight,
+          bumpers: widget.bumpers,
         ),
+        // Hero text that pops over the pins as they fall
+        child: heroText == null
+            ? null
+            : HeroPop(heroText, progress: _controller),
       ),
     );
   }
@@ -148,6 +158,7 @@ class _ThrowPainter extends CustomPainter {
     required this.knockedPins,
     required this.ballLine,
     required this.weight,
+    required this.bumpers,
   }) : super(repaint: progress);
 
   final Animation<double> progress;
@@ -155,6 +166,7 @@ class _ThrowPainter extends CustomPainter {
   final Set<int> knockedPins;
   final BallLine ballLine;
   final BallWeight weight;
+  final bool bumpers;
 
   bool get _isHit => knockedPins.isNotEmpty;
 
@@ -165,6 +177,7 @@ class _ThrowPainter extends CustomPainter {
     canvas.save();
     if (_isHit) _shake(canvas, size, t);
     lane.paintLane(canvas);
+    if (bumpers) lane.paintBumpers(canvas);
     for (final pin in standingPins) {
       lane.paintPinSpot(canvas, pin);
     }
@@ -331,7 +344,8 @@ class _ThrowPainter extends CustomPainter {
       old.standingPins != standingPins ||
       old.knockedPins != knockedPins ||
       old.ballLine != ballLine ||
-      old.weight != weight;
+      old.weight != weight ||
+      old.bumpers != bumpers;
 }
 
 double _distance(PinSpot a, PinSpot b) {

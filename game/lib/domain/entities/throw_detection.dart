@@ -19,12 +19,16 @@ const Duration swingTimeout = Duration(milliseconds: 5_000);
 const Duration readingWindow = Duration(milliseconds: 500);
 
 class ThrowDetection extends Equatable {
-  const ThrowDetection({required this.status, this.speed = 0});
+  const ThrowDetection({required this.status, this.speed = 0, this.wobble = 0});
 
   final DetectionStatus status;
 
   /// Peak turn rate of the forward swing, in rad/s. 0 unless detected.
   final double speed;
+
+  /// How far the phone turns off the swing axis during the forward swing, in
+  /// radians.
+  final double wobble;
 
   /// The axis comes from the backswing, so a fast wrist turn at release is not
   /// taken for the swing.
@@ -39,6 +43,7 @@ class ThrowDetection extends Equatable {
         return ThrowDetection(
           status: DetectionStatus.detected,
           speed: swing.forwardPeak,
+          wobble: swing.wobble,
         );
       }
       from = swing.backswingEnd + 1;
@@ -46,7 +51,7 @@ class ThrowDetection extends Equatable {
   }
 
   @override
-  List<Object> get props => [status, speed];
+  List<Object> get props => [status, speed, wobble];
 }
 
 class _Swing {
@@ -54,11 +59,13 @@ class _Swing {
     required this.backswingEnd,
     required this.backswingPeak,
     required this.forwardPeak,
+    required this.wobble,
   });
 
   final int backswingEnd;
   final double backswingPeak;
   final double forwardPeak;
+  final double wobble;
 
   bool get isThrow =>
       backswingPeak >= backswingThreshold &&
@@ -108,16 +115,25 @@ _Swing? _findSwing(List<GyroscopeReading> readings, {required int from}) {
   }
 
   var forwardPeak = 0.0;
+  var (offX, offY, offZ) = (0.0, 0.0, 0.0);
   for (var i = end + 1; i < readings.length; i++) {
     final reading = readings[i];
     if (reading.timestamp.difference(backswingPeakTime) > swingWindow) break;
-    forwardPeak = max(forwardPeak, rateOf(reading));
+    final rate = rateOf(reading);
+    forwardPeak = max(forwardPeak, rate);
+    final seconds =
+        reading.timestamp.difference(readings[i - 1].timestamp).inMicroseconds /
+        Duration.microsecondsPerSecond;
+    offX += (reading.x - rate * axisX) * seconds;
+    offY += (reading.y - rate * axisY) * seconds;
+    offZ += (reading.z - rate * axisZ) * seconds;
   }
 
   return _Swing(
     backswingEnd: end,
     backswingPeak: backswingPeak,
     forwardPeak: forwardPeak,
+    wobble: sqrt(offX * offX + offY * offY + offZ * offZ),
   );
 }
 
