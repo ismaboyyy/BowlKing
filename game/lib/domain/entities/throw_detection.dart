@@ -15,6 +15,8 @@ const Duration swingWindow = Duration(milliseconds: 1_200);
 
 const Duration swingTimeout = Duration(milliseconds: 5_000);
 
+const Duration gyroscopeStartupWindow = Duration(milliseconds: 3_000);
+
 /// Longest gap between readings, far above the sampling period.
 const Duration readingWindow = Duration(milliseconds: 500);
 

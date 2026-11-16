@@ -29,6 +29,8 @@
   "ballMediumInfo": "A balance of control and power.",
   "ballHeavyInfo": "Drifts less, knocks over more pins.",
   "home": "Home",
+  "newHighScore": "New high score!",
+  "playAgain": "Play again",
   "quitTitle": "Quit this game?",
   "quitMessage": "Your score will be lost.",
   "keepPlaying": "Keep playing",

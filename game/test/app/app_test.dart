@@ -12,6 +12,7 @@ import 'package:game/app/pages/game/swing_view.dart';
 import 'package:game/app/pages/game/throw_animation.dart';
 import 'package:game/app/pages/game/throw_not_detected_view.dart';
 import 'package:game/app/pages/game/throw_setup_view.dart';
+import 'package:game/app/pages/game_over/game_over_page.dart';
 import 'package:game/app/pages/home/home_page.dart';
 import 'package:game/app/pages/no_gyroscope/no_gyroscope_page.dart';
 import 'package:game/app/pages/splash/splash_cubit.dart';
@@ -22,6 +23,7 @@ import 'package:game/app/widgets/lane_view.dart';
 import 'package:game/app/widgets/bumpers_toggle.dart';
 import 'package:game/app/widgets/option_chip.dart';
 import 'package:game/app/widgets/primary_button.dart';
+import 'package:game/app/widgets/secondary_button.dart';
 import 'package:game/app/widgets/scorecard_view.dart';
 import 'package:game/app/widgets/wave_text.dart';
 import 'package:game/domain/entities/ball_weight.dart';
@@ -152,6 +154,7 @@ void main() {
   late FakeAudioRepository audio;
   late FakeThrowDetectorRepository throwDetector;
   late FakeBumpersRepository bumpers;
+  late FakeHighScoreRepository highScore;
 
   Future<LocaleCubit> pumpApp(
     WidgetTester tester,
@@ -173,12 +176,13 @@ void main() {
     addTearDown(audioCubit.close);
     throwDetector = FakeThrowDetectorRepository(found: gyroscopeFound);
     bumpers = FakeBumpersRepository()..bumpers = savedBumpers;
+    highScore = FakeHighScoreRepository()..score = 128;
     await tester.pumpWidget(
       App(
         throwDetector: throwDetector,
         localeCubit: cubit,
         audioCubit: audioCubit,
-        highScoreRepository: FakeHighScoreRepository()..score = 128,
+        highScoreRepository: highScore,
         hapticsRepository: FakeHapticsRepository(),
         bumpersRepository: bumpers,
       ),
@@ -333,6 +337,73 @@ void main() {
     await tester.tap(find.byType(PrimaryButton));
     await tester.pump();
     await tester.pump(_transition);
+  }
+
+  for (final language in Language.values) {
+    testWidgets(
+      'finishes, replays and returns Home with the record in ${language.name}',
+      (tester) async {
+        await pumpHome(tester, language);
+        highScore.score = 0;
+        await tester.tap(find.byKey(const ValueKey('pins-1')));
+        await tester.tap(find.byKey(const ValueKey('frames-1')));
+        await tester.pump();
+        await startGame(tester);
+
+        for (var game = 0; game < 2; game++) {
+          for (var ball = 0; ball < 3; ball++) {
+            expect(find.byType(ThrowSetupView), findsOneWidget);
+            await tester.tap(find.byType(PrimaryButton));
+            await tester.pump();
+            expect(find.byType(SwingView), findsOneWidget);
+            throwDetector.detection.complete(
+              const ThrowDetection(
+                status: DetectionStatus.detected,
+                speed: 8.5,
+              ),
+            );
+            await tester.pump();
+            await tester.pump();
+            expect(find.byType(ResultView), findsOneWidget);
+            await tester.pump(throwDuration);
+            await tester.pump(_transition);
+            await tester.tap(find.byType(PrimaryButton));
+            await tester.pump();
+            await tester.pump();
+          }
+          expect(find.byType(GameOverPage), findsOneWidget);
+          final page = tester.widget<GameOverPage>(find.byType(GameOverPage));
+          expect(page.result.finalScore, 3);
+          expect(
+            page.result.settings,
+            GameSettings(pinCount: 1, frameCount: 1),
+          );
+          final text = AppLocalizations.of(
+            tester.element(find.byType(GameOverPage)),
+          );
+          expect(
+            find.text(text.newHighScore),
+            game == 0 ? findsWidgets : findsNothing,
+          );
+          if (game == 0) {
+            await tester.tap(find.byType(PrimaryButton));
+            await tester.pump();
+          }
+        }
+        await tester.binding.handlePopRoute();
+        await tester.pump();
+        expect(find.byType(GameOverPage), findsOneWidget);
+        await tester.tap(find.byType(SecondaryButton));
+        await tester.pump();
+        await tester.pump(_transition);
+        expect(find.byType(GamePage), findsNothing);
+        expect(find.byType(HomePage), findsOneWidget);
+        final text = AppLocalizations.of(tester.element(find.byType(HomePage)));
+        expect(find.text(text.highScore(3)), findsWidgets);
+        expect(highScore.score, 3);
+        expect(tester.takeException(), isNull);
+      },
+    );
   }
 
   testWidgets('bumpers toggle and selected settings reach Game', (

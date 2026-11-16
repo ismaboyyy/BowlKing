@@ -230,12 +230,28 @@ void main() {
 
       expect(cubit.state.view, GameView.finished);
       expect(cubit.state.scorecard.runningTotals.last, 3);
+      expect(cubit.result.finalScore, 3);
+      expect(cubit.result.settings, cubit.state.settings);
+      expect(cubit.result.scorecard, cubit.state.scorecard);
+
+      final settings = cubit.state.settings;
+      cubit.playAgain();
+      expect(cubit.state, GameState(settings));
       await cubit.close();
     });
 
     test('next does nothing outside Result', () {
       final cubit = buildOnePinCubit(1)..nextThrow();
       expect(cubit.state.view, GameView.throwSetup);
+    });
+
+    test('play again does not reset a game in progress', () async {
+      final cubit = buildOnePinCubit(2);
+      await throwStrike(cubit);
+      final before = cubit.state;
+      cubit.playAgain();
+      expect(cubit.state, before);
+      await cubit.close();
     });
   });
 
