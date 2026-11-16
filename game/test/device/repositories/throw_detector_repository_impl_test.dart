@@ -47,8 +47,13 @@ void main() {
   ThrowDetectorRepositoryImpl buildRepository({
     Duration timeout = _longWait,
     Duration window = _longWait,
-  }) =>
-      ThrowDetectorRepositoryImpl(dataSource, timeout: timeout, window: window);
+    Duration startupWindow = _longWait,
+  }) => ThrowDetectorRepositoryImpl(
+    dataSource,
+    timeout: timeout,
+    window: window,
+    startupWindow: startupWindow,
+  );
 
   group('detectThrow', () {
     test(
@@ -135,6 +140,21 @@ void main() {
   });
 
   group('hasGyroscope', () {
+    test(
+      'allows the sensor to start after the regular reading window',
+      () async {
+        final repository = ThrowDetectorRepositoryImpl(dataSource);
+        final found = repository.hasGyroscope();
+
+        await Future<void>.delayed(const Duration(milliseconds: 600));
+        dataSource.controller.add(_weakSwing);
+
+        expect(await found, isTrue);
+        await pumpEventQueue();
+        expect(dataSource.controller.hasListener, isFalse);
+      },
+    );
+
     test('is true when a reading arrives', () async {
       final repository = buildRepository();
 
@@ -147,7 +167,7 @@ void main() {
     });
 
     test('is false when no reading arrives within the window', () async {
-      final repository = buildRepository(window: _shortWait);
+      final repository = buildRepository(startupWindow: _shortWait);
 
       expect(await repository.hasGyroscope(), isFalse);
       await pumpEventQueue();

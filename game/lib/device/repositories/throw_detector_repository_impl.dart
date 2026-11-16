@@ -11,11 +11,13 @@ class ThrowDetectorRepositoryImpl implements ThrowDetectorRepository {
     this._dataSource, {
     this.timeout = swingTimeout,
     this.window = readingWindow,
+    this.startupWindow = gyroscopeStartupWindow,
   });
 
   final GyroscopeDataSource _dataSource;
   final Duration timeout;
   final Duration window;
+  final Duration startupWindow;
 
   Completer<ThrowDetection>? _detection;
   StreamSubscription<GyroscopeReading>? _subscription;
@@ -24,7 +26,7 @@ class ThrowDetectorRepositoryImpl implements ThrowDetectorRepository {
   @override
   Future<bool> hasGyroscope() async {
     try {
-      await _dataSource.watchGyroscope().timeout(window).first;
+      await _dataSource.watchGyroscope().timeout(startupWindow).first;
       return true;
     } catch (_) {
       return false;
