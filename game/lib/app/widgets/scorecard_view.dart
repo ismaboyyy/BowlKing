@@ -11,36 +11,37 @@ final TextStyle _cellText = AppTextStyles.heading.copyWith(
 );
 
 class ScorecardView extends StatelessWidget {
-  const ScorecardView({super.key, required this.scorecard});
+  const ScorecardView({super.key, required this.scorecard, this.framed = true});
 
   final Scorecard scorecard;
+  final bool framed;
 
   @override
   Widget build(BuildContext context) {
     final frames = scorecard.frames;
     final totals = scorecard.runningTotals;
-    return CandyCard(
-      padding: GameSizes.scorecardPadding,
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: GameSizes.cellGap,
-          children: [
-            for (var i = 0; i < frames.length; i++)
-              _FrameCell(
-                key: ValueKey('frame-$i'),
-                number: i + 1,
-                marks: frames[i].marks.join(),
-                total: totals[i],
-                isLast: frames[i].isLast,
-                isCurrent: !scorecard.isOver && i == scorecard.currentFrame,
-                isPlayed: frames[i].balls.isNotEmpty,
-              ),
-          ],
-        ),
+    final row = FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: GameSizes.cellGap,
+        children: [
+          for (var i = 0; i < frames.length; i++)
+            _FrameCell(
+              key: ValueKey('frame-$i'),
+              number: i + 1,
+              marks: frames[i].marks.join(),
+              total: totals[i],
+              isLast: frames[i].isLast,
+              isCurrent: !scorecard.isOver && i == scorecard.currentFrame,
+              isPlayed: frames[i].balls.isNotEmpty,
+            ),
+        ],
       ),
     );
+    return framed
+        ? CandyCard(padding: GameSizes.scorecardPadding, child: row)
+        : row;
   }
 }
 

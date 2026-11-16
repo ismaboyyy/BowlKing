@@ -24,7 +24,10 @@ class HomePage extends StatelessWidget {
       await Navigator.of(context).push<void>(
         MaterialPageRoute(builder: (_) => GamePage(settings: state.settings)),
       );
-      if (context.mounted) context.read<HomeCubit>().returnHome();
+      if (!context.mounted) return;
+      final cubit = context.read<HomeCubit>();
+      cubit.returnHome();
+      await cubit.load();
     },
     child: const Scaffold(
       body: SkyBackground(child: SafeArea(bottom: false, child: _HomeLayout())),

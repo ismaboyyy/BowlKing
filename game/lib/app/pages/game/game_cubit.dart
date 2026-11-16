@@ -4,6 +4,7 @@ import 'package:game/app/pages/game/thrown_ball.dart';
 import 'package:game/domain/entities/ball_call.dart';
 import 'package:game/domain/entities/ball_weight.dart';
 import 'package:game/domain/entities/detection_status.dart';
+import 'package:game/domain/entities/game_result.dart';
 import 'package:game/domain/entities/game_settings.dart';
 import 'package:game/domain/entities/pin_layout.dart';
 import 'package:game/domain/entities/throw_result.dart';
@@ -19,6 +20,16 @@ class GameCubit extends Cubit<GameState> {
 
   final PlayThrow _playThrow;
   final ThrowDetectorRepository _throwDetector;
+
+  GameResult get result => GameResult(
+    settings: state.settings,
+    scorecard: state.scorecard,
+    finalScore: state.scorecard.runningTotals.last!,
+  );
+
+  void playAgain() {
+    if (state.view == GameView.finished) emit(GameState(state.settings));
+  }
 
   void selectWeight(BallWeight weight) => emit(state.copyWith(weight: weight));
 

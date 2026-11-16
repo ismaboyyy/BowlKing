@@ -104,6 +104,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get home => 'Home';
 
   @override
+  String get newHighScore => 'New high score!';
+
+  @override
+  String get playAgain => 'Play again';
+
+  @override
   String get quitTitle => 'Quit this game?';
 
   @override

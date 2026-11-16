@@ -104,6 +104,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get home => 'Accueil';
 
   @override
+  String get newHighScore => 'Nouveau record !';
+
+  @override
+  String get playAgain => 'Rejouer';
+
+  @override
   String get quitTitle => 'Quitter la partie ?';
 
   @override

@@ -24,6 +24,8 @@
   "ballMediumInfo": "Un équilibre entre contrôle et puissance.",
   "ballHeavyInfo": "Dévie moins, renverse plus de quilles.",
   "home": "Accueil",
+  "newHighScore": "Nouveau record !",
+  "playAgain": "Rejouer",
   "quitTitle": "Quitter la partie ?",
   "quitMessage": "Ton score sera perdu.",
   "keepPlaying": "Continuer",

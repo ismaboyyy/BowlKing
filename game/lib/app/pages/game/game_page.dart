@@ -7,6 +7,7 @@ import 'package:game/app/pages/game/result_view.dart';
 import 'package:game/app/pages/game/swing_view.dart';
 import 'package:game/app/pages/game/throw_not_detected_view.dart';
 import 'package:game/app/pages/game/throw_setup_view.dart';
+import 'package:game/app/pages/game_over/game_over_page.dart';
 import 'package:game/app/pages/no_gyroscope/no_gyroscope_page.dart';
 import 'package:game/app/widgets/fade_route.dart';
 import 'package:game/domain/entities/game_settings.dart';
@@ -46,7 +47,10 @@ class GamePage extends StatelessWidget {
             GameView.swing => const SwingView(),
             GameView.result => const ResultView(),
             GameView.notDetected => const ThrowNotDetectedView(),
-            GameView.finished => const _GameOverView(),
+            GameView.finished => GameOverPage(
+              result: context.read<GameCubit>().result,
+              onPlayAgain: context.read<GameCubit>().playAgain,
+            ),
           },
         ),
       ),
@@ -57,15 +61,5 @@ class GamePage extends StatelessWidget {
     context.read<AudioCubit>().play(Sound.noGyroscope);
     Navigator.of(context)
         .pushAndRemoveUntil(FadeRoute(const NoGyroscopePage()), (_) => false);
-  }
-}
-
-class _GameOverView extends StatelessWidget {
-  const _GameOverView();
-
-  @override
-  Widget build(BuildContext context) {
-    // TODO: go to Game over once it is built.
-    return const Scaffold();
   }
 }
