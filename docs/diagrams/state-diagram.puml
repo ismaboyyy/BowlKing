@@ -23,7 +23,7 @@ state "BowlKing" as App {
 
   state "GamePage (GameCubit)" as Game {
     state "Throw setup" as ThrowSetup
-    state "Swing" as Swing : waits for the player's throw motion
+    state "Swing" as Swing : calibrates the initial grip,\nshows live heading and measures the peak
     state "Result" as Result : plays the pin-fall animation,\nscorecard updated
     state "Throw not detected" as NotDetected
     state "Game finished" as Finished : final score and scorecard
@@ -32,6 +32,7 @@ state "BowlKing" as App {
 
     ThrowSetup --> ThrowSetup : selectWeight(weight)
     ThrowSetup --> Swing : throwBall()
+    Swing --> Swing : heading callback updates aim
 
     Swing --> Result : [detect throw motion]
     Swing --> NotDetected : [no throw motion before the timeout]

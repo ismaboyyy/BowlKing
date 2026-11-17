@@ -42,7 +42,7 @@ Two fonts, bundled as assets:
 | Style | Font | Size | Use |
 |---|---|---|---|
 | `scoreXL` | Luckiest Guy | 96 | Final score |
-| `hero` | Luckiest Guy | 72 | Logo, "Swing now!", STRIKE!/SPARE!/GUTTER! |
+| `hero` | Luckiest Guy | 72 | Logo, STRIKE!/SPARE!/GUTTER! |
 | `title` | Luckiest Guy | 40 | Screen messages |
 | `dialogTitle` | Luckiest Guy | 24 | Dialog titles |
 | `button` | Luckiest Guy | 26 | Button labels |
@@ -63,6 +63,7 @@ Two fonts, bundled as assets:
 - Even spacing, on a small grid.
 - No screen scrolls, vertically or horizontally. A screen too short for its content scales down as a whole.
 - The lane looks the same on Home, Throw setup and Result: same width, pins at their real size, running to the very bottom of the screen behind the bottom card. On Home it starts below the title.
+- Throw setup explains the still starting position in the weight card; Swing replaces the title and phone illustration with a coral aiming arrow outlined in ink.
 
 ## Touch feedback
 
@@ -93,7 +94,7 @@ Two fonts, bundled as assets:
 | Card stripes | at once | slide along the border, in a loop |
 
 - Throw setup: the card stripes slide and THROW! pulses, as on Home. A selected chip pops.
-- Swing: rings pulse out from the phone while it swings side to side, in a loop. The title waves, as on No gyroscope. Cancel does not pulse.
+- Swing: the arrow is dim during calibration and bright when ready; it rotates with measured heading. Cancel does not pulse.
 - Throw not detected: the title waves and the glow pulses, as on No gyroscope. The phone starts buzzing with the first wave.
 - Result: the ball rolls up the lane, the pins it hits fall, then STRIKE!, SPARE! or GUTTER! pops over the pins and fades out. Once it has popped, the bottom card with the button rises in. After a plain ball it rises at the same moment.
 

@@ -38,6 +38,7 @@ On launch, the player configures a new bowling game. The player's goal is to bea
 
 ### Throw configuration
 For each throw, the player can set the **Ball weight:** light, medium, or heavy. and see the the current state of the lane: how many pins remain and their position.
+Before throwing, the player holds the phone still in a comfortable grip. The Swing screen shows live aim relative to this starting position, and the heading at the forward peak sets the ball's trajectory.
 
 ![Wireframe of the throw screen](images/screen-throw.png)
 
@@ -61,7 +62,7 @@ Play continues following standard bowling rules (frames, strikes, spares) until 
 
 | Constraint | Approach |
 |---|---|
-| Sensor | Device gyroscope for throw detection and movement speed |
+| Sensors | Gyroscope for throw detection, speed and relative heading; accelerometer for the initial vertical reference |
 | Animations | Flutter Canvas for the throw and pin-fall animations |
 | Localization | English + French interface |
 | Feedback | Vibrations for throw confirmation/rejection |

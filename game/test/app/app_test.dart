@@ -7,6 +7,7 @@ import 'package:game/app/cubits/audio_cubit.dart';
 import 'package:game/app/cubits/locale_cubit.dart';
 import 'package:game/app/l10n/app_localizations.dart';
 import 'package:game/app/pages/game/game_page.dart';
+import 'package:game/app/pages/game/ball_weight_card.dart';
 import 'package:game/app/pages/game/result_view.dart';
 import 'package:game/app/pages/game/swing_view.dart';
 import 'package:game/app/pages/game/throw_animation.dart';
@@ -20,6 +21,7 @@ import 'package:game/app/pages/splash/splash_page.dart';
 import 'package:game/app/theme/app_sizes.dart';
 import 'package:game/app/widgets/candy_card.dart';
 import 'package:game/app/widgets/lane_view.dart';
+import 'package:game/app/widgets/aim_arrow.dart';
 import 'package:game/app/widgets/bumpers_toggle.dart';
 import 'package:game/app/widgets/option_chip.dart';
 import 'package:game/app/widgets/primary_button.dart';
@@ -57,12 +59,14 @@ class FakeThrowDetectorRepository implements ThrowDetectorRepository {
 
   final bool found;
   Completer<ThrowDetection> detection = Completer();
+  void Function(double angle)? aimChanged;
 
   @override
   Future<bool> hasGyroscope() async => found;
 
   @override
-  Future<ThrowDetection> detectThrow() {
+  Future<ThrowDetection> detectThrow({void Function(double angle)? onAim}) {
+    aimChanged = onAim;
     detection = Completer();
     return detection.future;
   }
@@ -340,6 +344,52 @@ void main() {
   }
 
   for (final language in Language.values) {
+    for (final size in [const Size(320, 568), const Size(390, 844)]) {
+      testWidgets(
+        'live aim fits and disappears after throwing in ${language.name} at ${size.width}',
+        (tester) async {
+          final semantics = tester.ensureSemantics();
+          try {
+            await pumpHome(tester, language, size: size);
+            expect(find.byType(AimArrow), findsNothing);
+            await startGame(tester);
+            expect(tester.takeException(), isNull);
+            final text = AppLocalizations.of(
+              tester.element(find.byType(ThrowSetupView)),
+            );
+            expect(find.text(text.swingGrip), findsOneWidget);
+            expect(find.byType(BallWeightCard), findsOneWidget);
+
+            await tester.tap(find.byType(PrimaryButton).last);
+            await tester.pump();
+            expect(find.byType(SwingView), findsOneWidget);
+            expect(tester.takeException(), isNull);
+            throwDetector.aimChanged?.call(-0.3);
+            await tester.pump();
+            final arrow = tester.getRect(find.byType(AimArrow));
+            expect((Offset.zero & size).intersect(arrow), arrow);
+            expect(tester.widget<AimArrow>(find.byType(AimArrow)).angle, -0.3);
+            throwDetector.detection.complete(
+              const ThrowDetection(
+                status: DetectionStatus.detected,
+                speed: 8.5,
+              ),
+            );
+            await tester.pump();
+            await tester.pump();
+            expect(find.byType(ResultView), findsOneWidget);
+            expect(find.byType(AimArrow), findsNothing);
+            await tester.pump(throwDuration + _transition);
+            expect(tester.takeException(), isNull);
+          } finally {
+            semantics.dispose();
+          }
+        },
+      );
+    }
+  }
+
+  for (final language in Language.values) {
     testWidgets(
       'finishes, replays and returns Home with the record in ${language.name}',
       (tester) async {
@@ -476,10 +526,13 @@ void main() {
       await tester.tap(find.byType(PrimaryButton));
       await tester.pump();
       final text = AppLocalizations.of(tester.element(find.byType(SwingView)));
-      expect(
-        tester.widget<WaveText>(find.byType(WaveText)).text,
-        text.swingTitle,
-      );
+      expect(find.text(text.aimCalibrating), findsWidgets);
+      expect(tester.widget<AimArrow>(find.byType(AimArrow)).ready, isFalse);
+      throwDetector.aimChanged?.call(0.3);
+      await tester.pump();
+      expect(find.text(text.aimReady), findsWidgets);
+      expect(tester.widget<AimArrow>(find.byType(AimArrow)).angle, 0.3);
+      expect(tester.widget<AimArrow>(find.byType(AimArrow)).ready, isTrue);
       expect(find.text(text.swingMessage), findsWidgets);
       expect(tester.takeException(), isNull);
       audio.played.clear();

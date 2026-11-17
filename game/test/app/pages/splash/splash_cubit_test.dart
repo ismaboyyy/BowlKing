@@ -22,7 +22,8 @@ class _FakeThrowDetectorRepository implements ThrowDetectorRepository {
   }
 
   @override
-  Future<ThrowDetection> detectThrow() => throw UnimplementedError();
+  Future<ThrowDetection> detectThrow({void Function(double angle)? onAim}) =>
+      throw UnimplementedError();
 
   @override
   void cancelDetection() {}

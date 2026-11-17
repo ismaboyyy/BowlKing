@@ -72,7 +72,7 @@ package "data layer" as dataLayer {
     [HapticsRepositoryImpl]
     [DeviceLocaleRepositoryImpl]
     [AudioDataSource] as AudioDataSource
-    [GyroscopeDataSource] as GyroscopeDataSource
+    [MotionDataSource] as MotionDataSource
     [VibrationDataSource] as VibrationDataSource
     [SystemLocaleDataSource] as SystemLocaleDataSource
   }
@@ -129,7 +129,7 @@ LocaleRepositoryImpl --> PreferencesDataSource
 HighScoreRepositoryImpl --> PreferencesDataSource
 BumpersRepositoryImpl --> PreferencesDataSource
 AudioRepositoryImpl --> AudioDataSource
-ThrowDetectorRepositoryImpl --> GyroscopeDataSource
+ThrowDetectorRepositoryImpl --> MotionDataSource
 ThrowDetectorRepositoryImpl --> Entities
 HapticsRepositoryImpl --> VibrationDataSource
 DeviceLocaleRepositoryImpl --> SystemLocaleDataSource

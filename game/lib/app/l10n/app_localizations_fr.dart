@@ -36,6 +36,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bumpers => 'BARRIÈRES';
 
   @override
+  String get aimCenter => 'Direction de départ : centre de la piste';
+
+  @override
+  String aimLeft(int degrees) {
+    return 'Visée à $degrees degrés à gauche';
+  }
+
+  @override
+  String aimRight(int degrees) {
+    return 'Visée à $degrees degrés à droite';
+  }
+
+  @override
   String get pins => 'Quilles';
 
   @override
@@ -119,11 +132,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get keepPlaying => 'Continuer';
 
   @override
-  String get swingTitle => 'Lance maintenant !';
+  String get swingGrip =>
+      'Tiens le téléphone confortablement et garde-le immobile pour définir ta visée de départ.';
+
+  @override
+  String get aimCalibrating => 'Garde le téléphone immobile';
+
+  @override
+  String get aimReady => 'Vise, puis lance !';
 
   @override
   String get swingMessage =>
-      'Tiens bien ton téléphone et fais-le rouler sur la piste, comme pour un vrai lancer.';
+      'La flèche suit ta visée. Balance ton bras en arrière, puis en avant. Garde le téléphone bien en main.';
 
   @override
   String get cancel => 'Annuler';
@@ -140,7 +160,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get notDetectedTipTiming =>
-      'Lance dès que « Lance maintenant ! » s\'affiche';
+      'Garde le téléphone immobile au départ et attends que la flèche s\'allume';
 
   @override
   String get tryAgain => 'Réessayer';

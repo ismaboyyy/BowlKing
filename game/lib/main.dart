@@ -9,7 +9,7 @@ import 'package:game/data/repositories/high_score_repository_impl.dart';
 import 'package:game/data/repositories/bumpers_repository_impl.dart';
 import 'package:game/data/repositories/locale_repository_impl.dart';
 import 'package:game/device/datasources/audio_data_source.dart';
-import 'package:game/device/datasources/gyroscope_data_source.dart';
+import 'package:game/device/datasources/motion_data_source.dart';
 import 'package:game/device/datasources/system_locale_data_source.dart';
 import 'package:game/device/datasources/vibration_data_source.dart';
 import 'package:game/device/repositories/audio_repository_impl.dart';
@@ -33,7 +33,7 @@ Future<void> main() async {
 
   final ThrowDetectorRepository throwDetector = _fakeGyroscope
       ? FakeThrowDetectorRepository(detects: _fakeThrowDetection)
-      : ThrowDetectorRepositoryImpl(GyroscopeDataSource());
+      : ThrowDetectorRepositoryImpl(MotionDataSource());
   final preferences = PreferencesDataSource();
   final localeRepository = LocaleRepositoryImpl(preferences);
   final deviceLocaleRepository = DeviceLocaleRepositoryImpl(

@@ -36,6 +36,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bumpers => 'Bumpers';
 
   @override
+  String get aimCenter => 'Initial direction: center of the lane';
+
+  @override
+  String aimLeft(int degrees) {
+    return 'Aim $degrees degrees left';
+  }
+
+  @override
+  String aimRight(int degrees) {
+    return 'Aim $degrees degrees right';
+  }
+
+  @override
   String get pins => 'Pins';
 
   @override
@@ -119,11 +132,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get keepPlaying => 'Keep playing';
 
   @override
-  String get swingTitle => 'Swing now!';
+  String get swingGrip =>
+      'Hold your phone comfortably and keep it still to set your starting aim.';
+
+  @override
+  String get aimCalibrating => 'Hold your phone still';
+
+  @override
+  String get aimReady => 'Aim, then swing!';
 
   @override
   String get swingMessage =>
-      'Hold your phone firmly and roll it down the lane, like a real throw.';
+      'The arrow follows your aim. Swing your arm back, then forward. Keep a firm grip on your phone.';
 
   @override
   String get cancel => 'Cancel';
@@ -138,7 +158,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notDetectedTipStrong => 'Make it one quick, strong swing';
 
   @override
-  String get notDetectedTipTiming => 'Throw right after \"Swing now!\" shows';
+  String get notDetectedTipTiming =>
+      'Keep your phone still at first and wait for the arrow to light up';
 
   @override
   String get tryAgain => 'Try again';

@@ -66,11 +66,13 @@ This file details the game's architecture.
 
 Current rule, to confirm after more tests on phones.
 
-- A throw is a backswing, then a stronger turn back the other way, within a short window. The axis comes from the backswing, so any grip and either hand work.
-- The speed of the throw is the peak turn rate of the forward swing, in rad/s.
+- Each attempt starts still in the player's chosen grip; the accelerometer establishes vertical, then gyroscope rotations track heading relative to that starting position.
+- A throw is a backswing, then a stronger turn back the other way; its axis comes from the backswing and either hand works.
+- The speed is the forward peak in rad/s, measured until a sustained drop or the capture limit; cancel and sensor errors still stop detection immediately.
+- The repository reports live heading through a callback and retains heading at the forward peak for simulation; failed calibration ends as not detected.
 - A backwards or sideways swing still counts. Only no throw motion before the timeout is "not detected".
 
-The values to tune are named constants in `domain/entities/throw_detection.dart`: `backswingThreshold`, `forwardThreshold`, `swingWindow`, `swingTimeout` and `readingWindow`. The time between two readings is `samplingPeriod` in `device/datasources/gyroscope_data_source.dart`.
+Detection timing lives in `domain/entities/throw_detection.dart`, heading in `throw_aim.dart`, and sensor sampling in `device/datasources/motion_data_source.dart`. Cancel stops both sensor subscriptions.
 
 ### Fake gyroscope (debug only)
 
@@ -97,7 +99,7 @@ Simulators have no gyroscope. These flags fake it so every screen can be checked
 | Framework | Flutter / Dart, Android and iOS, portrait only |
 | Architecture | Clean Architecture, repository pattern. Layer layout from the [`flutter_clean_architecture`](https://pub.dev/packages/flutter_clean_architecture) template, without the package itself (see Decisions) |
 | State | `flutter_bloc` + `equatable` (Cubits) |
-| Gyroscope | `sensors_plus` |
+| Motion sensors | `sensors_plus` (gyroscope and accelerometer) |
 | Haptics | `vibration` (Android `VIBRATE` permission declared) |
 | Audio | `audioplayers` (sound effects and background music) |
 | Launch screen | `flutter_native_splash` (OS launch screen, black like the splash) |

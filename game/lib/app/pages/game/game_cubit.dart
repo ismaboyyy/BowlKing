@@ -20,6 +20,7 @@ class GameCubit extends Cubit<GameState> {
 
   final PlayThrow _playThrow;
   final ThrowDetectorRepository _throwDetector;
+  int _attempt = 0;
 
   GameResult get result => GameResult(
     settings: state.settings,
@@ -34,14 +35,24 @@ class GameCubit extends Cubit<GameState> {
   void selectWeight(BallWeight weight) => emit(state.copyWith(weight: weight));
 
   Future<void> throwBall() async {
-    emit(state.copyWith(view: GameView.swing));
+    final attempt = ++_attempt;
+    emit(state.copyWith(view: GameView.swing, aimAngle: 0, aimReady: false));
     try {
       final outcome = await _playThrow(
         weight: state.weight,
         standing: state.standingPins,
         bumpers: state.settings.bumpers,
+        onAim: (angle) {
+          if (!isClosed &&
+              _attempt == attempt &&
+              state.view == GameView.swing) {
+            emit(state.copyWith(aimAngle: angle, aimReady: true));
+          }
+        },
       );
-      if (isClosed || state.view != GameView.swing) return;
+      if (isClosed || _attempt != attempt || state.view != GameView.swing) {
+        return;
+      }
       switch (outcome) {
         case (status: DetectionStatus.detected, result: final result?):
           _addBall(result);
@@ -51,7 +62,9 @@ class GameCubit extends Cubit<GameState> {
           break;
       }
     } on GyroscopeUnavailableException {
-      if (!isClosed) emit(state.copyWith(gyroscopeLost: true));
+      if (!isClosed && _attempt == attempt) {
+        emit(state.copyWith(gyroscopeLost: true));
+      }
     }
   }
 
@@ -98,6 +111,7 @@ class GameCubit extends Cubit<GameState> {
 
   void cancelThrow() {
     if (state.view != GameView.swing) return;
+    _attempt++;
     emit(state.copyWith(view: GameView.throwSetup));
     _throwDetector.cancelDetection();
   }

@@ -55,6 +55,19 @@ double _averageDrift(ThrowDetection detection, {BallWeight? weight}) {
 
 void main() {
   group('simulateThrow', () {
+    test('the selected aim moves the ball toward the same side', () {
+      for (final sign in [-1.0, 1.0]) {
+        final result = _throw(
+          3,
+          detection: ThrowDetection(
+            status: DetectionStatus.detected,
+            speed: 8.5,
+            aimAngle: sign * pi / 6,
+          ),
+        );
+        expect((result.ballLine.end - 0.5) * sign, greaterThan(0.2));
+      }
+    });
     test('starts every ball in the middle of the lane', () {
       for (var seed = 0; seed < 20; seed++) {
         expect(_throw(seed).ballLine.start, 0.5);

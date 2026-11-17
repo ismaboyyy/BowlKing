@@ -1,9 +1,10 @@
 import 'dart:async';
 
-import 'package:game/device/datasources/gyroscope_data_source.dart';
+import 'package:game/device/datasources/motion_data_source.dart';
 import 'package:game/domain/entities/detection_status.dart';
 import 'package:game/domain/entities/gyroscope_reading.dart';
 import 'package:game/domain/entities/throw_detection.dart';
+import 'package:game/domain/entities/throw_aim.dart';
 import 'package:game/domain/repositories/throw_detector_repository.dart';
 
 class ThrowDetectorRepositoryImpl implements ThrowDetectorRepository {
@@ -14,7 +15,7 @@ class ThrowDetectorRepositoryImpl implements ThrowDetectorRepository {
     this.startupWindow = gyroscopeStartupWindow,
   });
 
-  final GyroscopeDataSource _dataSource;
+  final MotionDataSource _dataSource;
   final Duration timeout;
   final Duration window;
   final Duration startupWindow;
@@ -34,28 +35,52 @@ class ThrowDetectorRepositoryImpl implements ThrowDetectorRepository {
   }
 
   @override
-  Future<ThrowDetection> detectThrow() {
+  Future<ThrowDetection> detectThrow({void Function(double angle)? onAim}) {
     cancelDetection();
     final detection = Completer<ThrowDetection>();
     _detection = detection;
     final readings = <GyroscopeReading>[];
+    final pending = <GyroscopeReading>[];
+    ThrowAim? aim;
+
+    void collect(GyroscopeReading reading) {
+      if (_detection != detection) return;
+      final tracker = aim;
+      if (tracker == null) {
+        pending.add(reading);
+        return;
+      }
+      final angle = tracker.add(reading);
+      onAim?.call(angle);
+      readings.add(reading.withAim(angle));
+      final result = ThrowDetection.evaluateSwing(readings, isComplete: false);
+      if (result.status == DetectionStatus.detected) _finish(result);
+    }
 
     _subscription = _dataSource
         .watchGyroscope()
         .timeout(window)
-        .listen(
-          (reading) {
-            readings.add(reading);
-            final result = ThrowDetection.evaluateSwing(readings);
-            if (result.status == DetectionStatus.detected) _finish(result);
-          },
-          onError: (Object _) => _fail(),
-          onDone: _fail,
-        );
+        .listen(collect, onError: (Object _) => _fail(), onDone: _fail);
     _timer = Timer(
       timeout,
       () => _finish(ThrowDetection.evaluateSwing(readings)),
     );
+    unawaited(() async {
+      try {
+        final gravity = await _dataSource.readGravity().timeout(startupWindow);
+        if (_detection != detection) return;
+        aim = ThrowAim(gravity);
+        onAim?.call(0);
+        for (final reading in pending) {
+          collect(reading);
+        }
+        pending.clear();
+      } catch (_) {
+        if (_detection == detection) {
+          _finish(const ThrowDetection(status: DetectionStatus.notDetected));
+        }
+      }
+    }());
     return detection.future;
   }
 
@@ -77,6 +102,7 @@ class ThrowDetectorRepositoryImpl implements ThrowDetectorRepository {
   }
 
   Completer<ThrowDetection>? _stop() {
+    _dataSource.cancelCalibration();
     _subscription?.cancel();
     _subscription = null;
     _timer?.cancel();

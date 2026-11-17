@@ -27,6 +27,7 @@ Matcher _showing(GameView view) =>
 class _FakeThrowDetectorRepository implements ThrowDetectorRepository {
   Completer<ThrowDetection> _detection = Completer();
   bool cancelled = false;
+  void Function(double angle)? aimChanged;
 
   /// A detected throw is clean and at a good speed.
   void finish(DetectionStatus status) => _detection.complete(
@@ -43,7 +44,8 @@ class _FakeThrowDetectorRepository implements ThrowDetectorRepository {
   Future<bool> hasGyroscope() async => true;
 
   @override
-  Future<ThrowDetection> detectThrow() {
+  Future<ThrowDetection> detectThrow({void Function(double angle)? onAim}) {
+    aimChanged = onAim;
     _detection = Completer();
     return _detection.future;
   }
@@ -88,6 +90,29 @@ void main() {
     expect(state.view, GameView.throwSetup);
     expect(state.gyroscopeLost, isFalse);
   });
+
+  test(
+    'live aim is reset for each attempt and ignored after cancellation',
+    () async {
+      final cubit = buildCubit();
+      final first = cubit.throwBall();
+      final previousAim = throwDetector.aimChanged;
+      throwDetector.aimChanged?.call(0.2);
+      expect(cubit.state.aimReady, isTrue);
+      expect(cubit.state.aimAngle, 0.2);
+      cubit.cancelThrow();
+      await first;
+      throwDetector.aimChanged?.call(-0.3);
+      expect(cubit.state.aimAngle, 0.2);
+      final second = cubit.throwBall();
+      previousAim?.call(0.4);
+      expect(cubit.state.aimReady, isFalse);
+      expect(cubit.state.aimAngle, 0);
+      cubit.cancelThrow();
+      await second;
+      await cubit.close();
+    },
+  );
 
   blocTest<GameCubit, GameState>(
     'selects a ball weight',

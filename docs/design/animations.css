@@ -29,20 +29,9 @@ Cloud drifts left→right across the sky, endlessly. Six clouds, different speed
 }
 
 /* ===== Screen: Swing =====
-Pulse rings expand and fade from behind the phone; phone icon swings ±38°.
- * ring A: bkPulse 1.8s ease-out infinite
- * ring B: bkPulse 1.8s ease-out .9s infinite (half-cycle offset)
- * phone: bkSwing 1.6s ease-in-out infinite
+The aiming arrow follows measured heading. It is dim during calibration and bright
+when ready; it has no time-based animation.
 */
-@keyframes bkPulse {
-  0%{transform:translate(-50%,-50%) scale(.55);opacity:.8}
-  100%{transform:translate(-50%,-50%) scale(1.5);opacity:0}
-}
-
-@keyframes bkSwing {
-  0%,100%{transform:rotate(-38deg)}
-  50%{transform:rotate(38deg)}
-}
 
 /* ===== Screen: Result =====
 Ball rolls up the lane (shrinks = perspective), pins topple/scatter in a depth-staggered order, STRIKE!/SPARE! pops in. One 3.2 s sequence, loops here; in the app play once.

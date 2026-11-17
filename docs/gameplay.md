@@ -23,9 +23,9 @@ The game rules of BowlKing. The settings change how many pins stand and how many
 
 Draft rule, for the team to test on phones. The numbers are drafts.
 
-- A throw is a swing back, then a stronger swing the other way, with any grip and either hand. The player does not aim and the ball does not curve.
-- The ball starts in the middle of the lane and drifts left or right in a straight line. The side is luck.
-- Skill decides how far it can drift. A swing at a good speed (7 to 10 rad/s) that stays on its axis drifts at most 1/8 of the lane. Too soft, too hard or wobbly, up to 1/2.
+- Hold the phone still in a comfortable grip; wait for the live arrow to brighten, then swing back and forward with either hand.
+- The starting heading is the lane center. Swing shows live left or right aim; heading at the forward peak sets the straight trajectory. The ball does not curve.
+- Skill decides scatter around that aim: a swing at a good speed (7 to 10 rad/s) that stays on its axis scatters at most 1/8 of the lane; too soft, too hard or wobbly, up to 1/2.
 - A heavier ball drifts less and knocks over a wider path.
 - The pins on the ball's path fall, and each can take down the pins right behind it.
 - The next ball is thrown at the pins still standing.
@@ -107,7 +107,7 @@ All sound effects are `.mp3` files in `game/assets/sfx/`, named after the moment
 | New high score on Game over | `new-high-score.mp3` |
 | Button tap, with the haptic tick | `button-tap.mp3` |
 | Chip selected (pins, frames, ball weight, EN and FR) | `chip-select.mp3` |
-| Swing starts ("Swing now!") | `swing-start.mp3` |
+| Swing starts | `swing-start.mp3` |
 | Cancel on Swing | `swing-cancel.mp3` |
 
 - On Result: release, roll until the ball reaches the pins, pin hit (none on a gutter), then the hero text sound.

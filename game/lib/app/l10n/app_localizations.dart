@@ -146,6 +146,24 @@ abstract class AppLocalizations {
   /// **'Bumpers'**
   String get bumpers;
 
+  /// No description provided for @aimCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Initial direction: center of the lane'**
+  String get aimCenter;
+
+  /// No description provided for @aimLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Aim {degrees} degrees left'**
+  String aimLeft(int degrees);
+
+  /// No description provided for @aimRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Aim {degrees} degrees right'**
+  String aimRight(int degrees);
+
   /// No description provided for @pins.
   ///
   /// In en, this message translates to:
@@ -272,16 +290,28 @@ abstract class AppLocalizations {
   /// **'Keep playing'**
   String get keepPlaying;
 
-  /// Hero title of the Swing screen. Lines break only between words.
+  /// No description provided for @swingGrip.
   ///
   /// In en, this message translates to:
-  /// **'Swing now!'**
-  String get swingTitle;
+  /// **'Hold your phone comfortably and keep it still to set your starting aim.'**
+  String get swingGrip;
+
+  /// No description provided for @aimCalibrating.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold your phone still'**
+  String get aimCalibrating;
+
+  /// No description provided for @aimReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Aim, then swing!'**
+  String get aimReady;
 
   /// No description provided for @swingMessage.
   ///
   /// In en, this message translates to:
-  /// **'Hold your phone firmly and roll it down the lane, like a real throw.'**
+  /// **'The arrow follows your aim. Swing your arm back, then forward. Keep a firm grip on your phone.'**
   String get swingMessage;
 
   /// No description provided for @cancel.
@@ -311,7 +341,7 @@ abstract class AppLocalizations {
   /// No description provided for @notDetectedTipTiming.
   ///
   /// In en, this message translates to:
-  /// **'Throw right after \"Swing now!\" shows'**
+  /// **'Keep your phone still at first and wait for the arrow to light up'**
   String get notDetectedTipTiming;
 
   /// No description provided for @tryAgain.

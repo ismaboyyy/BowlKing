@@ -5,7 +5,7 @@ abstract interface class ThrowDetectorRepository {
 
   /// Throws [GyroscopeUnavailableException] on a stream error or when no
   /// reading arrives within the reading window.
-  Future<ThrowDetection> detectThrow();
+  Future<ThrowDetection> detectThrow({void Function(double angle)? onAim});
 
   void cancelDetection();
 }

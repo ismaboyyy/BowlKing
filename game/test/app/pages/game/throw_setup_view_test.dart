@@ -45,7 +45,8 @@ class _FakeThrowDetectorRepository implements ThrowDetectorRepository {
   Future<bool> hasGyroscope() async => true;
 
   @override
-  Future<ThrowDetection> detectThrow() => Completer<ThrowDetection>().future;
+  Future<ThrowDetection> detectThrow({void Function(double angle)? onAim}) =>
+      Completer<ThrowDetection>().future;
 
   @override
   void cancelDetection() {}

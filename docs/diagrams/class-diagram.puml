@@ -55,13 +55,19 @@ package "domain/entities" {
     y : double (rad/s)
     z : double (rad/s)
     timestamp : DateTime
+    aimAngle : double (rad, relative to start)
+  }
+
+  class ThrowAim {
+    add(reading : GyroscopeReading) : double (heading in rad)
   }
 
   class ThrowDetection {
     status : DetectionStatus
     speed : double (rad/s)
     wobble : double (rad)
-    {static} evaluateSwing(readings : List<GyroscopeReading>) : ThrowDetection
+    aimAngle : double (rad, at forward peak)
+    {static} evaluateSwing(readings : List<GyroscopeReading>, isComplete : bool = true) : ThrowDetection
   }
 
   enum BallCall {
@@ -121,7 +127,7 @@ package "domain/entities" {
 
 package "domain/usecases" {
   class PlayThrow {
-    call(weight : BallWeight, standing : List<PinSpot>, bumpers : bool) : Future<ThrowOutcome>
+    call(weight : BallWeight, standing : List<PinSpot>, bumpers : bool, onAim : Function(double)?) : Future<ThrowOutcome>
   }
 
   class SaveHighScore {
@@ -136,7 +142,7 @@ package "domain/usecases" {
 package "domain/repositories (abstract)" {
   interface ThrowDetectorRepository {
     hasGyroscope() : Future<bool>
-    detectThrow() : Future<ThrowDetection>
+    detectThrow(onAim : Function(double)?) : Future<ThrowDetection>
     cancelDetection() : void
   }
 
@@ -183,6 +189,7 @@ Scorecard *-- "1..10" Frame
 PinLayout *-- "1..10" PinSpot
 
 ThrowDetection ..> GyroscopeReading
+ThrowAim ..> GyroscopeReading
 ThrowResult ..> ThrowDetection
 ThrowDetection *-- DetectionStatus
 ThrowResult ..> BallWeight

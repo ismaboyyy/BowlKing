@@ -19,6 +19,8 @@ class GameState extends Equatable {
     this.weight = BallWeight.medium,
     this.view = GameView.throwSetup,
     this.gyroscopeLost = false,
+    this.aimAngle = 0,
+    this.aimReady = false,
   }) : scorecard = scorecard ?? Scorecard(settings),
        standingPins = standingPins ?? PinLayout(settings.pinCount).spots;
 
@@ -34,6 +36,8 @@ class GameState extends Equatable {
   final BallWeight weight;
   final GameView view;
   final bool gyroscopeLost;
+  final double aimAngle;
+  final bool aimReady;
 
   NextStep get nextStep {
     if (scorecard.isOver) return NextStep.finalScore;
@@ -49,6 +53,8 @@ class GameState extends Equatable {
     BallWeight? weight,
     GameView? view,
     bool? gyroscopeLost,
+    double? aimAngle,
+    bool? aimReady,
   }) => GameState(
     settings,
     scorecard: scorecard ?? this.scorecard,
@@ -57,6 +63,8 @@ class GameState extends Equatable {
     weight: weight ?? this.weight,
     view: view ?? this.view,
     gyroscopeLost: gyroscopeLost ?? this.gyroscopeLost,
+    aimAngle: aimAngle ?? this.aimAngle,
+    aimReady: aimReady ?? this.aimReady,
   );
 
   @override
@@ -68,5 +76,7 @@ class GameState extends Equatable {
     weight,
     view,
     gyroscopeLost,
+    aimAngle,
+    aimReady,
   ];
 }

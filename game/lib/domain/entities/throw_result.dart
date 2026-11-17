@@ -5,6 +5,7 @@ import 'package:equatable/equatable.dart';
 import 'package:game/domain/entities/ball_weight.dart';
 import 'package:game/domain/entities/pin_layout.dart';
 import 'package:game/domain/entities/throw_detection.dart';
+import 'package:game/domain/entities/throw_aim.dart';
 
 /// Across the lane, each from 0 (left edge) to 1 (right edge).
 typedef BallLine = ({double start, double end});
@@ -56,7 +57,7 @@ class ThrowResult extends Equatable {
   /// Pin numbers.
   final Set<int> knockedPins;
 
-  /// Skill decides how far the ball can drift, luck decides where it goes.
+  /// The measured aim sets the path, with skill-dependent scatter around it.
   static ThrowResult simulateThrow({
     required ThrowDetection detection,
     required BallWeight weight,
@@ -67,7 +68,11 @@ class ThrowResult extends Equatable {
     final spread =
         _bestSpread + (_worstSpread - _bestSpread) * _penaltyOf(detection);
     final side = random.nextBool() ? 1 : -1;
-    var drift = side * spread * _drift[weight]! * random.nextDouble();
+    final aim =
+        detection.aimAngle.clamp(-maxAimAngle, maxAimAngle) /
+        maxAimAngle *
+        _laneEdge;
+    var drift = aim + side * spread * _drift[weight]! * random.nextDouble();
     if (drift.abs() > _laneEdge) {
       if (!bumpers) {
         return ThrowResult(
