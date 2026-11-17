@@ -5,7 +5,6 @@ import 'package:game/app/l10n/app_localizations.dart';
 import 'package:game/app/theme/home_sizes.dart';
 import 'package:game/app/widgets/candy_card.dart';
 import 'package:game/app/widgets/info_chip.dart';
-import 'package:game/app/widgets/bumpers_toggle.dart';
 import 'package:game/app/widgets/lane_view.dart';
 import 'package:game/app/widgets/option_chip.dart';
 import 'package:game/app/widgets/primary_button.dart';
@@ -57,11 +56,6 @@ void main() {
                                 selected: true,
                                 onSelected: () => taps++,
                               ),
-                              BumpersToggle(
-                                value: true,
-                                label: text.bumpers,
-                                onChanged: () => taps++,
-                              ),
                               PrimaryButton(
                                 label: text.startGame,
                                 onPressed: () => taps++,
@@ -88,12 +82,11 @@ void main() {
         greaterThanOrEqualTo(HomeSizes.tapTarget),
       );
       await tester.tap(option);
-      await tester.tap(find.byType(BumpersToggle));
       await tester.tap(find.byType(PrimaryButton));
       await tester.tap(find.byType(SecondaryButton));
       await tester.pump();
-      expect(taps, 4);
-      expect(haptics.taps, 4);
+      expect(taps, 3);
+      expect(haptics.taps, 3);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
       await tester.pump();
@@ -184,25 +177,19 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('lane supports every pin layout with and without bumpers', (
-    tester,
-  ) async {
+  testWidgets('lane supports every pin layout', (tester) async {
     for (final pins in pinCounts) {
-      for (final bumpers in [true, false]) {
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: LaneView(pins: PinLayout(pins).spots, bumpers: bumpers),
-            ),
-          ),
-        );
-        expect(tester.takeException(), isNull);
-      }
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: LaneView(pins: PinLayout(pins).spots)),
+        ),
+      );
+      expect(tester.takeException(), isNull);
     }
   });
 
-  testWidgets('lane repaints when the bumpers change', (tester) async {
-    CustomPainter painter({required bool bumpers}) => tester
+  testWidgets('lane repaints only when the pins change', (tester) async {
+    CustomPainter painter() => tester
         .widget<CustomPaint>(
           find.descendant(
             of: find.byType(LaneView),
@@ -210,18 +197,17 @@ void main() {
           ),
         )
         .painter!;
-    Future<void> pumpLane({required bool bumpers}) => tester.pumpWidget(
+    Future<void> pumpLane(int pins) => tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(
-          body: LaneView(pins: PinLayout(10).spots, bumpers: bumpers),
-        ),
+        home: Scaffold(body: LaneView(pins: PinLayout(pins).spots)),
       ),
     );
 
-    await pumpLane(bumpers: false);
-    final withoutBumpers = painter(bumpers: false);
-    await pumpLane(bumpers: true);
-
-    expect(painter(bumpers: true).shouldRepaint(withoutBumpers), isTrue);
+    await pumpLane(10);
+    final original = painter();
+    await pumpLane(10);
+    expect(painter().shouldRepaint(original), isFalse);
+    await pumpLane(3);
+    expect(painter().shouldRepaint(original), isTrue);
   });
 }

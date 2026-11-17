@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game/data/datasources/preferences_data_source.dart';
 import 'package:game/data/repositories/high_score_repository_impl.dart';
-import 'package:game/data/repositories/bumpers_repository_impl.dart';
 import 'package:game/data/repositories/locale_repository_impl.dart';
 import 'package:game/domain/entities/language.dart';
 
@@ -21,16 +20,6 @@ class _MemorySource implements PreferencesDataSource {
   Future<void> writeHighScore(int score) async {
     this.score = score;
     writes++;
-  }
-
-  bool? bumpers;
-
-  @override
-  Future<bool?> readBumpers() async => bumpers;
-
-  @override
-  Future<void> writeBumpers(bool on) async {
-    bumpers = on;
   }
 
   @override
@@ -75,13 +64,6 @@ void main() {
   test('unknown saved locale is ignored', () async {
     final source = _MemorySource()..language = 'de';
     expect(await LocaleRepositoryImpl(source).readLanguage(), isNull);
-  });
-
-  test('bumpers are absent until saved, then round trip', () async {
-    final repository = BumpersRepositoryImpl(_MemorySource());
-    expect(await repository.readBumpers(), isNull);
-    await repository.saveBumpers(false);
-    expect(await repository.readBumpers(), isFalse);
   });
 
   for (final language in Language.values) {

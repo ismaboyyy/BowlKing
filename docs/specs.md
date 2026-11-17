@@ -24,7 +24,6 @@ This document contains the specifications for our mini-project in the Advanced M
 ### Session setup
 On launch, the player configures a new bowling game. The player's goal is to beat their previous high score, which is displayed for reference. The player can configure:
 
-- **Lane guides:** on/off — shows or hides the guiding lines on the lane to help aim the throw, and the bumpers that keep the ball out of the gutters.
 - **Number of pins:** 1, 3, 7, or 10.
 - **Number of frames:** 1 to 10 (standard bowling is played over 10 frames).
 

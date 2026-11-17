@@ -39,7 +39,6 @@ class GameCubit extends Cubit<GameState> {
       final outcome = await _playThrow(
         weight: state.weight,
         standing: state.standingPins,
-        bumpers: state.settings.bumpers,
       );
       if (isClosed || state.view != GameView.swing) return;
       switch (outcome) {

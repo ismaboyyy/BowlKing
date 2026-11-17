@@ -66,10 +66,7 @@ class _HomeScene extends StatelessWidget {
       // the bottom of the screen behind the card
       LaneSlot(
         top: height * HomeSizes.laneTop,
-        child: LaneView(
-          pins: PinLayout(state.settings.pinCount).spots,
-          bumpers: state.settings.bumpers,
-        ),
+        child: LaneView(pins: PinLayout(state.settings.pinCount).spots),
       ),
       // Top bar with the high score and the language switch
       Positioned(

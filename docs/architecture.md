@@ -83,7 +83,7 @@ Simulators have no gyroscope. These flags fake it so every screen can be checked
 
 ### Settings
 
-- The bumpers choice is saved on the phone. Pins and frames are not: they start at 10 and 10 at each launch.
+- Pins and frames start at 10 and 10 at each launch and are not saved.
 
 ### Game over and high score
 

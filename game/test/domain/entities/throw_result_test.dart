@@ -30,12 +30,10 @@ ThrowResult _throw(
   ThrowDetection detection = _clean,
   BallWeight weight = BallWeight.medium,
   List<PinSpot>? standing,
-  bool bumpers = true,
 }) => ThrowResult.simulateThrow(
   detection: detection,
   weight: weight,
   standing: standing ?? PinLayout(10).spots,
-  bumpers: bumpers,
   random: Random(seed),
 );
 
@@ -96,17 +94,10 @@ void main() {
       );
     });
 
-    test('with bumpers, the ball never ends in a gutter', () {
-      for (var seed = 0; seed < _throws; seed++) {
-        final line = _throw(seed, detection: _wobbly).ballLine;
-        expect(line.end, inExclusiveRange(0, 1));
-      }
-    });
-
-    test('without bumpers, a ball past the lane edge knocks nothing', () {
+    test('a ball past the lane edge knocks nothing', () {
       var gutters = 0;
       for (var seed = 0; seed < _throws; seed++) {
-        final result = _throw(seed, detection: _wobbly, bumpers: false);
+        final result = _throw(seed, detection: _wobbly);
         final end = result.ballLine.end;
         if (end <= 0 || end >= 1) {
           gutters++;

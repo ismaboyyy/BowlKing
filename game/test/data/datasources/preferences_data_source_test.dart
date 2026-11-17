@@ -12,15 +12,7 @@ class _MemoryPreferences extends Fake implements SharedPreferencesAsync {
   Future<String?> getString(String key) async => values[key] as String?;
 
   @override
-  Future<bool?> getBool(String key) async => values[key] as bool?;
-
-  @override
   Future<void> setInt(String key, int value) async {
-    values[key] = value;
-  }
-
-  @override
-  Future<void> setBool(String key, bool value) async {
     values[key] = value;
   }
 
@@ -31,26 +23,19 @@ class _MemoryPreferences extends Fake implements SharedPreferencesAsync {
 }
 
 void main() {
-  test('record, locale and bumpers use the agreed storage keys', () async {
+  test('record and locale use the agreed storage keys', () async {
     final preferences = _MemoryPreferences();
     final source = PreferencesDataSource(preferences);
     await source.writeHighScore(128);
     await source.writeLocale('fr');
-    await source.writeBumpers(false);
-    expect(preferences.values, {
-      'highScore': 128,
-      'locale': 'fr',
-      'bumpers': false,
-    });
+    expect(preferences.values, {'highScore': 128, 'locale': 'fr'});
     expect(await source.readHighScore(), 128);
     expect(await source.readLocale(), 'fr');
-    expect(await source.readBumpers(), isFalse);
   });
 
   test('missing preferences remain absent', () async {
     final source = PreferencesDataSource(_MemoryPreferences());
     expect(await source.readHighScore(), isNull);
     expect(await source.readLocale(), isNull);
-    expect(await source.readBumpers(), isNull);
   });
 }

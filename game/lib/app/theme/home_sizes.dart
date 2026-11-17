@@ -18,10 +18,6 @@ abstract final class HomeSizes {
   static const double buttonHeight = 62;
   static const double labelDrop = 6;
   static const double chipLabelDrop = 4;
-  static const double toggleWidth = 62;
-  static const double toggleHeight = 36;
-  static const double toggleThumb = 26;
-  static const double toggleInset = 2;
   static const double highlightHeight = 0.38;
   static const double highlightOpacity = 0.7;
   static const double outlineWidth = 1;
@@ -81,5 +77,4 @@ abstract final class HomeSizes {
   static const double pulseGrowth = 0.04;
   static const Duration chipPopDuration = Duration(milliseconds: 200);
   static const double chipPopGrowth = 0.1;
-  static const Duration toggleDuration = Duration(milliseconds: 160);
 }

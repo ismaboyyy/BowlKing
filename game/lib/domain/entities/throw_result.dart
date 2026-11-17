@@ -61,21 +61,17 @@ class ThrowResult extends Equatable {
     required ThrowDetection detection,
     required BallWeight weight,
     required List<PinSpot> standing,
-    required bool bumpers,
     required Random random,
   }) {
     final spread =
         _bestSpread + (_worstSpread - _bestSpread) * _penaltyOf(detection);
     final side = random.nextBool() ? 1 : -1;
-    var drift = side * spread * _drift[weight]! * random.nextDouble();
+    final drift = side * spread * _drift[weight]! * random.nextDouble();
     if (drift.abs() > _laneEdge) {
-      if (!bumpers) {
-        return ThrowResult(
-          ballLine: (start: 0.5, end: drift > 0 ? 1 : 0),
-          knockedPins: const {},
-        );
-      }
-      drift = side * _laneEdge;
+      return ThrowResult(
+        ballLine: (start: 0.5, end: drift > 0 ? 1 : 0),
+        knockedPins: const {},
+      );
     }
     return ThrowResult(
       ballLine: (start: 0.5, end: 0.5 + drift),

@@ -67,7 +67,7 @@ class _FakeHapticsRepository implements HapticsRepository {
 }
 
 void main() {
-  final settings = GameSettings(pinCount: 7, frameCount: 2, bumpers: false);
+  final settings = GameSettings(pinCount: 7, frameCount: 2);
   late _FakeThrowDetectorRepository throwDetector;
 
   setUp(() => throwDetector = _FakeThrowDetectorRepository());

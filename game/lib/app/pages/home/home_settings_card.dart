@@ -10,7 +10,6 @@ import 'package:game/app/theme/app_colors.dart';
 import 'package:game/app/theme/app_text_styles.dart';
 import 'package:game/app/theme/home_sizes.dart';
 import 'package:game/app/widgets/candy_card.dart';
-import 'package:game/app/widgets/bumpers_toggle.dart';
 import 'package:game/app/widgets/option_chip.dart';
 import 'package:game/app/widgets/primary_button.dart';
 import 'package:game/domain/entities/game_settings.dart';
@@ -32,21 +31,6 @@ class HomeSettingsCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Bumpers heading with its on and off switch
-          Row(
-            children: [
-              Expanded(child: _Heading(text.bumpers)),
-              BumpersToggle(
-                value: state.settings.bumpers,
-                label: text.bumpers,
-                onChanged: () {
-                  audio.play(Sound.buttonTap);
-                  cubit.toggleBumpers();
-                },
-              ),
-            ],
-          ),
-          const SizedBox(height: HomeSizes.sectionGap),
           // Choice of how many pins stand on the lane
           _Heading(text.pins),
           const SizedBox(height: HomeSizes.gap),

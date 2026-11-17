@@ -24,7 +24,6 @@ import 'package:game/domain/entities/scorecard.dart';
 import 'package:game/domain/repositories/haptics_repository.dart';
 import 'package:game/domain/repositories/high_score_repository.dart';
 import 'package:game/domain/repositories/locale_repository.dart';
-import 'package:game/domain/repositories/bumpers_repository.dart';
 import 'package:game/domain/repositories/throw_detector_repository.dart';
 import 'package:game/domain/usecases/resolve_locale.dart';
 
@@ -52,9 +51,6 @@ void main() {
     MultiRepositoryProvider(
       providers: [
         RepositoryProvider<HighScoreRepository>.value(value: repository),
-        RepositoryProvider<BumpersRepository>(
-          create: (_) => _PreviewBumpersRepository(),
-        ),
         RepositoryProvider<ThrowDetectorRepository>(
           create: (_) => FakeThrowDetectorRepository(),
         ),
@@ -81,9 +77,7 @@ void main() {
               child: child!,
             ),
             home: BlocProvider(
-              create: (context) =>
-                  HomeCubit(repository, context.read<BumpersRepository>())
-                    ..load(),
+              create: (context) => HomeCubit(repository)..load(),
               child: const _PreviewHome(),
             ),
           ),
@@ -174,14 +168,4 @@ class _PreviewLocaleRepository implements LocaleRepository {
 
   @override
   Future<void> saveLanguage(Language language) async => _language = language;
-}
-
-class _PreviewBumpersRepository implements BumpersRepository {
-  bool? _bumpers;
-
-  @override
-  Future<bool?> readBumpers() async => _bumpers;
-
-  @override
-  Future<void> saveBumpers(bool on) async => _bumpers = on;
 }

@@ -19,11 +19,6 @@ const double _pinHeight = 0.36;
 
 const double _ballDiameter = 0.22;
 
-/// Fraction of the lane width each bumper covers.
-const double _bumperWidth = 0.05;
-
-const double _bumperOutline = 0.006;
-
 class LaneDrawing {
   LaneDrawing(this.size);
 
@@ -196,32 +191,6 @@ class LaneDrawing {
         [0, 0.4, 1],
       ),
   );
-
-  /// A bumper rail along the whole length of one edge of the lane.
-  Path bumper({required bool left}) {
-    final outer = left ? 0.0 : 1.0;
-    final inner = left ? _bumperWidth : 1 - _bumperWidth;
-    return Path()
-      ..moveTo(project(outer, 0).dx, project(outer, 0).dy)
-      ..lineTo(project(outer, 1).dx, project(outer, 1).dy)
-      ..lineTo(project(inner, 1).dx, project(inner, 1).dy)
-      ..lineTo(project(inner, 0).dx, project(inner, 0).dy)
-      ..close();
-  }
-
-  void paintBumpers(Canvas canvas) {
-    final outline = Paint()
-      ..color = AppColors.ink
-      ..style = PaintingStyle.stroke
-      ..strokeJoin = StrokeJoin.round
-      ..strokeWidth = size.width * _bumperOutline;
-    final fill = Paint()..color = AppColors.white;
-    for (final left in [true, false]) {
-      final rail = bumper(left: left);
-      canvas.drawPath(rail, outline);
-      canvas.drawPath(rail, fill);
-    }
-  }
 
   Path _trapezoid(double border) {
     final near = widthAt(0) * border;

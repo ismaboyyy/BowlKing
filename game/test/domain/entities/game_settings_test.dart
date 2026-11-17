@@ -5,7 +5,6 @@ import 'package:game/domain/entities/pin_layout.dart';
 void main() {
   test('defaults match Home', () {
     final settings = GameSettings();
-    expect(settings.bumpers, isTrue);
     expect(settings.pinCount, 10);
     expect(settings.frameCount, 10);
   });
@@ -29,9 +28,9 @@ void main() {
 
   test('copy preserves the original and compares by value', () {
     final original = GameSettings();
-    final changed = original.copyWith(bumpers: false, pinCount: 3);
+    final changed = original.copyWith(pinCount: 3);
     expect(original, GameSettings());
-    expect(changed, GameSettings(bumpers: false, pinCount: 3));
+    expect(changed, GameSettings(pinCount: 3));
     expect(changed.copyWith(frameCount: 1).frameCount, 1);
   });
 }

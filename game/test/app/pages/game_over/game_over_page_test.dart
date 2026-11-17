@@ -57,7 +57,7 @@ class _HapticsRepository implements HapticsRepository {
 }
 
 GameResult _result() {
-  final settings = GameSettings(pinCount: 3, frameCount: 1, bumpers: false);
+  final settings = GameSettings(pinCount: 3, frameCount: 1);
   final scorecard = Scorecard(settings).addBall(3).addBall(3).addBall(3);
   return GameResult(settings: settings, scorecard: scorecard, finalScore: 9);
 }

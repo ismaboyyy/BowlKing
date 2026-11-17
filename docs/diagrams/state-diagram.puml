@@ -13,12 +13,12 @@ state "BowlKing" as App {
   }
 
   state "HomePage (HomeCubit)" as Home {
-    state "Loading high score and bumpers" as HomeLoading
+    state "Loading high score" as HomeLoading
     state "Home" as HomeReady
 
     [*] --> HomeLoading
-    HomeLoading --> HomeReady : loaded\n(high score 0 if none or unreadable,\nbumpers on if none or unreadable)
-    HomeReady --> HomeReady : toggleBumpers() saved\nselectPins(count)\nselectFrames(count)
+    HomeLoading --> HomeReady : loaded\n(high score 0 if none or unreadable)
+    HomeReady --> HomeReady : selectPins(count)\nselectFrames(count)
   }
 
   state "GamePage (GameCubit)" as Game {
@@ -28,7 +28,7 @@ state "BowlKing" as App {
     state "Throw not detected" as NotDetected
     state "Game finished" as Finished : final score and scorecard
 
-    [*] --> ThrowSetup : use settings from Home\n(bumpers, pins, frames)
+    [*] --> ThrowSetup : use settings from Home\n(pins, frames)
 
     ThrowSetup --> ThrowSetup : selectWeight(weight)
     ThrowSetup --> Swing : throwBall()

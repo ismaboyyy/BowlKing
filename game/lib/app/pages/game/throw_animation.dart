@@ -69,7 +69,6 @@ class ThrowAnimation extends StatefulWidget {
     required this.knockedPins,
     required this.ballLine,
     required this.weight,
-    this.bumpers = false,
     this.heroText,
     this.onRelease,
     this.onPinsReached,
@@ -82,7 +81,6 @@ class ThrowAnimation extends StatefulWidget {
 
   final BallLine ballLine;
   final BallWeight weight;
-  final bool bumpers;
 
   /// Pops over the lane as the pins fall. None for a plain ball.
   final String? heroText;
@@ -140,7 +138,6 @@ class _ThrowAnimationState extends State<ThrowAnimation>
           knockedPins: widget.knockedPins,
           ballLine: widget.ballLine,
           weight: widget.weight,
-          bumpers: widget.bumpers,
         ),
         // Hero text that pops over the pins as they fall
         child: heroText == null
@@ -158,7 +155,6 @@ class _ThrowPainter extends CustomPainter {
     required this.knockedPins,
     required this.ballLine,
     required this.weight,
-    required this.bumpers,
   }) : super(repaint: progress);
 
   final Animation<double> progress;
@@ -166,7 +162,6 @@ class _ThrowPainter extends CustomPainter {
   final Set<int> knockedPins;
   final BallLine ballLine;
   final BallWeight weight;
-  final bool bumpers;
 
   bool get _isHit => knockedPins.isNotEmpty;
 
@@ -177,7 +172,6 @@ class _ThrowPainter extends CustomPainter {
     canvas.save();
     if (_isHit) _shake(canvas, size, t);
     lane.paintLane(canvas);
-    if (bumpers) lane.paintBumpers(canvas);
     for (final pin in standingPins) {
       lane.paintPinSpot(canvas, pin);
     }
@@ -344,8 +338,7 @@ class _ThrowPainter extends CustomPainter {
       old.standingPins != standingPins ||
       old.knockedPins != knockedPins ||
       old.ballLine != ballLine ||
-      old.weight != weight ||
-      old.bumpers != bumpers;
+      old.weight != weight;
 }
 
 double _distance(PinSpot a, PinSpot b) {

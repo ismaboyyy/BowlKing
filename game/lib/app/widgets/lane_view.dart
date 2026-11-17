@@ -4,31 +4,25 @@ import 'package:game/app/widgets/lane_drawing.dart';
 import 'package:game/domain/entities/pin_layout.dart';
 
 class LaneView extends StatelessWidget {
-  const LaneView({super.key, required this.pins, required this.bumpers});
+  const LaneView({super.key, required this.pins});
 
   final List<PinSpot> pins;
-  final bool bumpers;
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-    child: CustomPaint(
-      painter: _LanePainter(pins, bumpers),
-      size: Size.infinite,
-    ),
+    child: CustomPaint(painter: _LanePainter(pins), size: Size.infinite),
   );
 }
 
 class _LanePainter extends CustomPainter {
-  const _LanePainter(this.pins, this.bumpers);
+  const _LanePainter(this.pins);
 
   final List<PinSpot> pins;
-  final bool bumpers;
 
   @override
   void paint(Canvas canvas, Size size) {
     final drawing = LaneDrawing(size);
     drawing.paintLane(canvas);
-    if (bumpers) drawing.paintBumpers(canvas);
     for (final spot in pins) {
       drawing.paintPinSpot(canvas, spot);
     }
@@ -40,5 +34,5 @@ class _LanePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_LanePainter oldDelegate) =>
-      !listEquals(pins, oldDelegate.pins) || bumpers != oldDelegate.bumpers;
+      !listEquals(pins, oldDelegate.pins);
 }

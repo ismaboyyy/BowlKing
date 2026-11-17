@@ -140,12 +140,6 @@ abstract class AppLocalizations {
   /// **'KING'**
   String get logoKing;
 
-  /// No description provided for @bumpers.
-  ///
-  /// In en, this message translates to:
-  /// **'Bumpers'**
-  String get bumpers;
-
   /// No description provided for @pins.
   ///
   /// In en, this message translates to:

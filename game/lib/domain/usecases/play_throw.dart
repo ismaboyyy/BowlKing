@@ -22,7 +22,6 @@ class PlayThrow {
   Future<ThrowOutcome> call({
     required BallWeight weight,
     required List<PinSpot> standing,
-    required bool bumpers,
   }) async {
     final detection = await _throwDetector.detectThrow();
     try {
@@ -41,7 +40,6 @@ class PlayThrow {
               detection: detection,
               weight: weight,
               standing: standing,
-              bumpers: bumpers,
               random: _random,
             )
           : null,

@@ -60,10 +60,7 @@ class _ThrowSetupScene extends StatelessWidget {
         // to the bottom of the screen behind the card
         LaneSlot(
           top: laneTop,
-          child: LaneView(
-            pins: state.standingPins,
-            bumpers: state.settings.bumpers,
-          ),
+          child: LaneView(pins: state.standingPins),
         ),
         Positioned(
           top: HomeSizes.pagePadding,

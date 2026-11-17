@@ -33,9 +33,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get logoKing => 'KING';
 
   @override
-  String get bumpers => 'BARRIÈRES';
-
-  @override
   String get pins => 'Quilles';
 
   @override
