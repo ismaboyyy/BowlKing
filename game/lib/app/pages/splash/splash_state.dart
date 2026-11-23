@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:game/domain/entities/motion_sensor.dart';
 
 sealed class SplashState extends Equatable {
   const SplashState();
@@ -15,6 +16,11 @@ class SplashReady extends SplashState {
   const SplashReady();
 }
 
-class SplashNoGyroscope extends SplashState {
-  const SplashNoGyroscope();
+class SplashNoMotionSensor extends SplashState {
+  const SplashNoMotionSensor(this.missing);
+
+  final Set<MotionSensor> missing;
+
+  @override
+  List<Object> get props => [missing];
 }

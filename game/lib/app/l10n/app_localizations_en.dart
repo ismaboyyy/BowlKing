@@ -186,9 +186,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'BowlKing';
 
   @override
-  String get noGyroscopeTitle => 'No gyroscope found...';
+  String get missingGyroscopeTitle => 'No gyroscope found...';
 
   @override
-  String get noGyroscopeMessage =>
-      'This game detects your throw with the phone\'s gyroscope. This device doesn\'t detect one, so the game can\'t be played here...';
+  String get missingGyroscopeMessage =>
+      'This game detects your throw with the phone\'s gyroscope and accelerometer. This device doesn\'t detect a gyroscope, so the game can\'t be played here...';
+
+  @override
+  String get missingAccelerometerTitle => 'No accelerometer found...';
+
+  @override
+  String get missingAccelerometerMessage =>
+      'This game detects your throw with the phone\'s gyroscope and accelerometer. This device doesn\'t detect an accelerometer, so the game can\'t be played here...';
+
+  @override
+  String get missingSensorsTitle => 'No motion sensors found...';
+
+  @override
+  String get missingSensorsMessage =>
+      'This game detects your throw with the phone\'s gyroscope and accelerometer. This device detects neither, so the game can\'t be played here...';
 }

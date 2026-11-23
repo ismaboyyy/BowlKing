@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:game/app/pages/splash/splash_state.dart';
+import 'package:game/domain/entities/motion_sensor.dart';
 import 'package:game/domain/repositories/throw_detector_repository.dart';
 
 const Duration jingleLength = Duration(milliseconds: 2_088);
@@ -17,12 +18,14 @@ class SplashCubit extends Cubit<SplashState> {
   final Duration _splashTime;
 
   Future<void> start() async {
-    final (_, gyroscopeFound, _) = await (
+    final (_, missing, _) = await (
       Future<void>.delayed(_splashTime),
-      _throwDetector.hasGyroscope().catchError((Object _) => false),
+      _throwDetector.findMissingSensors().catchError(
+        (Object _) => MotionSensor.values.toSet(),
+      ),
       _languageSet,
     ).wait;
     if (isClosed) return;
-    emit(gyroscopeFound ? const SplashReady() : const SplashNoGyroscope());
+    emit(missing.isEmpty ? const SplashReady() : SplashNoMotionSensor(missing));
   }
 }

@@ -49,6 +49,10 @@
   "spare": "SPARE !",
   "gutter": "GOUTTIÈRE !",
   "appTitle": "BowlKing",
-  "noGyroscopeTitle": "Aucun gyroscope trouvé...",
-  "noGyroscopeMessage": "Ce jeu détecte ton lancer avec le gyroscope du téléphone. Cet appareil n'en détecte aucun, donc le jeu ne peut pas être joué ici..."
+  "missingGyroscopeTitle": "Aucun gyroscope trouvé...",
+  "missingGyroscopeMessage": "Ce jeu détecte ton lancer avec le gyroscope et l'accéléromètre du téléphone. Cet appareil ne détecte aucun gyroscope, donc le jeu ne peut pas être joué ici...",
+  "missingAccelerometerTitle": "Aucun accéléromètre trouvé...",
+  "missingAccelerometerMessage": "Ce jeu détecte ton lancer avec le gyroscope et l'accéléromètre du téléphone. Cet appareil ne détecte aucun accéléromètre, donc le jeu ne peut pas être joué ici...",
+  "missingSensorsTitle": "Aucun capteur de mouvement trouvé...",
+  "missingSensorsMessage": "Ce jeu détecte ton lancer avec le gyroscope et l'accéléromètre du téléphone. Cet appareil ne détecte ni l'un ni l'autre, donc le jeu ne peut pas être joué ici..."
 }

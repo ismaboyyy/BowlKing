@@ -26,7 +26,7 @@ Widget _localized(String language, Widget child) => Localizations(
 
 Widget _title() => Builder(
   builder: (context) => WaveText(
-    AppLocalizations.of(context).noGyroscopeTitle,
+    AppLocalizations.of(context).missingSensorsTitle,
     style: AppTextStyles.title,
     color: AppColors.yellow,
     outlineColor: AppColors.ink,
@@ -56,7 +56,7 @@ void main() {
 
           final text = AppLocalizations.of(
             tester.element(find.byType(WaveText)),
-          ).noGyroscopeTitle;
+          ).missingSensorsTitle;
           expect(find.bySemanticsLabel(text), findsOneWidget);
           semantics.dispose();
         });
@@ -66,7 +66,7 @@ void main() {
 
           final text = AppLocalizations.of(
             tester.element(find.byType(WaveText)),
-          ).noGyroscopeTitle;
+          ).missingSensorsTitle;
           expect(
             find.byType(OutlinedText),
             findsNWidgets(text.replaceAll(' ', '').length),

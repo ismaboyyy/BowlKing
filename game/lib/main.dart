@@ -17,11 +17,14 @@ import 'package:game/device/repositories/device_locale_repository_impl.dart';
 import 'package:game/device/repositories/fake_throw_detector_repository.dart';
 import 'package:game/device/repositories/haptics_repository_impl.dart';
 import 'package:game/device/repositories/throw_detector_repository_impl.dart';
+import 'package:game/domain/entities/motion_sensor.dart';
 import 'package:game/domain/repositories/throw_detector_repository.dart';
 import 'package:game/domain/usecases/resolve_locale.dart';
 
 const bool _fakeGyroscope =
     !kReleaseMode && bool.fromEnvironment('FAKE_GYROSCOPE');
+const bool _fakeAccelerometer =
+    !kReleaseMode && bool.fromEnvironment('FAKE_ACCELEROMETER');
 const bool _fakeThrowDetection = bool.fromEnvironment(
   'FAKE_THROW_DETECTION',
   defaultValue: true,
@@ -31,9 +34,18 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 
-  final ThrowDetectorRepository throwDetector = _fakeGyroscope
-      ? FakeThrowDetectorRepository(detects: _fakeThrowDetection)
-      : ThrowDetectorRepositoryImpl(MotionDataSource());
+  final realSensors = ThrowDetectorRepositoryImpl(MotionDataSource());
+  final ThrowDetectorRepository throwDetector =
+      _fakeGyroscope || _fakeAccelerometer
+      ? FakeThrowDetectorRepository(
+          detects: _fakeThrowDetection,
+          faked: {
+            if (_fakeGyroscope) MotionSensor.gyroscope,
+            if (_fakeAccelerometer) MotionSensor.accelerometer,
+          },
+          sensors: realSensors,
+        )
+      : realSensors;
   final preferences = PreferencesDataSource();
   final localeRepository = LocaleRepositoryImpl(preferences);
   final deviceLocaleRepository = DeviceLocaleRepositoryImpl(

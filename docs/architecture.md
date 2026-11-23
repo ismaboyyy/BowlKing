@@ -23,13 +23,13 @@ This file details the game's architecture.
 ### Pages and navigation
 
 - Flow: Splash, Home, Game, Game over, then Home or Play again.
-- Each page has its own Cubit, except `NoGyroscopePage`, which has nothing to do.
+- Each page has its own Cubit, except `NoMotionSensorPage`, which has nothing to do.
 - Throw setup, Swing, Result and Throw not detected are views of one `GamePage`, picked by the `GameCubit` state. The back button can't jump back mid-throw.
 - The system back is disabled on Game and Game over, so a game is never lost by accident. On Throw setup, a Home chip leaves, and asks first once a ball has been thrown.
 
 ### Splash
 
-- The splash waits for its animation, the gyroscope check and the language, all in parallel, so Home shows up in the right language.
+- The splash waits for its animation, the motion sensor check and the language, all in parallel, so Home shows up in the right language.
 
 ### Audio
 
@@ -58,9 +58,10 @@ This file details the game's architecture.
 
 - Shared controls request a light tap through `HapticsRepository`; its data source uses a short Android vibration and the native iOS selection tick.
 
-### Gyroscope availability
+### Motion sensor availability
 
-- On the splash and on Swing, an error or no reading in time means no gyroscope. The app then shows No gyroscope until the player closes it.
+- The throw needs both the gyroscope and the accelerometer. On the splash and on Swing, an error or no reading in time from either means it is missing.
+- The app then shows No motion sensor, which names the missing sensor (gyroscope, accelerometer or both), until the player closes it.
 
 ### Throw detection
 
@@ -69,19 +70,22 @@ Current rule, to confirm after more tests on phones.
 - Each attempt starts still in the player's chosen grip; the accelerometer establishes vertical, then gyroscope rotations track heading relative to that starting position.
 - A throw is a backswing, then a stronger turn back the other way; its axis comes from the backswing and either hand works.
 - The speed is the forward peak in rad/s, measured until a sustained drop or the capture limit; cancel and sensor errors still stop detection immediately.
-- The repository reports live heading through a callback and retains heading at the forward peak for simulation; failed calibration ends as not detected.
+- The repository reports live heading through a callback and retains heading at the forward peak for simulation; failed calibration means no accelerometer.
 - A backwards or sideways swing still counts. Only no throw motion before the timeout is "not detected".
 
 Detection timing lives in `domain/entities/throw_detection.dart`, heading in `throw_aim.dart`, and sensor sampling in `device/datasources/motion_data_source.dart`. Cancel stops both sensor subscriptions.
 
-### Fake gyroscope (debug only)
+### Fake motion sensors (debug only)
 
-Simulators have no gyroscope. These flags fake it so every screen can be checked. Release builds ignore them.
+Simulators have no motion sensors. Each flag fakes one sensor; a sensor without its flag is checked for real. With any flag, throws are faked. Release builds ignore them.
 
 | Command (from `game/`) | Effect |
 | --- | --- |
-| `flutter run --dart-define=FAKE_GYROSCOPE=true` | The gyroscope is always found. Every throw is detected after a short wait, at a fixed speed |
-| `flutter run --dart-define=FAKE_GYROSCOPE=true --dart-define=FAKE_THROW_DETECTION=false` | Same, but every throw is not detected |
+| `flutter run --dart-define=FAKE_GYROSCOPE=true --dart-define=FAKE_ACCELEROMETER=true` | Both sensors are found. Every throw is detected after a short wait, at a fixed speed |
+| Same, plus `--dart-define=FAKE_THROW_DETECTION=false` | Same, but every throw is not detected |
+| `flutter run --dart-define=FAKE_GYROSCOPE=true` | On a simulator, No motion sensor names the accelerometer |
+| `flutter run --dart-define=FAKE_ACCELEROMETER=true` | On a simulator, No motion sensor names the gyroscope |
+| `flutter run` | On a simulator, No motion sensor names both |
 
 ### Settings
 
@@ -129,7 +133,7 @@ MA_AdMoApp/
         │   ├── l10n/
         │   ├── cubits/             # app-wide cubits above MaterialApp (LocaleCubit, AudioCubit)
         │   ├── widgets/            # shared components
-        │   └── pages/<name>/       # page, cubit, state (no_gyroscope: page only, game: one widget per view)
+        │   └── pages/<name>/       # page, cubit, state (no_motion_sensor: page only, game: one widget per view)
         ├── domain/                 # domain layer, pure Dart, no Flutter
         │   ├── entities/           # models and their pure logic (scoring, throw simulation, swing evaluation)
         │   ├── usecases/           # actions that combine repositories

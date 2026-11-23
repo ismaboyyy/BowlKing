@@ -18,7 +18,7 @@ class PlayThrow {
   final HapticsRepository _haptics;
   final Random _random;
 
-  /// Throws [GyroscopeUnavailableException] when the gyroscope is lost.
+  /// Throws [MotionSensorUnavailableException] when a motion sensor is lost.
   Future<ThrowOutcome> call({
     required BallWeight weight,
     required List<PinSpot> standing,

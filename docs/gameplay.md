@@ -102,7 +102,7 @@ All sound effects are `.mp3` files in `game/assets/sfx/`, named after the moment
 | SPARE! | `spare.mp3` |
 | GUTTER! | `gutter.mp3` |
 | Throw not detected, with the two buzzes | `throw-not-detected.mp3` |
-| No gyroscope | `no-gyroscope.mp3` |
+| No motion sensor | `no-motion-sensor.mp3` |
 | Game over | `game-over.mp3` |
 | New high score on Game over | `new-high-score.mp3` |
 | Button tap, with the haptic tick | `button-tap.mp3` |

@@ -31,7 +31,7 @@ void main() {
               GlowBackground(
                 child: Builder(
                   builder: (context) =>
-                      Text(AppLocalizations.of(context).noGyroscopeTitle),
+                      Text(AppLocalizations.of(context).missingSensorsTitle),
                 ),
               ),
             ),

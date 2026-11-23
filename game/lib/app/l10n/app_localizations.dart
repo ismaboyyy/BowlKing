@@ -46,12 +46,12 @@ import 'app_localizations_fr.dart';
 ///
 /// iOS applications define key application metadata, including supported
 /// locales, in an Info.plist file that is built into the application bundle.
-/// To configure the locales supported by your app, you’ll need to edit this
+/// To configure the locales supported by your app, you'll need to edit this
 /// file.
 ///
-/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// First, open your project's ios/Runner.xcworkspace Xcode workspace file.
 /// Then, in the Project Navigator, open the Info.plist file under the Runner
-/// project’s Runner folder.
+/// project's Runner folder.
 ///
 /// Next, select the Information Property List item, select Add Item from the
 /// Editor menu, then select Localizations from the pop-up menu.
@@ -392,17 +392,41 @@ abstract class AppLocalizations {
   /// **'BowlKing'**
   String get appTitle;
 
-  /// Title of the No gyroscope screen, shown when the phone has no gyroscope.
+  /// Title of the No motion sensor screen, when only the gyroscope is missing.
   ///
   /// In en, this message translates to:
   /// **'No gyroscope found...'**
-  String get noGyroscopeTitle;
+  String get missingGyroscopeTitle;
 
-  /// Explanation in the card of the No gyroscope screen.
+  /// Explanation in the card of the No motion sensor screen, when only the gyroscope is missing.
   ///
   /// In en, this message translates to:
-  /// **'This game detects your throw with the phone\'s gyroscope. This device doesn\'t detect one, so the game can\'t be played here...'**
-  String get noGyroscopeMessage;
+  /// **'This game detects your throw with the phone\'s gyroscope and accelerometer. This device doesn\'t detect a gyroscope, so the game can\'t be played here...'**
+  String get missingGyroscopeMessage;
+
+  /// Title of the No motion sensor screen, when only the accelerometer is missing.
+  ///
+  /// In en, this message translates to:
+  /// **'No accelerometer found...'**
+  String get missingAccelerometerTitle;
+
+  /// Explanation in the card of the No motion sensor screen, when only the accelerometer is missing.
+  ///
+  /// In en, this message translates to:
+  /// **'This game detects your throw with the phone\'s gyroscope and accelerometer. This device doesn\'t detect an accelerometer, so the game can\'t be played here...'**
+  String get missingAccelerometerMessage;
+
+  /// Title of the No motion sensor screen, when both the gyroscope and the accelerometer are missing.
+  ///
+  /// In en, this message translates to:
+  /// **'No motion sensors found...'**
+  String get missingSensorsTitle;
+
+  /// Explanation in the card of the No motion sensor screen, when both sensors are missing.
+  ///
+  /// In en, this message translates to:
+  /// **'This game detects your throw with the phone\'s gyroscope and accelerometer. This device detects neither, so the game can\'t be played here...'**
+  String get missingSensorsMessage;
 }
 
 class _AppLocalizationsDelegate

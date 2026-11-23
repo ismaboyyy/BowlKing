@@ -4,21 +4,22 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game/app/pages/splash/splash_cubit.dart';
 import 'package:game/app/pages/splash/splash_state.dart';
+import 'package:game/domain/entities/motion_sensor.dart';
 import 'package:game/domain/entities/throw_detection.dart';
 import 'package:game/domain/repositories/throw_detector_repository.dart';
 
 const Duration _splashTime = Duration(milliseconds: 10);
 
 class _FakeThrowDetectorRepository implements ThrowDetectorRepository {
-  _FakeThrowDetectorRepository({this.found = true, this.fails = false});
+  _FakeThrowDetectorRepository({this.missing = const {}, this.fails = false});
 
-  final bool found;
+  final Set<MotionSensor> missing;
   final bool fails;
 
   @override
-  Future<bool> hasGyroscope() async {
+  Future<Set<MotionSensor>> findMissingSensors() async {
     if (fails) throw Exception('sensor error');
-    return found;
+    return missing;
   }
 
   @override
@@ -45,26 +46,36 @@ void main() {
     });
 
     blocTest<SplashCubit, SplashState>(
-      'is ready when the gyroscope is found',
+      'is ready when both motion sensors are found',
       build: _cubit,
       act: (cubit) => cubit.start(),
       expect: () => [const SplashReady()],
     );
 
     blocTest<SplashCubit, SplashState>(
-      'shows no gyroscope when none is found',
-      build: () =>
-          _cubit(throwDetector: _FakeThrowDetectorRepository(found: false)),
+      'names the missing motion sensor',
+      build: () => _cubit(
+        throwDetector: _FakeThrowDetectorRepository(
+          missing: {MotionSensor.accelerometer},
+        ),
+      ),
       act: (cubit) => cubit.start(),
-      expect: () => [const SplashNoGyroscope()],
+      expect: () => [
+        const SplashNoMotionSensor({MotionSensor.accelerometer}),
+      ],
     );
 
     blocTest<SplashCubit, SplashState>(
-      'shows no gyroscope when the check fails',
+      'counts both motion sensors missing when the check fails',
       build: () =>
           _cubit(throwDetector: _FakeThrowDetectorRepository(fails: true)),
       act: (cubit) => cubit.start(),
-      expect: () => [const SplashNoGyroscope()],
+      expect: () => [
+        const SplashNoMotionSensor({
+          MotionSensor.gyroscope,
+          MotionSensor.accelerometer,
+        }),
+      ],
     );
 
     test('waits for the splash time', () async {

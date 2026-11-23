@@ -187,9 +187,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String get appTitle => 'BowlKing';
 
   @override
-  String get noGyroscopeTitle => 'Aucun gyroscope trouvé...';
+  String get missingGyroscopeTitle => 'Aucun gyroscope trouvé...';
 
   @override
-  String get noGyroscopeMessage =>
-      'Ce jeu détecte ton lancer avec le gyroscope du téléphone. Cet appareil n\'en détecte aucun, donc le jeu ne peut pas être joué ici...';
+  String get missingGyroscopeMessage =>
+      'Ce jeu détecte ton lancer avec le gyroscope et l\'accéléromètre du téléphone. Cet appareil ne détecte aucun gyroscope, donc le jeu ne peut pas être joué ici...';
+
+  @override
+  String get missingAccelerometerTitle => 'Aucun accéléromètre trouvé...';
+
+  @override
+  String get missingAccelerometerMessage =>
+      'Ce jeu détecte ton lancer avec le gyroscope et l\'accéléromètre du téléphone. Cet appareil ne détecte aucun accéléromètre, donc le jeu ne peut pas être joué ici...';
+
+  @override
+  String get missingSensorsTitle => 'Aucun capteur de mouvement trouvé...';
+
+  @override
+  String get missingSensorsMessage =>
+      'Ce jeu détecte ton lancer avec le gyroscope et l\'accéléromètre du téléphone. Cet appareil ne détecte ni l\'un ni l\'autre, donc le jeu ne peut pas être joué ici...';
 }

@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game/domain/entities/ball_weight.dart';
 import 'package:game/domain/entities/detection_status.dart';
+import 'package:game/domain/entities/motion_sensor.dart';
 import 'package:game/domain/entities/pin_layout.dart';
 import 'package:game/domain/entities/throw_detection.dart';
 import 'package:game/domain/entities/throw_outcome.dart';
@@ -17,7 +18,7 @@ class _FakeThrowDetectorRepository implements ThrowDetectorRepository {
   final Future<ThrowDetection> Function() detection;
 
   @override
-  Future<bool> hasGyroscope() async => true;
+  Future<Set<MotionSensor>> findMissingSensors() async => {};
 
   @override
   Future<ThrowDetection> detectThrow({void Function(double angle)? onAim}) =>
@@ -114,10 +115,12 @@ void main() {
       expect((await _play(_detected, haptics)).result, isNotNull);
     });
 
-    test('passes on a lost gyroscope', () {
+    test('passes on a lost motion sensor', () {
       final playThrow = PlayThrow(
         _FakeThrowDetectorRepository(
-          () async => throw const GyroscopeUnavailableException(),
+          () async => throw const MotionSensorUnavailableException({
+            MotionSensor.accelerometer,
+          }),
         ),
         _FakeHapticsRepository(),
       );
@@ -128,7 +131,7 @@ void main() {
           standing: PinLayout(10).spots,
           bumpers: true,
         ),
-        throwsA(isA<GyroscopeUnavailableException>()),
+        throwsA(isA<MotionSensorUnavailableException>()),
       );
     });
   });

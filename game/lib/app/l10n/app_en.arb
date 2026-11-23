@@ -59,12 +59,28 @@
   "@appTitle": {
     "description": "App name. Android shows it in the recent apps screen. The home screen name is set in Info.plist and AndroidManifest.xml."
   },
-  "noGyroscopeTitle": "No gyroscope found...",
-  "@noGyroscopeTitle": {
-    "description": "Title of the No gyroscope screen, shown when the phone has no gyroscope."
+  "missingGyroscopeTitle": "No gyroscope found...",
+  "@missingGyroscopeTitle": {
+    "description": "Title of the No motion sensor screen, when only the gyroscope is missing."
   },
-  "noGyroscopeMessage": "This game detects your throw with the phone's gyroscope. This device doesn't detect one, so the game can't be played here...",
-  "@noGyroscopeMessage": {
-    "description": "Explanation in the card of the No gyroscope screen."
+  "missingGyroscopeMessage": "This game detects your throw with the phone's gyroscope and accelerometer. This device doesn't detect a gyroscope, so the game can't be played here...",
+  "@missingGyroscopeMessage": {
+    "description": "Explanation in the card of the No motion sensor screen, when only the gyroscope is missing."
+  },
+  "missingAccelerometerTitle": "No accelerometer found...",
+  "@missingAccelerometerTitle": {
+    "description": "Title of the No motion sensor screen, when only the accelerometer is missing."
+  },
+  "missingAccelerometerMessage": "This game detects your throw with the phone's gyroscope and accelerometer. This device doesn't detect an accelerometer, so the game can't be played here...",
+  "@missingAccelerometerMessage": {
+    "description": "Explanation in the card of the No motion sensor screen, when only the accelerometer is missing."
+  },
+  "missingSensorsTitle": "No motion sensors found...",
+  "@missingSensorsTitle": {
+    "description": "Title of the No motion sensor screen, when both the gyroscope and the accelerometer are missing."
+  },
+  "missingSensorsMessage": "This game detects your throw with the phone's gyroscope and accelerometer. This device detects neither, so the game can't be played here...",
+  "@missingSensorsMessage": {
+    "description": "Explanation in the card of the No motion sensor screen, when both sensors are missing."
   }
 }

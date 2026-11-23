@@ -19,7 +19,7 @@ const Duration peakSettleWindow = Duration(milliseconds: 80);
 const Duration peakCaptureWindow = Duration(milliseconds: 300);
 const double _peakDropRatio = 0.9;
 
-const Duration gyroscopeStartupWindow = Duration(milliseconds: 3_000);
+const Duration sensorStartupWindow = Duration(milliseconds: 3_000);
 
 /// Longest gap between readings, far above the sampling period.
 const Duration readingWindow = Duration(milliseconds: 500);

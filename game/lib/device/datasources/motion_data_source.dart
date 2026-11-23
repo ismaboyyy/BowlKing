@@ -56,6 +56,10 @@ class MotionDataSource {
     }
   }
 
+  Stream<({double x, double y, double z})> watchAccelerometer() =>
+      accelerometerEventStream(samplingPeriod: samplingPeriod)
+          .map((event) => (x: event.x, y: event.y, z: event.z));
+
   Stream<GyroscopeReading> watchGyroscope() {
     return gyroscopeEventStream(samplingPeriod: samplingPeriod).map(
       (event) => GyroscopeReading(

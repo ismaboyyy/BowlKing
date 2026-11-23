@@ -24,18 +24,20 @@ flutter devices
 
 ### iPhone simulator (on Mac)
 
-The simulator has no gyroscope, so run it with the fake gyroscope flags (see [docs/architecture.md](docs/architecture.md)). The device name comes from `flutter devices`, for example `iPhone 17`.
+The simulator has no gyroscope or accelerometer, so run it with the fake sensor flags (see [docs/architecture.md](docs/architecture.md)). The device name comes from `flutter devices`, for example `iPhone 17`.
 
 ```bash
 open -a Simulator
-flutter run -d "iPhone 17" --dart-define=FAKE_GYROSCOPE=true
+flutter run -d "iPhone 17" --dart-define=FAKE_GYROSCOPE=true --dart-define=FAKE_ACCELEROMETER=true
 ```
 
 To make every throw "not detected" instead:
 
 ```bash
-flutter run -d "iPhone 17" --dart-define=FAKE_GYROSCOPE=true --dart-define=FAKE_THROW_DETECTION=false
+flutter run -d "iPhone 17" --dart-define=FAKE_GYROSCOPE=true --dart-define=FAKE_ACCELEROMETER=true --dart-define=FAKE_THROW_DETECTION=false
 ```
+
+Leave out one flag to see No motion sensor name that sensor, or both to see it name both.
 
 The flags are ignored in release builds. A real iPhone never needs them.
 

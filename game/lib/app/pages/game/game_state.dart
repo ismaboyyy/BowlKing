@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:game/app/pages/game/thrown_ball.dart';
 import 'package:game/domain/entities/ball_weight.dart';
 import 'package:game/domain/entities/game_settings.dart';
+import 'package:game/domain/entities/motion_sensor.dart';
 import 'package:game/domain/entities/pin_layout.dart';
 import 'package:game/domain/entities/scorecard.dart';
 
@@ -18,7 +19,7 @@ class GameState extends Equatable {
     this.thrownBall,
     this.weight = BallWeight.medium,
     this.view = GameView.throwSetup,
-    this.gyroscopeLost = false,
+    this.lostSensors = const {},
     this.aimAngle = 0,
     this.aimReady = false,
   }) : scorecard = scorecard ?? Scorecard(settings),
@@ -35,7 +36,7 @@ class GameState extends Equatable {
 
   final BallWeight weight;
   final GameView view;
-  final bool gyroscopeLost;
+  final Set<MotionSensor> lostSensors;
   final double aimAngle;
   final bool aimReady;
 
@@ -52,7 +53,7 @@ class GameState extends Equatable {
     ThrownBall? thrownBall,
     BallWeight? weight,
     GameView? view,
-    bool? gyroscopeLost,
+    Set<MotionSensor>? lostSensors,
     double? aimAngle,
     bool? aimReady,
   }) => GameState(
@@ -62,7 +63,7 @@ class GameState extends Equatable {
     thrownBall: thrownBall ?? this.thrownBall,
     weight: weight ?? this.weight,
     view: view ?? this.view,
-    gyroscopeLost: gyroscopeLost ?? this.gyroscopeLost,
+    lostSensors: lostSensors ?? this.lostSensors,
     aimAngle: aimAngle ?? this.aimAngle,
     aimReady: aimReady ?? this.aimReady,
   );
@@ -75,7 +76,7 @@ class GameState extends Equatable {
     thrownBall,
     weight,
     view,
-    gyroscopeLost,
+    lostSensors,
     aimAngle,
     aimReady,
   ];

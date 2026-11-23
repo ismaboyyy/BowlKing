@@ -15,7 +15,7 @@ import 'package:game/app/pages/game/throw_not_detected_view.dart';
 import 'package:game/app/pages/game/throw_setup_view.dart';
 import 'package:game/app/pages/game_over/game_over_page.dart';
 import 'package:game/app/pages/home/home_page.dart';
-import 'package:game/app/pages/no_gyroscope/no_gyroscope_page.dart';
+import 'package:game/app/pages/no_motion_sensor/no_motion_sensor_page.dart';
 import 'package:game/app/pages/splash/splash_cubit.dart';
 import 'package:game/app/pages/splash/splash_page.dart';
 import 'package:game/app/theme/app_sizes.dart';
@@ -32,6 +32,7 @@ import 'package:game/domain/entities/ball_weight.dart';
 import 'package:game/domain/entities/detection_status.dart';
 import 'package:game/domain/entities/game_settings.dart';
 import 'package:game/domain/entities/language.dart';
+import 'package:game/domain/entities/motion_sensor.dart';
 import 'package:game/domain/entities/sound.dart';
 import 'package:game/domain/entities/throw_detection.dart';
 import 'package:game/domain/repositories/audio_repository.dart';
@@ -55,14 +56,14 @@ class FakeHapticsRepository implements HapticsRepository {
 }
 
 class FakeThrowDetectorRepository implements ThrowDetectorRepository {
-  FakeThrowDetectorRepository({this.found = true});
+  FakeThrowDetectorRepository({this.missing = const {}});
 
-  final bool found;
+  final Set<MotionSensor> missing;
   Completer<ThrowDetection> detection = Completer();
   void Function(double angle)? aimChanged;
 
   @override
-  Future<bool> hasGyroscope() async => found;
+  Future<Set<MotionSensor>> findMissingSensors() async => missing;
 
   @override
   Future<ThrowDetection> detectThrow({void Function(double angle)? onAim}) {
@@ -163,7 +164,7 @@ void main() {
   Future<LocaleCubit> pumpApp(
     WidgetTester tester,
     Language language, {
-    bool gyroscopeFound = true,
+    Set<MotionSensor> missingSensors = const {},
     Size size = const Size(390, 844),
     bool? savedBumpers,
   }) async {
@@ -178,7 +179,7 @@ void main() {
     audio = FakeAudioRepository();
     final audioCubit = AudioCubit(audio);
     addTearDown(audioCubit.close);
-    throwDetector = FakeThrowDetectorRepository(found: gyroscopeFound);
+    throwDetector = FakeThrowDetectorRepository(missing: missingSensors);
     bumpers = FakeBumpersRepository()..bumpers = savedBumpers;
     highScore = FakeHighScoreRepository()..score = 128;
     await tester.pumpWidget(
@@ -242,13 +243,22 @@ void main() {
       expect(find.byType(SplashPage), findsNothing);
     });
 
-    testWidgets('goes to No gyroscope without one', (tester) async {
-      await pumpApp(tester, Language.en, gyroscopeFound: false);
+    testWidgets('goes to No motion sensor without an accelerometer', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        Language.en,
+        missingSensors: {MotionSensor.accelerometer},
+      );
       await finishSplash(tester);
 
-      expect(find.byType(NoGyroscopePage), findsOneWidget);
+      final page = tester.widget<NoMotionSensorPage>(
+        find.byType(NoMotionSensorPage),
+      );
+      expect(page.missing, {MotionSensor.accelerometer});
       expect(find.byType(SplashPage), findsNothing);
-      expect(audio.played, [Sound.splash, Sound.noGyroscope]);
+      expect(audio.played, [Sound.splash, Sound.noMotionSensor]);
     });
 
     testWidgets('plays the jingle when the logo appears', (tester) async {
@@ -652,7 +662,7 @@ void main() {
     expect(find.byType(ThrowSetupView), findsOneWidget);
   });
 
-  testWidgets('a lost gyroscope during Swing shows No gyroscope', (
+  testWidgets('a lost gyroscope during Swing shows No motion sensor', (
     tester,
   ) async {
     await pumpHome(tester, Language.en);
@@ -662,13 +672,16 @@ void main() {
     audio.played.clear();
 
     throwDetector.detection.completeError(
-      const GyroscopeUnavailableException(),
+      const MotionSensorUnavailableException({MotionSensor.gyroscope}),
     );
     await tester.pump();
     await tester.pump(_transition);
 
-    expect(audio.played, [Sound.noGyroscope]);
-    expect(find.byType(NoGyroscopePage), findsOneWidget);
+    expect(audio.played, [Sound.noMotionSensor]);
+    final page = tester.widget<NoMotionSensorPage>(
+      find.byType(NoMotionSensorPage),
+    );
+    expect(page.missing, {MotionSensor.gyroscope});
     expect(find.byType(GamePage), findsNothing);
   });
 

@@ -84,6 +84,11 @@ package "domain/entities" {
     cancelled
   }
 
+  enum MotionSensor {
+    gyroscope
+    accelerometer
+  }
+
   class ThrowResult {
     ballLine : (start, end) {0 to 1 across the lane}
     knockedPins : Set<int>
@@ -110,7 +115,7 @@ package "domain/entities" {
     spare
     gutter
     throwNotDetected
-    noGyroscope
+    noMotionSensor
     gameOver
     newHighScore
     buttonTap
@@ -141,12 +146,14 @@ package "domain/usecases" {
 
 package "domain/repositories (abstract)" {
   interface ThrowDetectorRepository {
-    hasGyroscope() : Future<bool>
+    findMissingSensors() : Future<Set<MotionSensor>>
     detectThrow(onAim : Function(double)?) : Future<ThrowDetection>
     cancelDetection() : void
   }
 
-  class GyroscopeUnavailableException <<exception>>
+  class MotionSensorUnavailableException <<exception>> {
+    missing : Set<MotionSensor>
+  }
 
   interface HapticsRepository {
     tap() : Future<void>
@@ -197,7 +204,9 @@ ThrowResult ..> PinSpot
 ThrowOutcome *-- DetectionStatus
 ThrowOutcome o-- "0..1" ThrowResult
 
-ThrowDetectorRepository ..> GyroscopeUnavailableException : detectThrow() throws
+ThrowDetectorRepository ..> MotionSensorUnavailableException : detectThrow() throws
+ThrowDetectorRepository ..> MotionSensor
+MotionSensorUnavailableException ..> MotionSensor
 
 PlayThrow ..> ThrowDetectorRepository
 PlayThrow ..> HapticsRepository

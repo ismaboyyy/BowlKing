@@ -31,8 +31,8 @@ package "presentation layer" as app {
     [GameOverCubit]
     [GameOverState]
   }
-  package "no gyroscope" {
-    [NoGyroscopePage]
+  package "no motion sensor" {
+    [NoMotionSensorPage]
   }
   [App]
   [LocaleCubit]

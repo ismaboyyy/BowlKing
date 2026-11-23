@@ -9,6 +9,7 @@ import 'package:game/domain/entities/ball_call.dart';
 import 'package:game/domain/entities/ball_weight.dart';
 import 'package:game/domain/entities/detection_status.dart';
 import 'package:game/domain/entities/game_settings.dart';
+import 'package:game/domain/entities/motion_sensor.dart';
 import 'package:game/domain/entities/pin_layout.dart';
 import 'package:game/domain/entities/scorecard.dart';
 import 'package:game/domain/entities/throw_detection.dart';
@@ -37,11 +38,12 @@ class _FakeThrowDetectorRepository implements ThrowDetectorRepository {
     ),
   );
 
-  void fail() =>
-      _detection.completeError(const GyroscopeUnavailableException());
+  void fail() => _detection.completeError(
+    const MotionSensorUnavailableException({MotionSensor.accelerometer}),
+  );
 
   @override
-  Future<bool> hasGyroscope() async => true;
+  Future<Set<MotionSensor>> findMissingSensors() async => {};
 
   @override
   Future<ThrowDetection> detectThrow({void Function(double angle)? onAim}) {
@@ -88,7 +90,7 @@ void main() {
     expect(state.scorecard, Scorecard(settings));
     expect(state.weight, BallWeight.medium);
     expect(state.view, GameView.throwSetup);
-    expect(state.gyroscopeLost, isFalse);
+    expect(state.lostSensors, isEmpty);
   });
 
   test(
@@ -190,13 +192,16 @@ void main() {
   );
 
   blocTest<GameCubit, GameState>(
-    'reports a lost gyroscope',
+    'reports the lost motion sensor',
     build: buildCubit,
     act: (cubit) async {
       unawaited(cubit.throwBall());
       throwDetector.fail();
     },
-    expect: () => [swing, swing.copyWith(gyroscopeLost: true)],
+    expect: () => [
+      swing,
+      swing.copyWith(lostSensors: {MotionSensor.accelerometer}),
+    ],
   );
 
   group('with 1 pin, where a clean throw always hits', () {

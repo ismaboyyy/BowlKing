@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:game/device/datasources/motion_data_source.dart';
 import 'package:game/domain/entities/detection_status.dart';
 import 'package:game/domain/entities/gyroscope_reading.dart';
+import 'package:game/domain/entities/motion_sensor.dart';
 import 'package:game/domain/entities/throw_detection.dart';
 import 'package:game/domain/entities/throw_aim.dart';
 import 'package:game/domain/repositories/throw_detector_repository.dart';
@@ -12,7 +13,7 @@ class ThrowDetectorRepositoryImpl implements ThrowDetectorRepository {
     this._dataSource, {
     this.timeout = swingTimeout,
     this.window = readingWindow,
-    this.startupWindow = gyroscopeStartupWindow,
+    this.startupWindow = sensorStartupWindow,
   });
 
   final MotionDataSource _dataSource;
@@ -25,9 +26,20 @@ class ThrowDetectorRepositoryImpl implements ThrowDetectorRepository {
   Timer? _timer;
 
   @override
-  Future<bool> hasGyroscope() async {
+  Future<Set<MotionSensor>> findMissingSensors() async {
+    final (gyroscope, accelerometer) = await (
+      _sends(_dataSource.watchGyroscope()),
+      _sends(_dataSource.watchAccelerometer()),
+    ).wait;
+    return {
+      if (!gyroscope) MotionSensor.gyroscope,
+      if (!accelerometer) MotionSensor.accelerometer,
+    };
+  }
+
+  Future<bool> _sends(Stream<Object> readings) async {
     try {
-      await _dataSource.watchGyroscope().timeout(startupWindow).first;
+      await readings.timeout(startupWindow).first;
       return true;
     } catch (_) {
       return false;
@@ -60,7 +72,11 @@ class ThrowDetectorRepositoryImpl implements ThrowDetectorRepository {
     _subscription = _dataSource
         .watchGyroscope()
         .timeout(window)
-        .listen(collect, onError: (Object _) => _fail(), onDone: _fail);
+        .listen(
+          collect,
+          onError: (Object _) => _fail(MotionSensor.gyroscope),
+          onDone: () => _fail(MotionSensor.gyroscope),
+        );
     _timer = Timer(
       timeout,
       () => _finish(ThrowDetection.evaluateSwing(readings)),
@@ -76,9 +92,7 @@ class ThrowDetectorRepositoryImpl implements ThrowDetectorRepository {
         }
         pending.clear();
       } catch (_) {
-        if (_detection == detection) {
-          _finish(const ThrowDetection(status: DetectionStatus.notDetected));
-        }
+        if (_detection == detection) _fail(MotionSensor.accelerometer);
       }
     }());
     return detection.future;
@@ -94,10 +108,10 @@ class ThrowDetectorRepositoryImpl implements ThrowDetectorRepository {
     if (detection != null && !detection.isCompleted) detection.complete(result);
   }
 
-  void _fail() {
+  void _fail(MotionSensor sensor) {
     final detection = _stop();
     if (detection != null && !detection.isCompleted) {
-      detection.completeError(const GyroscopeUnavailableException());
+      detection.completeError(MotionSensorUnavailableException({sensor}));
     }
   }
 

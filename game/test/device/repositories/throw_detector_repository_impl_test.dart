@@ -5,12 +5,19 @@ import 'package:game/device/datasources/motion_data_source.dart';
 import 'package:game/device/repositories/throw_detector_repository_impl.dart';
 import 'package:game/domain/entities/detection_status.dart';
 import 'package:game/domain/entities/gyroscope_reading.dart';
+import 'package:game/domain/entities/motion_sensor.dart';
 import 'package:game/domain/entities/throw_detection.dart';
 import 'package:game/domain/repositories/throw_detector_repository.dart';
 
 class _FakeMotionDataSource implements MotionDataSource {
   final controller = StreamController<GyroscopeReading>.broadcast();
+  final accelerometer =
+      StreamController<({double x, double y, double z})>.broadcast();
   Completer<({double x, double y, double z})>? gravity;
+
+  @override
+  Stream<({double x, double y, double z})> watchAccelerometer() =>
+      accelerometer.stream;
 
   @override
   Future<({double x, double y, double z})> readGravity() =>
@@ -43,6 +50,8 @@ final GyroscopeReading _weakSwing = GyroscopeReading(
   timestamp: _start,
 );
 
+const ({double x, double y, double z}) _still = (x: 0, y: 0, z: 9.81);
+
 const Duration _shortWait = Duration(milliseconds: 30);
 const Duration _longWait = Duration(milliseconds: 10_000);
 
@@ -57,7 +66,10 @@ void main() {
   late _FakeMotionDataSource dataSource;
 
   setUp(() => dataSource = _FakeMotionDataSource());
-  tearDown(() => dataSource.controller.close());
+  tearDown(() {
+    dataSource.controller.close();
+    dataSource.accelerometer.close();
+  });
 
   ThrowDetectorRepositoryImpl buildRepository({
     Duration timeout = _longWait,
@@ -71,11 +83,19 @@ void main() {
   );
 
   group('detectThrow', () {
-    test('failed acceleration calibration allows a retry', () async {
+    test('failed calibration means no accelerometer', () async {
       dataSource.gravity = Completer()
         ..completeError(StateError('No acceleration'));
-      final result = await buildRepository().detectThrow();
-      expect(result.status, DetectionStatus.notDetected);
+      await expectLater(
+        buildRepository().detectThrow(),
+        throwsA(
+          isA<MotionSensorUnavailableException>().having(
+            (error) => error.missing,
+            'missing',
+            {MotionSensor.accelerometer},
+          ),
+        ),
+      );
       expect(dataSource.controller.hasListener, isFalse);
     });
 
@@ -223,7 +243,7 @@ void main() {
         final detection = repository.detectThrow();
         final assertion = expectLater(
           detection,
-          throwsA(isA<GyroscopeUnavailableException>()),
+          throwsA(isA<MotionSensorUnavailableException>()),
         );
         dataSource.controller.add(_backswing);
         dataSource.controller.add(_at(600, -6));
@@ -239,7 +259,7 @@ void main() {
         final detection = repository.detectThrow();
         final assertion = expectLater(
           detection,
-          throwsA(isA<GyroscopeUnavailableException>()),
+          throwsA(isA<MotionSensorUnavailableException>()),
         );
         dataSource.controller.add(_backswing);
         dataSource.controller.add(_at(600, -6));
@@ -254,7 +274,7 @@ void main() {
 
       await expectLater(
         repository.detectThrow(),
-        throwsA(isA<GyroscopeUnavailableException>()),
+        throwsA(isA<MotionSensorUnavailableException>()),
       );
       expect(dataSource.controller.hasListener, isFalse);
     });
@@ -267,7 +287,13 @@ void main() {
 
       await expectLater(
         detection,
-        throwsA(isA<GyroscopeUnavailableException>()),
+        throwsA(
+          isA<MotionSensorUnavailableException>().having(
+            (error) => error.missing,
+            'missing',
+            {MotionSensor.gyroscope},
+          ),
+        ),
       );
       expect(dataSource.controller.hasListener, isFalse);
     });
@@ -301,50 +327,72 @@ void main() {
     });
   });
 
-  group('hasGyroscope', () {
+  group('findMissingSensors', () {
+    Future<void> expectNoListener() async {
+      await pumpEventQueue();
+      expect(dataSource.controller.hasListener, isFalse);
+      expect(dataSource.accelerometer.hasListener, isFalse);
+    }
+
     test(
-      'allows the sensor to start after the regular reading window',
+      'allows the sensors to start after the regular reading window',
       () async {
         final repository = ThrowDetectorRepositoryImpl(dataSource);
-        final found = repository.hasGyroscope();
+        final missing = repository.findMissingSensors();
 
         await Future<void>.delayed(const Duration(milliseconds: 600));
         dataSource.controller.add(_weakSwing);
+        dataSource.accelerometer.add(_still);
 
-        expect(await found, isTrue);
-        await pumpEventQueue();
-        expect(dataSource.controller.hasListener, isFalse);
+        expect(await missing, isEmpty);
+        await expectNoListener();
       },
     );
 
-    test('is true when a reading arrives', () async {
-      final repository = buildRepository();
+    test('is empty when both sensors send a reading', () async {
+      final missing = buildRepository().findMissingSensors();
+      dataSource.controller.add(_weakSwing);
+      dataSource.accelerometer.add(_still);
 
-      final found = repository.hasGyroscope();
+      expect(await missing, isEmpty);
+      await expectNoListener();
+    });
+
+    test('names the gyroscope when only it stays silent', () async {
+      final repository = buildRepository(startupWindow: _shortWait);
+      final missing = repository.findMissingSensors();
+      dataSource.accelerometer.add(_still);
+
+      expect(await missing, {MotionSensor.gyroscope});
+      await expectNoListener();
+    });
+
+    test('names the accelerometer when only it stays silent', () async {
+      final repository = buildRepository(startupWindow: _shortWait);
+      final missing = repository.findMissingSensors();
       dataSource.controller.add(_weakSwing);
 
-      expect(await found, isTrue);
-      await pumpEventQueue();
-      expect(dataSource.controller.hasListener, isFalse);
+      expect(await missing, {MotionSensor.accelerometer});
+      await expectNoListener();
     });
 
-    test('is false when no reading arrives within the window', () async {
+    test('names both when no reading arrives within the window', () async {
       final repository = buildRepository(startupWindow: _shortWait);
 
-      expect(await repository.hasGyroscope(), isFalse);
-      await pumpEventQueue();
-      expect(dataSource.controller.hasListener, isFalse);
+      expect(await repository.findMissingSensors(), {
+        MotionSensor.gyroscope,
+        MotionSensor.accelerometer,
+      });
+      await expectNoListener();
     });
 
-    test('is false on a stream error', () async {
-      final repository = buildRepository();
+    test('counts a stream error as missing', () async {
+      final missing = buildRepository().findMissingSensors();
+      dataSource.controller.add(_weakSwing);
+      dataSource.accelerometer.addError(Exception('sensor failed'));
 
-      final found = repository.hasGyroscope();
-      dataSource.controller.addError(Exception('sensor failed'));
-
-      expect(await found, isFalse);
-      await pumpEventQueue();
-      expect(dataSource.controller.hasListener, isFalse);
+      expect(await missing, {MotionSensor.accelerometer});
+      await expectNoListener();
     });
   });
 }

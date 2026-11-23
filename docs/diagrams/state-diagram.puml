@@ -7,7 +7,7 @@ state "BowlKing" as App {
   [*] --> Splash : player opens the app
 
   state "SplashPage (SplashCubit)" as Splash {
-    state "Splash" as SplashLoading : wait the splash time,\nwait for the language\nand check gyroscope
+    state "Splash" as SplashLoading : wait the splash time,\nwait for the language\nand check motion sensors
 
     [*] --> SplashLoading
   }
@@ -52,11 +52,11 @@ state "BowlKing" as App {
     Saving --> Shown : new high score or not
   }
 
-  state "NoGyroscopePage" as NoGyroscope : stays until the player closes the app
+  state "NoMotionSensorPage" as NoMotionSensor : names the missing sensor:\ngyroscope, accelerometer or both\nstays until the player closes the app
 
-  SplashLoading --> Home : [splash time over, language set,\ngyroscope found]
-  SplashLoading --> NoGyroscope : [splash time over,\nno gyroscope found]
-  Swing --> NoGyroscope : [gyroscope no longer found]
+  SplashLoading --> Home : [splash time over, language set,\ngyroscope and accelerometer found]
+  SplashLoading --> NoMotionSensor : [splash time over,\ngyroscope or accelerometer missing]
+  Swing --> NoMotionSensor : [gyroscope or accelerometer\nno longer found]
   HomeReady --> Game : startGame()
   ThrowSetup --> Home : Home chip\n[no ball thrown, or quit confirmed]
   Finished --> GameOver

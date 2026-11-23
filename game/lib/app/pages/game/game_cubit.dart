@@ -61,9 +61,9 @@ class GameCubit extends Cubit<GameState> {
         case _:
           break;
       }
-    } on GyroscopeUnavailableException {
+    } on MotionSensorUnavailableException catch (error) {
       if (!isClosed && _attempt == attempt) {
-        emit(state.copyWith(gyroscopeLost: true));
+        emit(state.copyWith(lostSensors: error.missing));
       }
     }
   }

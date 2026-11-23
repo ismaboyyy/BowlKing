@@ -103,7 +103,7 @@ Whole phone icon buzzes (≈ the haptic), motion lines beside it flicker in sync
   4%,8%,12%,28%,32%,36%{transform:rotate(14deg) translateX(-3px);opacity:1}
 }
 
-/* ===== Screen: No gyroscope =====
+/* ===== Screen: No motion sensor =====
 Sensor ghost: dashed rings spin, fade out completely (by 46%), then the coral "no" circle stamps on and holds.
  * ghost wrapper: bkGhost 3.2s ease-out infinite
  * outer ring: bkSpinCW 2s linear infinite
