@@ -63,6 +63,20 @@ flutter run -d <device-id> --release
 
 If signing fails, open `game/ios/Runner.xcworkspace` in Xcode and pick your own team in Runner > Signing & Capabilities. Do not commit that change.
 
+#### Without the cable
+
+Once the phone is paired, turn on Connect via network for it in Xcode (Window > Devices and Simulators). It then shows in `flutter devices` as wireless, and the same commands work over Wi-Fi.
+
+#### Personal install script
+
+If the default command does not fit (another app ID because the default one is taken by a teammate's team, a build step, several devices), put your own commands in `scripts/install-app.sh`. The file is git-ignored, so each person has their own. It builds a release, installs it on your phone and launches it:
+
+```bash
+scripts/install-app.sh
+```
+
+Without that file, use `flutter run -d <device-id> --release` as above.
+
 ### Android
 
 TODO: document how to run on an Android emulator and a real device, and check that the app builds for Android.
