@@ -6,6 +6,9 @@
 .idea/
 *.iml
 
+# Personal scripts
+scripts/install-app.sh
+
 # Agent guidelines
 AGENTS.md
 AGENTS-HISTORY.md

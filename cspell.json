@@ -78,6 +78,9 @@
     "Fairphone",
     "partie",
     "Jouer",
-    "Pkotlin"
+    "Pkotlin",
+    "xcrun",
+    "devicectl",
+    "iphoneos"
   ]
 }
