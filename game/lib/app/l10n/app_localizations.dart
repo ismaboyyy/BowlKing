@@ -46,12 +46,12 @@ import 'app_localizations_fr.dart';
 ///
 /// iOS applications define key application metadata, including supported
 /// locales, in an Info.plist file that is built into the application bundle.
-/// To configure the locales supported by your app, you'll need to edit this
+/// To configure the locales supported by your app, you’ll need to edit this
 /// file.
 ///
-/// First, open your project's ios/Runner.xcworkspace Xcode workspace file.
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
 /// Then, in the Project Navigator, open the Info.plist file under the Runner
-/// project's Runner folder.
+/// project’s Runner folder.
 ///
 /// Next, select the Information Property List item, select Add Item from the
 /// Editor menu, then select Localizations from the pop-up menu.
@@ -239,19 +239,19 @@ abstract class AppLocalizations {
   /// No description provided for @ballLightInfo.
   ///
   /// In en, this message translates to:
-  /// **'Knocks over pins on a narrower path.'**
+  /// **'Hits fewer pins, easy to swing.'**
   String get ballLightInfo;
 
   /// No description provided for @ballMediumInfo.
   ///
   /// In en, this message translates to:
-  /// **'Medium reach for knocking over pins.'**
+  /// **'Hits more pins, needs a good swing.'**
   String get ballMediumInfo;
 
   /// No description provided for @ballHeavyInfo.
   ///
   /// In en, this message translates to:
-  /// **'Knocks over pins on a wider path.'**
+  /// **'Can hit the most pins, needs a strong swing.'**
   String get ballHeavyInfo;
 
   /// No description provided for @home.

@@ -17,13 +17,14 @@ const ThrowDetection _soft = ThrowDetection(
   speed: 4,
 );
 
-const ThrowDetection _wobbly = ThrowDetection(
-  status: DetectionStatus.detected,
-  speed: 8.5,
-  wobble: 60 * pi / 180,
-);
-
 const int _throws = 500;
+
+const int _balanceThrows = 2_000;
+
+/// In rad/s.
+const double _softSpeed = 6;
+const double _mediumSpeed = 9;
+const double _strongSpeed = 12;
 
 ThrowResult _throw(
   int seed, {
@@ -39,15 +40,45 @@ ThrowResult _throw(
   random: Random(seed),
 );
 
+ThrowDetection _swingAt(double speed) =>
+    ThrowDetection(status: DetectionStatus.detected, speed: speed);
+
+double _strikeRate(BallWeight weight, double speed) {
+  var strikes = 0;
+  for (var seed = 0; seed < _balanceThrows; seed++) {
+    final result = _throw(seed, detection: _swingAt(speed), weight: weight);
+    if (result.knockedPins.length == 10) strikes++;
+  }
+  return strikes / _balanceThrows;
+}
+
+double _averageKnocked(BallWeight weight, double speed) {
+  var knocked = 0;
+  for (var seed = 0; seed < _balanceThrows; seed++) {
+    final result = _throw(seed, detection: _swingAt(speed), weight: weight);
+    knocked += result.knockedPins.length;
+  }
+  return knocked / _balanceThrows;
+}
+
 void main() {
   group('simulateThrow', () {
     test('throw power follows peak speed and caps at full', () {
       expect(_throw(3, detection: _soft).power, lessThan(_throw(3).power));
-      const strong = ThrowDetection(
-        status: DetectionStatus.detected,
-        speed: 20,
+      expect(_throw(3, detection: _swingAt(20)).power, 1);
+    });
+
+    test('the same swing gives a heavier ball less power', () {
+      double powerOf(BallWeight weight) =>
+          _throw(3, detection: _swingAt(_softSpeed), weight: weight).power;
+      expect(
+        powerOf(BallWeight.light),
+        greaterThan(powerOf(BallWeight.medium)),
       );
-      expect(_throw(3, detection: strong).power, 1);
+      expect(
+        powerOf(BallWeight.medium),
+        greaterThan(powerOf(BallWeight.heavy)),
+      );
     });
 
     test('the selected aim moves the ball toward the same side', () {
@@ -80,7 +111,7 @@ void main() {
     });
 
     test('straight aim stays centered at every speed and weight', () {
-      for (final detection in [_clean, _soft, _wobbly]) {
+      for (final detection in [_clean, _soft]) {
         for (final weight in BallWeight.values) {
           for (var seed = 0; seed < 10; seed++) {
             final result = _throw(
@@ -164,6 +195,40 @@ void main() {
 
     test('knocks the single pin of a 1 pin game with a clean throw', () {
       expect(_throw(3, standing: PinLayout(1).spots).knockedPins, {1});
+    });
+  });
+
+  group('balance at the center of the lane', () {
+    test('a strong swing strikes most with a heavy ball', () {
+      final light = _strikeRate(BallWeight.light, _strongSpeed);
+      final medium = _strikeRate(BallWeight.medium, _strongSpeed);
+      final heavy = _strikeRate(BallWeight.heavy, _strongSpeed);
+      expect(heavy, greaterThan(medium));
+      expect(medium, greaterThan(light));
+    });
+
+    test('a soft swing strikes more with a light ball than a heavy one', () {
+      expect(
+        _strikeRate(BallWeight.light, _softSpeed),
+        greaterThan(_strikeRate(BallWeight.heavy, _softSpeed)),
+      );
+    });
+
+    test('a harder swing never lowers the strike rate', () {
+      for (final weight in BallWeight.values) {
+        final soft = _strikeRate(weight, _softSpeed);
+        final medium = _strikeRate(weight, _mediumSpeed);
+        final strong = _strikeRate(weight, _strongSpeed);
+        expect(medium, greaterThanOrEqualTo(soft));
+        expect(strong, greaterThanOrEqualTo(medium));
+      }
+    });
+
+    test('a heavy ball knocks fewer pins with a soft swing', () {
+      expect(
+        _averageKnocked(BallWeight.heavy, _softSpeed),
+        lessThan(_averageKnocked(BallWeight.heavy, _strongSpeed)),
+      );
     });
   });
 }

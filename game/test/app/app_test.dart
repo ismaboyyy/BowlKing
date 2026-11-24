@@ -485,7 +485,7 @@ void main() {
                     find.byType(LinearProgressIndicator),
                   )
                   .value,
-              closeTo(8.5 / 13, 1e-9),
+              closeTo(8.5 / 9, 1e-9),
             );
             expect(find.byType(AimArrow), findsNothing);
             await tester.pump(throwDuration + _transition);

@@ -29,11 +29,14 @@ The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/ga
 - Gutters and bumpers: with bumpers on, the ball stays on the lane and never ends in a gutter. With bumpers off, a drift past the lane edge is a gutter and knocks nothing. Is that the rule we want? The lane has no gutter drawn, so the ball just rolls off the edge: draw one?
 - Check the wider aim range near the gutters on a phone, with bumpers on and off.
 - Follow-through (forward angle against back angle) is left out. Add it if throws feel too alike.
+- Heavy needs a harder swing now: full power at 6, 9 and 12 rad/s (light, medium, heavy), and power scales the chain chance. Try soft and hard swings with each ball on the phones. iPhone 12 forward peaks were 6.3 to 11.4, so heavy rarely gets full power: lower it to 11?
+- The balance tests in `throw_result_test.dart` only check orderings. Add a spare rate check if the second ball feels off.
+- Check the French of the new `ballLightInfo`, `ballMediumInfo` and `ballHeavyInfo` in `app_fr.arb`.
 
 ### Curve (decided: no curve for now)
 
 - The idea, as in Wii bowling: a wrist twist at release spins the ball and makes it curve. No twist goes straight, a twist one way curves left, the other way right.
-- We decided against it for now. The throw result only uses swing speed and ball weight, as in `docs/specs.md`.
+- We decided against it for now. The throw result only uses the aim, swing speed and ball weight.
 - I removed the twist measurement from the debug page. To bring it back, put this in `_describeSwingAngles` (`game/lib/debug/gyro_debug_page.dart`), in the forward swing loop:
 
 ```dart
