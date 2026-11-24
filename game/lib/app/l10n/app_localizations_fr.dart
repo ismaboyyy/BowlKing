@@ -105,13 +105,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get throwBall => 'Lance !';
 
   @override
-  String get ballLightInfo => 'Touche les quilles sur un passage plus étroit.';
+  String get ballLightInfo => 'Fait tomber moins de quilles, facile à lancer.';
 
   @override
-  String get ballMediumInfo => 'Touche les quilles à distance moyenne.';
+  String get ballMediumInfo =>
+      'Fait tomber plus de quilles, demande un bon élan.';
 
   @override
-  String get ballHeavyInfo => 'Touche les quilles sur un passage plus large.';
+  String get ballHeavyInfo =>
+      'Peut faire tomber le plus de quilles, demande un élan fort.';
 
   @override
   String get home => 'Accueil';

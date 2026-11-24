@@ -105,13 +105,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get throwBall => 'Throw!';
 
   @override
-  String get ballLightInfo => 'Knocks over pins on a narrower path.';
+  String get ballLightInfo => 'Hits fewer pins, easy to swing.';
 
   @override
-  String get ballMediumInfo => 'Medium reach for knocking over pins.';
+  String get ballMediumInfo => 'Hits more pins, needs a good swing.';
 
   @override
-  String get ballHeavyInfo => 'Knocks over pins on a wider path.';
+  String get ballHeavyInfo => 'Can hit the most pins, needs a strong swing.';
 
   @override
   String get home => 'Home';
