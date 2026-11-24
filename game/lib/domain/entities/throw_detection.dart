@@ -28,7 +28,6 @@ class ThrowDetection extends Equatable {
   const ThrowDetection({
     required this.status,
     this.speed = 0,
-    this.wobble = 0,
     this.aimAngle = 0,
   });
 
@@ -36,10 +35,6 @@ class ThrowDetection extends Equatable {
 
   /// Peak turn rate of the forward swing, in rad/s. 0 unless detected.
   final double speed;
-
-  /// How far the phone turns off the swing axis during the forward swing, in
-  /// radians.
-  final double wobble;
   final double aimAngle;
 
   /// The axis comes from the backswing, so a fast wrist turn at release is not
@@ -62,7 +57,6 @@ class ThrowDetection extends Equatable {
         return ThrowDetection(
           status: DetectionStatus.detected,
           speed: swing.forwardPeak,
-          wobble: swing.wobble,
           aimAngle: swing.aimAngle,
         );
       }
@@ -71,7 +65,7 @@ class ThrowDetection extends Equatable {
   }
 
   @override
-  List<Object> get props => [status, speed, wobble, aimAngle];
+  List<Object> get props => [status, speed, aimAngle];
 }
 
 class _Swing {
@@ -79,7 +73,6 @@ class _Swing {
     required this.backswingEnd,
     required this.backswingPeak,
     required this.forwardPeak,
-    required this.wobble,
     required this.settled,
     required this.aimAngle,
   });
@@ -87,7 +80,6 @@ class _Swing {
   final int backswingEnd;
   final double backswingPeak;
   final double forwardPeak;
-  final double wobble;
   final bool settled;
   final double aimAngle;
 
@@ -149,13 +141,12 @@ _Swing? _findSwing(List<GyroscopeReading> readings, {required int from}) {
     backswingEnd: end,
     backswingPeak: backswingPeak,
     forwardPeak: forward.peak,
-    wobble: forward.wobble,
     settled: forward.settled,
     aimAngle: forward.aimAngle,
   );
 }
 
-({double peak, double wobble, bool settled, double aimAngle}) _measureForward(
+({double peak, bool settled, double aimAngle}) _measureForward(
   List<GyroscopeReading> readings, {
   required int from,
   required (double, double, double) axis,
@@ -168,7 +159,6 @@ _Swing? _findSwing(List<GyroscopeReading> readings, {required int from}) {
   DateTime? detectedAt;
   DateTime? fallingSince;
   var settled = false;
-  var (offX, offY, offZ) = (0.0, 0.0, 0.0);
   for (var i = from; i < readings.length; i++) {
     final reading = readings[i];
     if (reading.timestamp.difference(backswingPeakTime) > swingWindow) {
@@ -181,12 +171,6 @@ _Swing? _findSwing(List<GyroscopeReading> readings, {required int from}) {
       aimAngle = reading.aimAngle;
       fallingSince = null;
     }
-    final seconds =
-        reading.timestamp.difference(readings[i - 1].timestamp).inMicroseconds /
-        Duration.microsecondsPerSecond;
-    offX += (reading.x - rate * axisX) * seconds;
-    offY += (reading.y - rate * axisY) * seconds;
-    offZ += (reading.z - rate * axisZ) * seconds;
     if (forwardPeak < forwardThreshold || forwardPeak <= backswingPeak) {
       continue;
     }
@@ -203,12 +187,7 @@ _Swing? _findSwing(List<GyroscopeReading> readings, {required int from}) {
     if (settled) break;
   }
 
-  return (
-    peak: forwardPeak,
-    wobble: sqrt(offX * offX + offY * offY + offZ * offZ),
-    settled: settled,
-    aimAngle: aimAngle,
-  );
+  return (peak: forwardPeak, settled: settled, aimAngle: aimAngle);
 }
 
 double _magnitudeOf(GyroscopeReading reading) =>

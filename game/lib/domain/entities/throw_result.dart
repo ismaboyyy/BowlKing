@@ -10,8 +10,13 @@ import 'package:game/domain/entities/throw_aim.dart';
 /// Across the lane, each from 0 (left edge) to 1 (right edge).
 typedef BallLine = ({double start, double end});
 
-/// In rad/s.
-const double _fullPowerSpeed = 13;
+/// In rad/s, so a heavier ball needs a harder swing.
+const Map<BallWeight, double> _fullPowerSpeed = {
+  BallWeight.light: 6,
+  BallWeight.medium: 9,
+  BallWeight.heavy: 12,
+};
+
 const double _laneCenter = 0.5;
 
 /// From the middle, where the ball's edge meets the lane edge.
@@ -57,7 +62,7 @@ class ThrowResult extends Equatable {
         detection.aimAngle.clamp(-maxAimAngle, maxAimAngle) /
         maxAimAngle *
         _laneCenter;
-    final power = (detection.speed / _fullPowerSpeed).clamp(0.0, 1.0);
+    final power = (detection.speed / _fullPowerSpeed[weight]!).clamp(0.0, 1.0);
     if (aim.abs() > _laneEdge && !bumpers) {
       return ThrowResult(
         ballLine: (start: _laneCenter, end: aim > 0 ? 1 : 0),
@@ -73,6 +78,7 @@ class ThrowResult extends Equatable {
         standing,
         offset * laneWidthInPinSpacings,
         weight,
+        power,
         random,
       ),
     );
@@ -82,8 +88,10 @@ class ThrowResult extends Equatable {
     List<PinSpot> standing,
     double ballX,
     BallWeight weight,
+    double power,
     Random random,
   ) {
+    final chainChance = _chainChance[weight]! * power;
     final hit = [
       for (final spot in standing)
         if ((spot.x - ballX).abs() <= _reach[weight]!) spot,
@@ -96,7 +104,7 @@ class ThrowResult extends Equatable {
         final isBehind =
             spot.row == pin.row + 1 && (spot.x - pin.x).abs() <= _behind;
         if (!isBehind || knocked.contains(spot.number)) continue;
-        if (random.nextDouble() < _chainChance[weight]!) {
+        if (random.nextDouble() < chainChance) {
           knocked.add(spot.number);
           falling.add(spot);
         }

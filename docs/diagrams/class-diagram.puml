@@ -65,7 +65,6 @@ package "domain/entities" {
   class ThrowDetection {
     status : DetectionStatus
     speed : double (rad/s)
-    wobble : double (rad)
     aimAngle : double (rad, confirmed heading)
     {static} evaluateSwing(readings : List<GyroscopeReading>, isComplete : bool = true) : ThrowDetection
   }

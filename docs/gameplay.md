@@ -26,11 +26,17 @@ Draft rule, for the team to test on phones. The numbers are drafts.
 - Hold the phone still in a comfortable grip; wait for the arrow to brighten, aim and confirm, then swing back and forward with either hand.
 - The arrow starts at the lane center. Its confirmed direction sets the straight trajectory. The ball does not curve.
 - After a throw that is not detected, Try again keeps the confirmed direction.
-- The Result power bar shows the strength of the forward swing.
-- A heavier ball knocks over pins along a wider path.
-- The pins on the ball's path fall, and each can take down the pins right behind it.
+- Power is the forward swing speed against the ball's full-power speed, capped at full. The Result power bar shows it.
+- A heavier ball knocks over pins along a wider path, but needs a harder swing for full power.
+- The pins on the ball's path fall, and each can take down the pins right behind it. Its chance is the ball's chain chance times the power.
 - The next ball is thrown at the pins still standing.
 - With bumpers on, the ball rolls along the bumper instead of falling in the gutter. With them off, a ball past the lane edge is a gutter.
+
+| Ball | Path reach (pin spacings) | Chain chance at full power | Full-power speed (rad/s) |
+| --- | --- | --- | --- |
+| Light | 0.5 | 0.4 | 6 |
+| Medium | 0.6 | 0.55 | 9 |
+| Heavy | 0.7 | 0.7 | 12 |
 
 ## Result screen
 
