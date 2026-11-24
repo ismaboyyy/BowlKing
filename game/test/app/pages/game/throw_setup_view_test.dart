@@ -48,6 +48,7 @@ class _FakeThrowDetectorRepository implements ThrowDetectorRepository {
   @override
   Future<ThrowDetection> detectThrow({
     void Function(double angle)? onAim,
+    void Function(double speed)? onSpeed,
     Future<double?>? confirmedAim,
   }) => Completer<ThrowDetection>().future;
 

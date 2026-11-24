@@ -153,7 +153,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get aimLocked => 'Lance !';
 
   @override
-  String get throwPower => 'Power';
+  String get throwPower => 'Force du lancer';
 
   @override
   String get swingMessage =>

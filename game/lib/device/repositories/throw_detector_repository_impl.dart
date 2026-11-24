@@ -49,6 +49,7 @@ class ThrowDetectorRepositoryImpl implements ThrowDetectorRepository {
   @override
   Future<ThrowDetection> detectThrow({
     void Function(double angle)? onAim,
+    void Function(double speed)? onSpeed,
     Future<double?>? confirmedAim,
   }) {
     cancelDetection();
@@ -58,6 +59,7 @@ class ThrowDetectorRepositoryImpl implements ThrowDetectorRepository {
     ThrowAim? aim;
     double? lockedAngle;
     var armed = false;
+    var topSpeed = 0.0;
 
     void collect(GyroscopeReading reading) {
       if (_detection != detection) return;
@@ -67,6 +69,11 @@ class ThrowDetectorRepositoryImpl implements ThrowDetectorRepository {
       if (lockedAngle == null) onAim?.call(angle);
       if (!armed || _detection != detection) return;
       readings.add(reading.withAim(angle));
+      final speed = ThrowDetection.liveSpeed(readings);
+      if (speed > topSpeed) {
+        topSpeed = speed;
+        onSpeed?.call(speed);
+      }
       final result = ThrowDetection.evaluateSwing(readings, isComplete: false);
       if (result.status == DetectionStatus.detected) _finish(result);
     }

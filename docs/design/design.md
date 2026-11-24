@@ -64,7 +64,7 @@ Two fonts, bundled as assets:
 - No screen scrolls, vertically or horizontally. A screen too short for its content scales down as a whole.
 - The lane looks the same on Home, Throw setup and Result: same width, pins at their real size, running to the very bottom of the screen behind the bottom card. On Home it starts below the title.
 - Throw setup keeps the lane visible during calibration and Swing, with a coral aiming arrow outlined in ink on the lane and the instructions below.
-- Result shows a vertical power bar on the right based on peak swing speed.
+- A horizontal bar for the throw strength sits next to the frame and ball chip, running to the right margin, with the same round corners as the cards, a white border, its label centered above it and a gradient from teal on the left to coral on the right. It fills during Swing once the aim is locked, and Result shows its final value.
 
 ## Touch feedback
 

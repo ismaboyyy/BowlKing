@@ -29,6 +29,7 @@ class _FakeThrowDetectorRepository implements ThrowDetectorRepository {
   Completer<ThrowDetection> _detection = Completer();
   bool cancelled = false;
   void Function(double angle)? aimChanged;
+  void Function(double speed)? speedChanged;
   Future<double?>? confirmation;
 
   /// A detected throw is at a good speed, straight unless [aimAngle] says so.
@@ -51,9 +52,11 @@ class _FakeThrowDetectorRepository implements ThrowDetectorRepository {
   @override
   Future<ThrowDetection> detectThrow({
     void Function(double angle)? onAim,
+    void Function(double speed)? onSpeed,
     Future<double?>? confirmedAim,
   }) {
     aimChanged = onAim;
+    speedChanged = onSpeed;
     confirmation = confirmedAim;
     _detection = Completer();
     return _detection.future;
@@ -141,6 +144,56 @@ void main() {
       await cubit.close();
     },
   );
+
+  test('power follows the swing speed once the aim is locked', () async {
+    final cubit = buildCubit();
+    final attempt = cubit.throwBall();
+    throwDetector.aimChanged?.call(0.2);
+    throwDetector.speedChanged?.call(4.5);
+    expect(cubit.state.power, 0);
+
+    cubit.confirmAim();
+    throwDetector.speedChanged?.call(4.5);
+    expect(cubit.state.power, 0.5);
+    throwDetector.speedChanged?.call(50);
+    expect(cubit.state.power, 1);
+    cubit.cancelThrow();
+    await attempt;
+    await cubit.close();
+  });
+
+  test('power is measured against the selected ball', () async {
+    final cubit = buildCubit()..selectWeight(BallWeight.heavy);
+    final attempt = cubit.throwBall();
+    throwDetector.aimChanged?.call(0.2);
+    cubit.confirmAim();
+
+    // A heavy ball reaches full power at twice the speed of 6 rad/s
+    throwDetector.speedChanged?.call(6);
+    expect(cubit.state.power, 0.5);
+    cubit.cancelThrow();
+    await attempt;
+    await cubit.close();
+  });
+
+  test('power starts empty for each throw and after a cancel', () async {
+    final cubit = buildCubit();
+    final first = cubit.throwBall();
+    throwDetector.aimChanged?.call(0.2);
+    cubit.confirmAim();
+    throwDetector.speedChanged?.call(4.5);
+    final previousSpeed = throwDetector.speedChanged;
+    cubit.cancelThrow();
+    await first;
+    expect(cubit.state.power, 0);
+
+    final second = cubit.throwBall();
+    previousSpeed?.call(9);
+    expect(cubit.state.power, 0);
+    cubit.cancelThrow();
+    await second;
+    await cubit.close();
+  });
 
   blocTest<GameCubit, GameState>(
     'selects a ball weight',

@@ -53,6 +53,7 @@ class GameCubit extends Cubit<GameState> {
         aimAngle: keepsAim ? state.aimAngle : 0,
         aimReady: keepsAim,
         aimConfirmed: keepsAim,
+        power: 0,
       ),
     );
     try {
@@ -67,6 +68,16 @@ class GameCubit extends Cubit<GameState> {
               state.view == GameView.swing &&
               !state.aimConfirmed) {
             emit(state.copyWith(aimAngle: angle, aimReady: true));
+          }
+        },
+        onSpeed: (speed) {
+          if (!isClosed &&
+              _attempt == attempt &&
+              state.view == GameView.swing &&
+              state.aimConfirmed) {
+            emit(
+              state.copyWith(power: ThrowResult.powerOf(speed, state.weight)),
+            );
           }
         },
       );
@@ -150,7 +161,7 @@ class GameCubit extends Cubit<GameState> {
   void cancelThrow() {
     if (state.view != GameView.swing) return;
     _attempt++;
-    emit(state.copyWith(view: GameView.throwSetup));
+    emit(state.copyWith(view: GameView.throwSetup, power: 0));
     _throwDetector.cancelDetection();
   }
 

@@ -23,7 +23,7 @@ state "BowlKing" as App {
 
   state "GamePage (GameCubit)" as Game {
     state "Throw setup" as ThrowSetup
-    state "Swing" as Swing : calibrates on the lane, then\nshows live heading and measures the peak
+    state "Swing" as Swing : calibrates on the lane, then\nshows live heading and measures the peak\nwith a live power bar
     state "Result" as Result : shows throw power and pin fall,\nscorecard updated
     state "Throw not detected" as NotDetected
     state "Game finished" as Finished : final score and scorecard
@@ -32,7 +32,7 @@ state "BowlKing" as App {
 
     ThrowSetup --> ThrowSetup : selectWeight(weight)
     ThrowSetup --> Swing : throwBall()
-    Swing --> Swing : heading updates until confirmAim()\nthen starts the throw window
+    Swing --> Swing : heading updates until confirmAim()\nthen starts the throw window,\npower rises with the swing speed
 
     Swing --> Result : [detect throw motion]
     Swing --> NotDetected : [no throw motion before the timeout]

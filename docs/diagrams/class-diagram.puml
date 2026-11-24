@@ -67,6 +67,7 @@ package "domain/entities" {
     speed : double (rad/s)
     aimAngle : double (rad, confirmed heading)
     {static} evaluateSwing(readings : List<GyroscopeReading>, isComplete : bool = true) : ThrowDetection
+    {static} liveSpeed(readings : List<GyroscopeReading>) : double (rad/s)
   }
 
   enum BallCall {
@@ -94,6 +95,7 @@ package "domain/entities" {
     knockedPins : Set<int>
     power : double {0 to 1}
     isGutter : bool
+    {static} powerOf(speed : double, weight : BallWeight) : double
     {static} simulateThrow(detection : ThrowDetection, weight : BallWeight, standing : List<PinSpot>, bumpers : bool, random : Random) : ThrowResult
   }
 
@@ -149,7 +151,7 @@ package "domain/usecases" {
 package "domain/repositories (abstract)" {
   interface ThrowDetectorRepository {
     findMissingSensors() : Future<Set<MotionSensor>>
-    detectThrow(onAim : Function(double)?, confirmedAim : Future<double?>?) : Future<ThrowDetection>
+    detectThrow(onAim : Function(double)?, onSpeed : Function(double)?, confirmedAim : Future<double?>?) : Future<ThrowDetection>
     cancelDetection() : void
   }
 

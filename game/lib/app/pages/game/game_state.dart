@@ -23,6 +23,7 @@ class GameState extends Equatable {
     this.aimAngle = 0,
     this.aimReady = false,
     this.aimConfirmed = false,
+    this.power = 0,
   }) : scorecard = scorecard ?? Scorecard(settings),
        standingPins = standingPins ?? PinLayout(settings.pinCount).spots;
 
@@ -42,6 +43,9 @@ class GameState extends Equatable {
   final bool aimReady;
   final bool aimConfirmed;
 
+  /// The peak swing speed so far against the ball's full power, from 0 to 1.
+  final double power;
+
   NextStep get nextStep {
     if (scorecard.isOver) return NextStep.finalScore;
     return scorecard.currentFrame + 1 == thrownBall?.frame
@@ -59,6 +63,7 @@ class GameState extends Equatable {
     double? aimAngle,
     bool? aimReady,
     bool? aimConfirmed,
+    double? power,
   }) => GameState(
     settings,
     scorecard: scorecard ?? this.scorecard,
@@ -70,6 +75,7 @@ class GameState extends Equatable {
     aimAngle: aimAngle ?? this.aimAngle,
     aimReady: aimReady ?? this.aimReady,
     aimConfirmed: aimConfirmed ?? this.aimConfirmed,
+    power: power ?? this.power,
   );
 
   @override
@@ -84,5 +90,6 @@ class GameState extends Equatable {
     aimAngle,
     aimReady,
     aimConfirmed,
+    power,
   ];
 }

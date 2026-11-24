@@ -6,15 +6,13 @@ import 'package:game/app/cubits/audio_cubit.dart';
 import 'package:game/app/l10n/app_localizations.dart';
 import 'package:game/app/pages/game/game_cubit.dart';
 import 'package:game/app/pages/game/game_state.dart';
+import 'package:game/app/pages/game/power_header.dart';
 import 'package:game/app/pages/game/throw_animation.dart';
 import 'package:game/app/pages/game/thrown_ball.dart';
-import 'package:game/app/theme/app_colors.dart';
-import 'package:game/app/theme/app_text_styles.dart';
 import 'package:game/app/theme/game_sizes.dart';
 import 'package:game/app/theme/home_sizes.dart';
 import 'package:game/app/widgets/candy_card.dart';
 import 'package:game/app/widgets/fit_screen.dart';
-import 'package:game/app/widgets/info_chip.dart';
 import 'package:game/app/widgets/lane_slot.dart';
 import 'package:game/app/widgets/primary_button.dart';
 import 'package:game/app/widgets/sky_background.dart';
@@ -113,18 +111,16 @@ class _ResultSceneState extends State<_ResultScene> {
             onHeroShown: _onHeroShown,
           ),
         ),
-        // Top chip with the frame and ball just played
+        // Top bar with the frame and ball just played, and the final throw
+        // power next to it
         Positioned(
           top: HomeSizes.pagePadding,
           left: HomeSizes.pagePadding,
-          child: InfoChip(label: text.frameBall(ball.frame, ball.ball)),
-        ),
-        // Throw power on the right while the ball rolls
-        Positioned.fill(
           right: HomeSizes.pagePadding,
-          child: Align(
-            alignment: GameSizes.powerBarAlignment,
-            child: _ThrowPower(power: ball.result.power),
+          child: PowerHeader(
+            label: text.frameBall(ball.frame, ball.ball),
+            power: ball.result.power,
+            fillsFromEmpty: true,
           ),
         ),
         // Bottom button to continue after the result
@@ -146,47 +142,6 @@ class _ResultSceneState extends State<_ResultScene> {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _ThrowPower extends StatelessWidget {
-  const _ThrowPower({required this.power});
-
-  final double power;
-
-  @override
-  Widget build(BuildContext context) {
-    final label = AppLocalizations.of(context).throwPower;
-    return RotatedBox(
-      quarterTurns: -1,
-      child: SizedBox(
-        width: GameSizes.powerBarLength,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: HomeSizes.sectionGap,
-          children: [
-            ExcludeSemantics(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  label,
-                  style: AppTextStyles.caption.copyWith(color: AppColors.white),
-                ),
-              ),
-            ),
-            LinearProgressIndicator(
-              value: power,
-              minHeight: GameSizes.powerBarThickness,
-              color: AppColors.coral,
-              backgroundColor: AppColors.white,
-              borderRadius: BorderRadius.circular(GameSizes.powerBarThickness),
-              semanticsLabel: label,
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

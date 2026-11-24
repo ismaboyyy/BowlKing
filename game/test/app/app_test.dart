@@ -27,7 +27,9 @@ import 'package:game/app/widgets/candy_card.dart';
 import 'package:game/app/widgets/lane_view.dart';
 import 'package:game/app/widgets/aim_arrow.dart';
 import 'package:game/app/widgets/bumpers_toggle.dart';
+import 'package:game/app/widgets/info_chip.dart';
 import 'package:game/app/widgets/option_chip.dart';
+import 'package:game/app/widgets/power_bar.dart';
 import 'package:game/app/widgets/primary_button.dart';
 import 'package:game/app/widgets/secondary_button.dart';
 import 'package:game/app/widgets/scorecard_view.dart';
@@ -70,6 +72,7 @@ class FakeThrowDetectorRepository implements ThrowDetectorRepository {
   final Set<MotionSensor> missing;
   Completer<ThrowDetection> detection = Completer();
   void Function(double angle)? aimChanged;
+  void Function(double speed)? speedChanged;
 
   @override
   Future<Set<MotionSensor>> findMissingSensors() async => missing;
@@ -77,9 +80,11 @@ class FakeThrowDetectorRepository implements ThrowDetectorRepository {
   @override
   Future<ThrowDetection> detectThrow({
     void Function(double angle)? onAim,
+    void Function(double speed)? onSpeed,
     Future<double?>? confirmedAim,
   }) {
     aimChanged = onAim;
+    speedChanged = onSpeed;
     detection = Completer();
     return detection.future;
   }
@@ -468,11 +473,20 @@ void main() {
               lessThan(tester.getTopLeft(find.byType(SwingView)).dy),
             );
             expect(tester.widget<AimArrow>(find.byType(AimArrow)).angle, -0.3);
+            expect(find.byType(PowerBar), findsNothing);
             await tester.tap(find.byKey(const ValueKey('confirm-aim')));
             throwDetector.aimChanged?.call(0.4);
             await tester.pump();
             expect(find.text(text.aimLocked), findsOneWidget);
             expect(tester.widget<AimArrow>(find.byType(AimArrow)).angle, -0.3);
+            expect(tester.widget<PowerBar>(find.byType(PowerBar)).power, 0);
+            throwDetector.speedChanged?.call(4.5);
+            await tester.pump();
+            expect(tester.widget<PowerBar>(find.byType(PowerBar)).power, 0.5);
+            throwDetector.speedChanged?.call(8.5);
+            await tester.pump();
+            final swingMeter = tester.getRect(find.byType(PowerBar));
+            expect((Offset.zero & size).intersect(swingMeter), swingMeter);
             throwDetector.detection.complete(
               const ThrowDetection(
                 status: DetectionStatus.detected,
@@ -483,18 +497,19 @@ void main() {
             await tester.pump();
             expect(find.byType(ResultView), findsOneWidget);
             expect(find.text(text.throwPower), findsOneWidget);
-            final meterRect = tester.getRect(
-              find.byType(LinearProgressIndicator),
-            );
-            expect(meterRect.height, greaterThan(meterRect.width));
-            expect(meterRect.left, greaterThan(size.width / 2));
-            expect(meterRect.center.dy, lessThan(size.height / 2));
+            final meterRect = tester.getRect(find.byType(PowerBar));
             expect(
-              tester
-                  .widget<LinearProgressIndicator>(
-                    find.byType(LinearProgressIndicator),
-                  )
-                  .value,
+              tester.getSize(find.byKey(const ValueKey('power-track'))).height,
+              lessThan(meterRect.height),
+            );
+            expect(
+              meterRect.left,
+              greaterThanOrEqualTo(tester.getRect(find.byType(InfoChip)).right),
+            );
+            expect(meterRect.right, lessThanOrEqualTo(size.width));
+            expect(meterRect.center.dy, lessThan(size.height / 8));
+            expect(
+              tester.widget<PowerBar>(find.byType(PowerBar)).power,
               closeTo(8.5 / 9, 1e-9),
             );
             expect(find.byType(AimArrow), findsNothing);

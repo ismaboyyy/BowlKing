@@ -7,6 +7,7 @@ import 'package:game/app/l10n/app_localizations.dart';
 import 'package:game/app/pages/game/ball_weight_card.dart';
 import 'package:game/app/pages/game/game_cubit.dart';
 import 'package:game/app/pages/game/game_state.dart';
+import 'package:game/app/pages/game/power_header.dart';
 import 'package:game/app/pages/game/quit_game_dialog.dart';
 import 'package:game/app/pages/game/swing_view.dart';
 import 'package:game/app/theme/game_sizes.dart';
@@ -77,28 +78,39 @@ class _ThrowSetupScene extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: HomeSizes.sectionGap,
             children: [
-              // Top bar with the current frame and ball, and the Home chip
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                spacing: HomeSizes.sectionGap,
-                children: [
-                  Flexible(
-                    child: InfoChip(
-                      label: text.frameBall(
-                        scorecard.currentFrame + 1,
-                        scorecard.currentBall,
+              // Top bar with the current frame and ball. The Home chip sits next
+              // to it on Throw setup, and the swing power fills in next to it
+              // once the aim is locked
+              if (state.view == GameView.swing && state.aimConfirmed)
+                PowerHeader(
+                  label: text.frameBall(
+                    scorecard.currentFrame + 1,
+                    scorecard.currentBall,
+                  ),
+                  power: state.power,
+                )
+              else
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  spacing: HomeSizes.sectionGap,
+                  children: [
+                    Flexible(
+                      child: InfoChip(
+                        label: text.frameBall(
+                          scorecard.currentFrame + 1,
+                          scorecard.currentBall,
+                        ),
                       ),
                     ),
-                  ),
-                  if (state.view == GameView.throwSetup)
-                    OptionChip(
-                      key: const ValueKey('home'),
-                      label: text.home,
-                      selected: false,
-                      onSelected: () => _goHome(context, scorecard.isStarted),
-                    ),
-                ],
-              ),
+                    if (state.view == GameView.throwSetup)
+                      OptionChip(
+                        key: const ValueKey('home'),
+                        label: text.home,
+                        selected: false,
+                        onSelected: () => _goHome(context, scorecard.isStarted),
+                      ),
+                  ],
+                ),
               // Scorecard with the marks and running totals of every frame
               ScorecardView(scorecard: scorecard),
             ],

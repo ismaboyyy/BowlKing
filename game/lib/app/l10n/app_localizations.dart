@@ -329,7 +329,7 @@ abstract class AppLocalizations {
   /// No description provided for @throwPower.
   ///
   /// In en, this message translates to:
-  /// **'Power'**
+  /// **'Throw strength'**
   String get throwPower;
 
   /// No description provided for @swingMessage.

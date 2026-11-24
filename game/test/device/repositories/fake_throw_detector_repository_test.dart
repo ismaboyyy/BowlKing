@@ -18,6 +18,7 @@ class _MissingSensors implements ThrowDetectorRepository {
   @override
   Future<ThrowDetection> detectThrow({
     void Function(double angle)? onAim,
+    void Function(double speed)? onSpeed,
     Future<double?>? confirmedAim,
   }) => throw UnimplementedError();
 
@@ -61,6 +62,32 @@ void main() {
           speed: fakeSwingSpeed,
         ),
       );
+    });
+
+    test('raises the speed to the fixed speed during the swing', () async {
+      final repository = FakeThrowDetectorRepository(
+        swingTime: _shortSwing * 5,
+        speedTick: _shortSwing,
+      );
+      final speeds = <double>[];
+
+      await repository.detectThrow(onSpeed: speeds.add);
+
+      expect(speeds.length, greaterThan(1));
+      expect(speeds, orderedEquals([...speeds]..sort()));
+      expect(speeds.last, fakeSwingSpeed);
+    });
+
+    test('raises no speed when it detects no throw', () async {
+      final repository = FakeThrowDetectorRepository(
+        detects: false,
+        swingTime: _shortSwing,
+      );
+      final speeds = <double>[];
+
+      await repository.detectThrow(onSpeed: speeds.add);
+
+      expect(speeds, isEmpty);
     });
 
     test('detects no throw when asked', () async {

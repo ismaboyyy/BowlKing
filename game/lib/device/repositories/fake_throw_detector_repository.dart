@@ -11,17 +11,22 @@ const Duration fakeSwingTime = Duration(milliseconds: 1_000);
 /// In rad/s, inside the range measured on real throws.
 const double fakeSwingSpeed = 9;
 
+/// Time between two speeds reported while the fake swing goes on.
+const Duration fakeSpeedTick = Duration(milliseconds: 50);
+
 /// Debug builds only, for simulators without motion sensors.
 class FakeThrowDetectorRepository implements ThrowDetectorRepository {
   FakeThrowDetectorRepository({
     this.detects = true,
     this.swingTime = fakeSwingTime,
+    this.speedTick = fakeSpeedTick,
     this.faked = const {MotionSensor.gyroscope, MotionSensor.accelerometer},
     this.sensors,
   });
 
   final bool detects;
   final Duration swingTime;
+  final Duration speedTick;
   final Set<MotionSensor> faked;
 
   /// Checks the sensors that are not in [faked].
@@ -29,6 +34,7 @@ class FakeThrowDetectorRepository implements ThrowDetectorRepository {
 
   Completer<ThrowDetection>? _detection;
   Timer? _timer;
+  Timer? _speedTimer;
 
   @override
   Future<Set<MotionSensor>> findMissingSensors() async {
@@ -39,6 +45,7 @@ class FakeThrowDetectorRepository implements ThrowDetectorRepository {
   @override
   Future<ThrowDetection> detectThrow({
     void Function(double angle)? onAim,
+    void Function(double speed)? onSpeed,
     Future<double?>? confirmedAim,
   }) {
     cancelDetection();
@@ -51,9 +58,17 @@ class FakeThrowDetectorRepository implements ThrowDetectorRepository {
         cancelDetection();
         return;
       }
-      _timer = Timer(
-        swingTime,
-        () => _finish(
+      if (detects) {
+        final swing = Stopwatch()..start();
+        _speedTimer = Timer.periodic(speedTick, (_) {
+          final progress =
+              swing.elapsed.inMicroseconds / swingTime.inMicroseconds;
+          onSpeed?.call(fakeSwingSpeed * progress.clamp(0.0, 1.0));
+        });
+      }
+      _timer = Timer(swingTime, () {
+        if (detects) onSpeed?.call(fakeSwingSpeed);
+        _finish(
           detects
               ? ThrowDetection(
                   status: DetectionStatus.detected,
@@ -61,8 +76,8 @@ class FakeThrowDetectorRepository implements ThrowDetectorRepository {
                   aimAngle: angle,
                 )
               : const ThrowDetection(status: DetectionStatus.notDetected),
-        ),
-      );
+        );
+      });
     }
 
     if (confirmedAim == null) {
@@ -81,6 +96,8 @@ class FakeThrowDetectorRepository implements ThrowDetectorRepository {
   void _finish(ThrowDetection result) {
     _timer?.cancel();
     _timer = null;
+    _speedTimer?.cancel();
+    _speedTimer = null;
     final detection = _detection;
     _detection = null;
     if (detection != null && !detection.isCompleted) detection.complete(result);

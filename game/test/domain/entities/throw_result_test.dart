@@ -68,6 +68,22 @@ void main() {
       expect(_throw(3, detection: _swingAt(20)).power, 1);
     });
 
+    test('power is the speed against the full-power speed of the ball', () {
+      expect(ThrowResult.powerOf(0, BallWeight.light), 0);
+      expect(ThrowResult.powerOf(_softSpeed, BallWeight.light), 1);
+      expect(ThrowResult.powerOf(_mediumSpeed / 2, BallWeight.medium), 0.5);
+      expect(ThrowResult.powerOf(_strongSpeed, BallWeight.heavy), 1);
+      expect(ThrowResult.powerOf(_mediumSpeed, BallWeight.heavy), lessThan(1));
+      expect(ThrowResult.powerOf(50, BallWeight.heavy), 1);
+    });
+
+    test('a throw reports the same power as powerOf', () {
+      expect(
+        _throw(3, detection: _soft, weight: BallWeight.heavy).power,
+        ThrowResult.powerOf(_soft.speed, BallWeight.heavy),
+      );
+    });
+
     test('the same swing gives a heavier ball less power', () {
       double powerOf(BallWeight weight) =>
           _throw(3, detection: _swingAt(_softSpeed), weight: weight).power;

@@ -47,6 +47,7 @@ This file details the game's architecture.
 - The rules are in `docs/gameplay.md`. `GameCubit` is the only place that computes the score.
 - `PlayThrow` waits for the throw, vibrates (one buzz if detected, two if not), then picks the pins that fall.
 - Cancel on Swing, or leaving the app during Swing, goes back to Throw setup and counts nothing.
+- Once the aim is locked, the detector reports the peak swing speed so far. `GameCubit` turns it into power with the same rule as the throw result.
 
 ### Throw animation
 
