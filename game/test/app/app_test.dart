@@ -643,6 +643,7 @@ void main() {
       expect(tester.widget<AimArrow>(find.byType(AimArrow)).angle, 0.3);
       expect(tester.widget<AimArrow>(find.byType(AimArrow)).ready, isTrue);
       expect(find.text(text.aimInstructions), findsOneWidget);
+      expect(find.widgetWithText(SecondaryButton, text.cancel), findsWidgets);
       expect(tester.takeException(), isNull);
       audio.played.clear();
 

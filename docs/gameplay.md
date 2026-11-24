@@ -25,6 +25,7 @@ Draft rule, for the team to test on phones. The numbers are drafts.
 
 - Hold the phone still in a comfortable grip; wait for the arrow to brighten, aim and confirm, then swing back and forward with either hand.
 - The arrow starts at the lane center. Its confirmed direction sets the straight trajectory. The ball does not curve.
+- After a throw that is not detected, Try again keeps the confirmed direction.
 - The Result power bar shows the strength of the forward swing.
 - A heavier ball knocks over pins along a wider path.
 - The pins on the ball's path fall, and each can take down the pins right behind it.

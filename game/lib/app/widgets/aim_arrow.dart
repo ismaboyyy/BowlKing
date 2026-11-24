@@ -49,6 +49,14 @@ class _ArrowPainter extends CustomPainter {
       ..lineTo(0, neck)
       ..close();
     canvas.drawPath(path, Paint()..color = AppColors.coral);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = AppColors.ink
+        ..style = PaintingStyle.stroke
+        ..strokeJoin = StrokeJoin.round
+        ..strokeWidth = GameSizes.liveAimOutline,
+    );
   }
 
   @override

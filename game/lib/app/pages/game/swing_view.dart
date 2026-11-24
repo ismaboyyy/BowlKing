@@ -9,6 +9,7 @@ import 'package:game/app/theme/app_text_styles.dart';
 import 'package:game/app/theme/home_sizes.dart';
 import 'package:game/app/widgets/candy_card.dart';
 import 'package:game/app/widgets/primary_button.dart';
+import 'package:game/app/widgets/secondary_button.dart';
 import 'package:game/domain/entities/sound.dart';
 
 class SwingView extends StatefulWidget {
@@ -73,11 +74,7 @@ class _SwingViewState extends State<SwingView> {
                 label: text.confirmAim,
                 onPressed: context.read<GameCubit>().confirmAim,
               ),
-            PrimaryButton(
-              label: text.cancel,
-              pulsing: false,
-              onPressed: _cancel,
-            ),
+            SecondaryButton(label: text.cancel, onPressed: _cancel),
           ],
         ),
       ),

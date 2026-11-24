@@ -63,7 +63,7 @@ Two fonts, bundled as assets:
 - Even spacing, on a small grid.
 - No screen scrolls, vertically or horizontally. A screen too short for its content scales down as a whole.
 - The lane looks the same on Home, Throw setup and Result: same width, pins at their real size, running to the very bottom of the screen behind the bottom card. On Home it starts below the title.
-- Throw setup keeps the lane visible during calibration and Swing, with a solid coral aiming arrow on the lane and the instructions below.
+- Throw setup keeps the lane visible during calibration and Swing, with a coral aiming arrow outlined in ink on the lane and the instructions below.
 - Result shows a vertical power bar on the right based on peak swing speed.
 
 ## Touch feedback
@@ -106,7 +106,7 @@ Built once and reused on every screen. They contain no business logic.
 | Component | Description |
 |---|---|
 | `PrimaryButton` | Teal button. Main action on every screen. It pulses while enabled (`pulsing`), on by default. |
-| `SecondaryButton` | Coral button. Only used for Home. |
+| `SecondaryButton` | Coral button. Only used for Home and Cancel. |
 | `InfoChip` | Teal pill with white text (high score, frame and ball). |
 | `OptionChip` | Selectable chip: teal when selected, white when not. |
 | `CandyCard` | Lilac card with a coral and white striped border. The stripes slide (`moving`), on by default. |
