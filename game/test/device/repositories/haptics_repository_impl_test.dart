@@ -14,7 +14,10 @@ class _FakeVibrationDataSource implements VibrationDataSource {
   }
 
   @override
-  Future<void> vibrate(List<int> pattern) async => patterns.add(pattern);
+  Future<void> vibrate(List<int> pattern) async {
+    if (fails) throw StateError('Vibrator unavailable');
+    patterns.add(pattern);
+  }
 }
 
 int _buzzCount(List<int> pattern) =>
@@ -51,6 +54,23 @@ void main() {
       final pattern = dataSource.patterns.single;
       expect(_buzzCount(pattern), 2);
       expect(pattern[2], greaterThan(0));
+    });
+
+    test('a pin hit knocks once, shorter than the throw buzz', () async {
+      final dataSource = _FakeVibrationDataSource();
+      final repository = HapticsRepositoryImpl(dataSource);
+
+      await repository.hitPins();
+      await repository.confirmThrow();
+
+      final [knock, buzz] = dataSource.patterns;
+      expect(_buzzCount(knock), 1);
+      expect(knock.last, lessThan(buzz.last));
+    });
+
+    test('a failed pin hit does not block the result', () async {
+      final dataSource = _FakeVibrationDataSource()..fails = true;
+      await expectLater(HapticsRepositoryImpl(dataSource).hitPins(), completes);
     });
   });
 }

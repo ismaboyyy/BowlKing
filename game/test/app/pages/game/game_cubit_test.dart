@@ -31,13 +31,15 @@ class _FakeThrowDetectorRepository implements ThrowDetectorRepository {
   void Function(double angle)? aimChanged;
   Future<double?>? confirmation;
 
-  /// A detected throw is clean and at a good speed.
-  void finish(DetectionStatus status) => _detection.complete(
-    ThrowDetection(
-      status: status,
-      speed: status == DetectionStatus.detected ? _goodSpeed : 0,
-    ),
-  );
+  /// A detected throw is at a good speed, straight unless [aimAngle] says so.
+  void finish(DetectionStatus status, {double aimAngle = 0}) =>
+      _detection.complete(
+        ThrowDetection(
+          status: status,
+          speed: status == DetectionStatus.detected ? _goodSpeed : 0,
+          aimAngle: aimAngle,
+        ),
+      );
 
   void fail() => _detection.completeError(
     const MotionSensorUnavailableException({MotionSensor.accelerometer}),
@@ -73,6 +75,9 @@ class _FakeHapticsRepository implements HapticsRepository {
 
   @override
   Future<void> rejectThrow() async {}
+
+  @override
+  Future<void> hitPins() async {}
 }
 
 void main() {
@@ -277,6 +282,34 @@ void main() {
       expect(state.nextStep, NextStep.nextFrame);
       await cubit.close();
     });
+
+    test('a ball past the lane edge with bumpers off is a gutter', () async {
+      final cubit = GameCubit(
+        GameSettings(pinCount: 1, frameCount: 2, bumpers: false),
+        playThrow: PlayThrow(throwDetector, _FakeHapticsRepository()),
+        throwDetector: throwDetector,
+      );
+      unawaited(cubit.throwBall());
+      throwDetector.finish(DetectionStatus.detected, aimAngle: pi / 6);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(cubit.state.thrownBall!.call, BallCall.gutter);
+      await cubit.close();
+    });
+
+    test(
+      'a ball that stays on the lane and knocks nothing is a miss',
+      () async {
+        final cubit = buildOnePinCubit(2);
+        unawaited(cubit.throwBall());
+        throwDetector.finish(DetectionStatus.detected, aimAngle: pi / 6);
+        await Future<void>.delayed(Duration.zero);
+
+        expect(cubit.state.thrownBall!.result.knockedPins, isEmpty);
+        expect(cubit.state.thrownBall!.call, BallCall.miss);
+        await cubit.close();
+      },
+    );
 
     test('next sets up a full rack for the next frame', () async {
       final cubit = buildOnePinCubit(2);

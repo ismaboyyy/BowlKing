@@ -49,6 +49,8 @@ import 'package:game/domain/repositories/throw_detector_repository.dart';
 import 'package:game/domain/usecases/resolve_locale.dart';
 
 class FakeHapticsRepository implements HapticsRepository {
+  int knocks = 0;
+
   @override
   Future<void> tap() async {}
 
@@ -57,6 +59,9 @@ class FakeHapticsRepository implements HapticsRepository {
 
   @override
   Future<void> rejectThrow() async {}
+
+  @override
+  Future<void> hitPins() async => knocks++;
 }
 
 class FakeThrowDetectorRepository implements ThrowDetectorRepository {
@@ -166,10 +171,14 @@ class FakeAudioRepository implements AudioRepository {
 /// Long enough for the page transition; No gyroscope never settles.
 const Duration _transition = Duration(milliseconds: 1_000);
 
+/// Past the largest aim, so the ball ends at the lane edge or its bumper.
+const double _offLaneAim = 1;
+
 void main() {
   const screenshotDirectory = String.fromEnvironment('PR_SCREENSHOTS');
   final screenshotBoundary = GlobalKey();
   late FakeAudioRepository audio;
+  late FakeHapticsRepository haptics;
   late FakeThrowDetectorRepository throwDetector;
   late FakeBumpersRepository bumpers;
   late FakeHighScoreRepository highScore;
@@ -192,6 +201,7 @@ void main() {
     audio = FakeAudioRepository();
     final audioCubit = AudioCubit(audio);
     addTearDown(audioCubit.close);
+    haptics = FakeHapticsRepository();
     throwDetector = FakeThrowDetectorRepository(missing: missingSensors);
     bumpers = FakeBumpersRepository()..bumpers = savedBumpers;
     highScore = FakeHighScoreRepository()..score = 128;
@@ -203,7 +213,7 @@ void main() {
           localeCubit: cubit,
           audioCubit: audioCubit,
           highScoreRepository: highScore,
-          hapticsRepository: FakeHapticsRepository(),
+          hapticsRepository: haptics,
           bumpersRepository: bumpers,
         ),
       ),
@@ -682,6 +692,7 @@ void main() {
       await tester.pump(throwDuration);
       await tester.pump(_transition);
       expect(audio.played, contains(Sound.pinHit));
+      expect(haptics.knocks, 1);
       final label = find.descendant(
         of: find.byType(PrimaryButton),
         matching: find.byWidgetPredicate(
@@ -742,6 +753,45 @@ void main() {
       expect(audio.played, [Sound.buttonTap, Sound.swingStart]);
       expect(find.byType(SwingView), findsOneWidget);
     });
+  }
+
+  for (final language in Language.values) {
+    for (final fell in [true, false]) {
+      testWidgets(
+        'a ball without a pin shows ${fell ? 'GUTTER' : 'MISS'} in ${language.name}',
+        (tester) async {
+          // A fallen ball needs the bumpers off, a miss needs one pin on the lane
+          await pumpApp(tester, language, savedBumpers: !fell);
+          await finishSplash(tester);
+          if (!fell) await tester.tap(find.byKey(const ValueKey('pins-1')));
+          await startGame(tester);
+          await tester.tap(find.byType(PrimaryButton));
+          await tester.pump();
+          audio.played.clear();
+
+          throwDetector.detection.complete(
+            const ThrowDetection(
+              status: DetectionStatus.detected,
+              speed: 8.5,
+              aimAngle: _offLaneAim,
+            ),
+          );
+          await tester.pump();
+          await tester.pump();
+          await tester.pump(throwDuration);
+          await tester.pump(_transition);
+
+          final text = AppLocalizations.of(
+            tester.element(find.byType(ResultView)),
+          );
+          expect(find.text(fell ? text.gutter : text.miss), findsWidgets);
+          expect(find.text(fell ? text.miss : text.gutter), findsNothing);
+          expect(audio.played, contains(Sound.noPins));
+          expect(audio.played, isNot(contains(Sound.pinHit)));
+          expect(haptics.knocks, 0);
+        },
+      );
+    }
   }
 
   testWidgets('leaving the app during Swing goes back to Throw setup', (

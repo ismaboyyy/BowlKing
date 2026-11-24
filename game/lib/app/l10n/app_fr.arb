@@ -52,6 +52,7 @@
   "strike": "STRIKE !",
   "spare": "SPARE !",
   "gutter": "GOUTTIÈRE !",
+  "miss": "RATÉ !",
   "appTitle": "BowlKing",
   "missingGyroscopeTitle": "Aucun gyroscope trouvé...",
   "missingGyroscopeMessage": "Ce jeu détecte ton lancer avec le gyroscope et l'accéléromètre du téléphone. Cet appareil ne détecte aucun gyroscope, donc le jeu ne peut pas être joué ici...",

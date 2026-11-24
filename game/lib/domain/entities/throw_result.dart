@@ -46,6 +46,9 @@ class ThrowResult extends Equatable {
   /// Pin numbers.
   final Set<int> knockedPins;
 
+  /// Only a ball past the lane edge, with the bumpers off, reaches an edge.
+  bool get isGutter => ballLine.end <= 0 || ballLine.end >= 1;
+
   static ThrowResult simulateThrow({
     required ThrowDetection detection,
     required BallWeight weight,

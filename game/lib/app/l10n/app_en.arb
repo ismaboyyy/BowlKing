@@ -59,6 +59,7 @@
   "strike": "STRIKE!",
   "spare": "SPARE!",
   "gutter": "GUTTER!",
+  "miss": "MISS!",
   "appTitle": "BowlKing",
   "@appTitle": {
     "description": "App name. Android shows it in the recent apps screen. The home screen name is set in Info.plist and AndroidManifest.xml."

@@ -74,8 +74,9 @@ package "domain/entities" {
     strike
     spare
     gutter
+    miss
     none
-    {static} ofMark(mark : String) : BallCall
+    {static} ofMark(mark : String, inGutter : bool = false) : BallCall
   }
 
   enum DetectionStatus {
@@ -93,6 +94,7 @@ package "domain/entities" {
     ballLine : (start, end) {0 to 1 across the lane}
     knockedPins : Set<int>
     power : double {0 to 1}
+    isGutter : bool
     {static} simulateThrow(detection : ThrowDetection, weight : BallWeight, standing : List<PinSpot>, bumpers : bool, random : Random) : ThrowResult
   }
 
@@ -114,7 +116,7 @@ package "domain/entities" {
     pinHit
     strike
     spare
-    gutter
+    noPins
     throwNotDetected
     noMotionSensor
     gameOver
@@ -160,6 +162,7 @@ package "domain/repositories (abstract)" {
     tap() : Future<void>
     confirmThrow() : Future<void>
     rejectThrow() : Future<void>
+    hitPins() : Future<void>
   }
 
   interface AudioRepository {

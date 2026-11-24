@@ -21,6 +21,7 @@ import 'package:game/app/widgets/sky_background.dart';
 import 'package:game/domain/entities/ball_call.dart';
 import 'package:game/domain/entities/ball_weight.dart';
 import 'package:game/domain/entities/sound.dart';
+import 'package:game/domain/repositories/haptics_repository.dart';
 
 /// After the hero text appears, the time it takes to pop and settle.
 const Duration _nextDelay = Duration(milliseconds: 600);
@@ -82,6 +83,7 @@ class _ResultSceneState extends State<_ResultScene> {
     BallCall.strike => text.strike,
     BallCall.spare => text.spare,
     BallCall.gutter => text.gutter,
+    BallCall.miss => text.miss,
     BallCall.none => null,
   };
 
@@ -229,13 +231,14 @@ class _Throw extends StatelessWidget {
   Sound? get _callSound => switch (ball.call) {
     BallCall.strike => Sound.strike,
     BallCall.spare => Sound.spare,
-    BallCall.gutter => Sound.gutter,
+    BallCall.gutter || BallCall.miss => Sound.noPins,
     BallCall.none => null,
   };
 
   @override
   Widget build(BuildContext context) {
     final audio = context.read<AudioCubit>();
+    final haptics = context.read<HapticsRepository>();
     final callSound = _callSound;
     return ThrowAnimation(
       standingPins: ball.standingBefore,
@@ -250,7 +253,9 @@ class _Throw extends StatelessWidget {
       },
       onPinsReached: () {
         audio.stop(Sound.ballRoll);
-        if (ball.result.knockedPins.isNotEmpty) audio.play(Sound.pinHit);
+        if (ball.result.knockedPins.isEmpty) return;
+        audio.play(Sound.pinHit);
+        unawaited(haptics.hitPins());
       },
       onHeroShown: () {
         if (callSound != null) audio.play(callSound);

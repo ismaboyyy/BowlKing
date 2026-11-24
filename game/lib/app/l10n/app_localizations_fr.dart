@@ -196,6 +196,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get gutter => 'GOUTTIÈRE !';
 
   @override
+  String get miss => 'RATÉ !';
+
+  @override
   String get appTitle => 'BowlKing';
 
   @override

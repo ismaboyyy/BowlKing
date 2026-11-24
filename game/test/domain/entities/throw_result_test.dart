@@ -151,6 +151,32 @@ void main() {
       }
     });
 
+    test('only a ball that left the lane is in the gutter', () {
+      const extreme = ThrowDetection(
+        status: DetectionStatus.detected,
+        speed: 8.5,
+        aimAngle: pi / 6,
+      );
+      expect(_throw(0, detection: extreme, bumpers: false).isGutter, isTrue);
+      expect(_throw(0, detection: extreme).isGutter, isFalse);
+      expect(_throw(0).isGutter, isFalse);
+    });
+
+    test('a ball on the lane that knocks nothing is not a gutter', () {
+      const extreme = ThrowDetection(
+        status: DetectionStatus.detected,
+        speed: 8.5,
+        aimAngle: pi / 6,
+      );
+      final result = _throw(
+        0,
+        detection: extreme,
+        standing: PinLayout(1).spots,
+      );
+      expect(result.knockedPins, isEmpty);
+      expect(result.isGutter, isFalse);
+    });
+
     test('only knocks pins that are standing', () {
       final standing = [
         for (final spot in PinLayout(10).spots)

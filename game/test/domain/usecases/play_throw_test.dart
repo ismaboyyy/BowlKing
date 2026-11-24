@@ -50,6 +50,9 @@ class _FakeHapticsRepository implements HapticsRepository {
     if (fails) throw Exception('no vibrator');
     buzzes.add('reject');
   }
+
+  @override
+  Future<void> hitPins() async {}
 }
 
 const ThrowDetection _detected = ThrowDetection(

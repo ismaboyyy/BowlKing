@@ -124,7 +124,10 @@ class GameCubit extends Cubit<GameState> {
           standingBefore: state.standingPins,
           frame: frameIndex + 1,
           ball: before.currentBall,
-          call: BallCall.ofMark(scorecard.frames[frameIndex].marks.last),
+          call: BallCall.ofMark(
+            scorecard.frames[frameIndex].marks.last,
+            inGutter: result.isGutter,
+          ),
         ),
         view: GameView.result,
       ),

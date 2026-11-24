@@ -102,13 +102,12 @@ The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/ga
 - Knocked pins fade out by 92% instead of the reference's 94%, so the back row (3 rows × 70 ms later) is gone when the animation ends.
 - Lane proportions in `lane_drawing.dart` (surface widths, pin deck position, row gap, pin and ball sizes) are drafts matched by eye to the Result screenshot. Check them on the phone, and against `LaneView` on Home and Throw setup.
 - Those proportions live in `lane_drawing.dart` and not in `app/theme`, since they're the geometry of one drawing and not design tokens. Is the team fine with that?
-- Vibration when the ball hits the pins: Justin asked for it, not implemented.
-  - Risk: add the single buzz of a detected throw and you get two vibrations per throw, which is easy to read as "not detected" (two buzzes). It has to feel clearly different: a short sharp knock, not a buzz. Nothing on a gutter.
-  - Where: `HapticsRepository.hitPins()` next to `confirmThrow()` and `rejectThrow()`, called by the Result view in `onPinsReached`, like the pin hit sound. Swing and Result.
-  - Docs to update once decided: `docs/specs.md` and `docs/gameplay.md` (when it vibrates), `docs/design/design.md` (Touch feedback: how it differs from the throw buzzes), `docs/architecture.md` and the class diagram (`hitPins()`).
-  - To try the feel first: call `HapticFeedback.heavyImpact()` in `onPinsReached`, in the preview only.
 
 ## To check
+
+- The pin knock vibration (100 ms, full strength) next to the throw buzz (200 ms): does it read as an impact and not as a second buzz? Try on the iPhone and the Fairphone.
+- MISS! looks the same as GUTTER! (same hero text). Do we want another look for it?
+- `no-pins.mp3` plays for both GUTTER! and MISS!. A different sound for MISS!?
 
 - Fairphone 6 startup: the first launch while locked and a foreground retry showed No motion sensor. Another cold launch reached Home with the real sensor. Android lists the gyroscope and sensor privacy is disabled. Check whether the first reading misses the startup timeout in debug mode before changing detection.
 - Android taps now use a short vibration independent of the touch feedback setting, at Jean-Nicolas's request. The draft duration and amplitude are named in `vibration_data_source.dart`; check the feel on the Fairphone against the native iOS tick.
