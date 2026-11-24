@@ -24,8 +24,12 @@ class PlayThrow {
     required List<PinSpot> standing,
     required bool bumpers,
     void Function(double angle)? onAim,
+    Future<double?>? confirmedAim,
   }) async {
-    final detection = await _throwDetector.detectThrow(onAim: onAim);
+    final detection = await _throwDetector.detectThrow(
+      onAim: onAim,
+      confirmedAim: confirmedAim,
+    );
     try {
       await switch (detection.status) {
         DetectionStatus.detected => _haptics.confirmThrow(),

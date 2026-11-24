@@ -23,10 +23,10 @@ The game rules of BowlKing. The settings change how many pins stand and how many
 
 Draft rule, for the team to test on phones. The numbers are drafts.
 
-- Hold the phone still in a comfortable grip; wait for the live arrow to brighten, then swing back and forward with either hand.
-- The starting heading is the lane center. Swing shows live left or right aim; heading at the forward peak sets the straight trajectory. The ball does not curve.
-- Skill decides scatter around that aim: a swing at a good speed (7 to 10 rad/s) that stays on its axis scatters at most 1/8 of the lane; too soft, too hard or wobbly, up to 1/2.
-- A heavier ball drifts less and knocks over a wider path.
+- Hold the phone still in a comfortable grip; wait for the arrow to brighten, aim and confirm, then swing back and forward with either hand.
+- The arrow starts at the lane center. Its confirmed direction sets the straight trajectory. The ball does not curve.
+- The Result power bar shows the strength of the forward swing.
+- A heavier ball knocks over pins along a wider path.
 - The pins on the ball's path fall, and each can take down the pins right behind it.
 - The next ball is thrown at the pins still standing.
 - With bumpers on, the ball rolls along the bumper instead of falling in the gutter. With them off, a ball past the lane edge is a gutter.

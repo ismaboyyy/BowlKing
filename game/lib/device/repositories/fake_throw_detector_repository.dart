@@ -37,22 +37,39 @@ class FakeThrowDetectorRepository implements ThrowDetectorRepository {
   }
 
   @override
-  Future<ThrowDetection> detectThrow({void Function(double angle)? onAim}) {
+  Future<ThrowDetection> detectThrow({
+    void Function(double angle)? onAim,
+    Future<double?>? confirmedAim,
+  }) {
     cancelDetection();
     final detection = Completer<ThrowDetection>();
     _detection = detection;
     onAim?.call(0);
-    _timer = Timer(
-      swingTime,
-      () => _finish(
-        detects
-            ? const ThrowDetection(
-                status: DetectionStatus.detected,
-                speed: fakeSwingSpeed,
-              )
-            : const ThrowDetection(status: DetectionStatus.notDetected),
-      ),
-    );
+    void start(double? angle) {
+      if (_detection != detection) return;
+      if (angle == null) {
+        cancelDetection();
+        return;
+      }
+      _timer = Timer(
+        swingTime,
+        () => _finish(
+          detects
+              ? ThrowDetection(
+                  status: DetectionStatus.detected,
+                  speed: fakeSwingSpeed,
+                  aimAngle: angle,
+                )
+              : const ThrowDetection(status: DetectionStatus.notDetected),
+        ),
+      );
+    }
+
+    if (confirmedAim == null) {
+      start(0);
+    } else {
+      unawaited(confirmedAim.then(start));
+    }
     return detection.future;
   }
 

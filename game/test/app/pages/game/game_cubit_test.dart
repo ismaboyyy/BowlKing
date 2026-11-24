@@ -29,6 +29,7 @@ class _FakeThrowDetectorRepository implements ThrowDetectorRepository {
   Completer<ThrowDetection> _detection = Completer();
   bool cancelled = false;
   void Function(double angle)? aimChanged;
+  Future<double?>? confirmation;
 
   /// A detected throw is clean and at a good speed.
   void finish(DetectionStatus status) => _detection.complete(
@@ -46,8 +47,12 @@ class _FakeThrowDetectorRepository implements ThrowDetectorRepository {
   Future<Set<MotionSensor>> findMissingSensors() async => {};
 
   @override
-  Future<ThrowDetection> detectThrow({void Function(double angle)? onAim}) {
+  Future<ThrowDetection> detectThrow({
+    void Function(double angle)? onAim,
+    Future<double?>? confirmedAim,
+  }) {
     aimChanged = onAim;
+    confirmation = confirmedAim;
     _detection = Completer();
     return _detection.future;
   }
@@ -55,7 +60,7 @@ class _FakeThrowDetectorRepository implements ThrowDetectorRepository {
   @override
   void cancelDetection() {
     cancelled = true;
-    finish(DetectionStatus.cancelled);
+    if (!_detection.isCompleted) finish(DetectionStatus.cancelled);
   }
 }
 
@@ -91,6 +96,22 @@ void main() {
     expect(state.weight, BallWeight.medium);
     expect(state.view, GameView.throwSetup);
     expect(state.lostSensors, isEmpty);
+  });
+
+  test('confirms the current aim once calibration is ready', () async {
+    final cubit = buildCubit();
+    final attempt = cubit.throwBall();
+    cubit.confirmAim();
+    expect(cubit.state.aimConfirmed, isFalse);
+    throwDetector.aimChanged?.call(0.2);
+    cubit.confirmAim();
+    throwDetector.aimChanged?.call(-0.3);
+    expect(cubit.state.aimConfirmed, isTrue);
+    expect(cubit.state.aimAngle, 0.2);
+    expect(await throwDetector.confirmation, 0.2);
+    cubit.cancelThrow();
+    await attempt;
+    await cubit.close();
   });
 
   test(

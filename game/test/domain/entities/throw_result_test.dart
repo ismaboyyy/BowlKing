@@ -39,22 +39,17 @@ ThrowResult _throw(
   random: Random(seed),
 );
 
-/// Average distance of the ball from the middle over many seeded throws.
-double _averageDrift(ThrowDetection detection, {BallWeight? weight}) {
-  var total = 0.0;
-  for (var seed = 0; seed < _throws; seed++) {
-    final line = _throw(
-      seed,
-      detection: detection,
-      weight: weight ?? BallWeight.medium,
-    ).ballLine;
-    total += (line.end - line.start).abs();
-  }
-  return total / _throws;
-}
-
 void main() {
   group('simulateThrow', () {
+    test('throw power follows peak speed and caps at full', () {
+      expect(_throw(3, detection: _soft).power, lessThan(_throw(3).power));
+      const strong = ThrowDetection(
+        status: DetectionStatus.detected,
+        speed: 20,
+      );
+      expect(_throw(3, detection: strong).power, 1);
+    });
+
     test('the selected aim moves the ball toward the same side', () {
       for (final sign in [-1.0, 1.0]) {
         final result = _throw(
@@ -84,49 +79,76 @@ void main() {
       }
     });
 
-    test('drifts more with a bad speed or a wobbly swing', () {
-      final clean = _averageDrift(_clean);
-      expect(_averageDrift(_soft), greaterThan(clean * 2));
-      expect(_averageDrift(_wobbly), greaterThan(clean * 2));
-    });
-
-    test('a heavier ball drifts less', () {
-      expect(
-        _averageDrift(_wobbly, weight: BallWeight.heavy),
-        lessThan(_averageDrift(_wobbly, weight: BallWeight.light)),
-      );
-    });
-
-    test('a heavier ball knocks more pins on average', () {
-      int pinsDown(BallWeight weight) => [
-        for (var seed = 0; seed < _throws; seed++)
-          _throw(seed, weight: weight).knockedPins.length,
-      ].reduce((a, b) => a + b);
-
-      expect(
-        pinsDown(BallWeight.heavy),
-        greaterThan(pinsDown(BallWeight.light)),
-      );
-    });
-
-    test('with bumpers, the ball never ends in a gutter', () {
-      for (var seed = 0; seed < _throws; seed++) {
-        final line = _throw(seed, detection: _wobbly).ballLine;
-        expect(line.end, inExclusiveRange(0, 1));
-      }
-    });
-
-    test('without bumpers, a ball past the lane edge knocks nothing', () {
-      var gutters = 0;
-      for (var seed = 0; seed < _throws; seed++) {
-        final result = _throw(seed, detection: _wobbly, bumpers: false);
-        final end = result.ballLine.end;
-        if (end <= 0 || end >= 1) {
-          gutters++;
-          expect(result.knockedPins, isEmpty);
+    test('straight aim stays centered at every speed and weight', () {
+      for (final detection in [_clean, _soft, _wobbly]) {
+        for (final weight in BallWeight.values) {
+          for (var seed = 0; seed < 10; seed++) {
+            final result = _throw(
+              seed,
+              detection: detection,
+              weight: weight,
+              bumpers: false,
+            );
+            expect(result.ballLine.end, 0.5);
+          }
         }
       }
-      expect(gutters, greaterThan(0));
+    });
+
+    test('an off-center aim stays on the same path across seeds', () {
+      const detection = ThrowDetection(
+        status: DetectionStatus.detected,
+        speed: 8.5,
+        aimAngle: pi / 12,
+      );
+      final line = _throw(0, detection: detection, bumpers: false).ballLine;
+      expect(line.end, greaterThan(0.5));
+      for (var seed = 1; seed < 10; seed++) {
+        expect(_throw(seed, detection: detection).ballLine, line);
+      }
+    });
+
+    test('a heavier ball can reach a pin farther from the same path', () {
+      const detection = ThrowDetection(
+        status: DetectionStatus.detected,
+        speed: 8.5,
+        aimAngle: pi / 20,
+      );
+      final standing = PinLayout(1).spots;
+      expect(
+        _throw(
+          0,
+          detection: detection,
+          standing: standing,
+          weight: BallWeight.light,
+        ).knockedPins,
+        isEmpty,
+      );
+      expect(
+        _throw(
+          0,
+          detection: detection,
+          standing: standing,
+          weight: BallWeight.heavy,
+        ).knockedPins,
+        {1},
+      );
+    });
+
+    test('extreme aim reaches the gutter or the bumper on the aimed side', () {
+      for (final sign in [-1.0, 1.0]) {
+        final detection = ThrowDetection(
+          status: DetectionStatus.detected,
+          speed: 8.5,
+          aimAngle: sign * pi / 6,
+        );
+        final gutter = _throw(0, detection: detection, bumpers: false);
+        expect(gutter.ballLine.end, sign < 0 ? 0 : 1);
+        expect(gutter.knockedPins, isEmpty);
+        final bumper = _throw(0, detection: detection);
+        expect(bumper.ballLine.end, inExclusiveRange(0, 1));
+        expect((bumper.ballLine.end - 0.5) * sign, greaterThan(0));
+      }
     });
 
     test('only knocks pins that are standing', () {

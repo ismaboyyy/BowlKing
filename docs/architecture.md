@@ -67,10 +67,10 @@ This file details the game's architecture.
 
 Current rule, to confirm after more tests on phones.
 
-- Each attempt starts still in the player's chosen grip; the accelerometer establishes vertical, then gyroscope rotations track heading relative to that starting position.
+- Each attempt calibrates on the lane with the phone still in the player's chosen grip; the accelerometer establishes vertical before live aiming.
 - A throw is a backswing, then a stronger turn back the other way; its axis comes from the backswing and either hand works.
 - The speed is the forward peak in rad/s, measured until a sustained drop or the capture limit; cancel and sensor errors still stop detection immediately.
-- The repository reports live heading through a callback and retains heading at the forward peak for simulation; failed calibration means no accelerometer.
+- Confirming the heading freezes the aim and starts the throw detection window; failed calibration means no accelerometer.
 - A backwards or sideways swing still counts. Only no throw motion before the timeout is "not detected".
 
 Detection timing lives in `domain/entities/throw_detection.dart`, heading in `throw_aim.dart`, and sensor sampling in `device/datasources/motion_data_source.dart`. Cancel stops both sensor subscriptions.

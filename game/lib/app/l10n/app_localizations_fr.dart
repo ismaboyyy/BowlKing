@@ -105,13 +105,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get throwBall => 'Lance !';
 
   @override
-  String get ballLightInfo => 'Dévie plus, renverse moins de quilles.';
+  String get ballLightInfo => 'Touche les quilles sur un passage plus étroit.';
 
   @override
-  String get ballMediumInfo => 'Un équilibre entre contrôle et puissance.';
+  String get ballMediumInfo => 'Touche les quilles à distance moyenne.';
 
   @override
-  String get ballHeavyInfo => 'Dévie moins, renverse plus de quilles.';
+  String get ballHeavyInfo => 'Touche les quilles sur un passage plus large.';
 
   @override
   String get home => 'Accueil';
@@ -139,11 +139,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String get aimCalibrating => 'Garde le téléphone immobile';
 
   @override
-  String get aimReady => 'Vise, puis lance !';
+  String get aimReady => 'Choisis ta direction';
+
+  @override
+  String get aimInstructions => 'Tourne ton téléphone pour orienter la flèche.';
+
+  @override
+  String get confirmAim => 'Confirmer la visée';
+
+  @override
+  String get aimLocked => 'Lance !';
+
+  @override
+  String get throwPower => 'Power';
 
   @override
   String get swingMessage =>
-      'La flèche suit ta visée. Balance ton bras en arrière, puis en avant. Garde le téléphone bien en main.';
+      'Balance ton bras en arrière, puis en avant. Garde le téléphone bien en main.';
 
   @override
   String get cancel => 'Annuler';
@@ -160,7 +172,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get notDetectedTipTiming =>
-      'Garde le téléphone immobile au départ et attends que la flèche s\'allume';
+      'Garde le téléphone immobile au départ, puis confirme ta visée avant de lancer';
 
   @override
   String get tryAgain => 'Réessayer';

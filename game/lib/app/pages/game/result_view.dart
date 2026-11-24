@@ -8,6 +8,8 @@ import 'package:game/app/pages/game/game_cubit.dart';
 import 'package:game/app/pages/game/game_state.dart';
 import 'package:game/app/pages/game/throw_animation.dart';
 import 'package:game/app/pages/game/thrown_ball.dart';
+import 'package:game/app/theme/app_colors.dart';
+import 'package:game/app/theme/app_text_styles.dart';
 import 'package:game/app/theme/game_sizes.dart';
 import 'package:game/app/theme/home_sizes.dart';
 import 'package:game/app/widgets/candy_card.dart';
@@ -115,8 +117,15 @@ class _ResultSceneState extends State<_ResultScene> {
           left: HomeSizes.pagePadding,
           child: InfoChip(label: text.frameBall(ball.frame, ball.ball)),
         ),
-        // Bottom card with the button to the next ball, frame or final score,
-        // rising in once the hero text has popped
+        // Throw power on the right while the ball rolls
+        Positioned.fill(
+          right: HomeSizes.pagePadding,
+          child: Align(
+            alignment: GameSizes.powerBarAlignment,
+            child: _ThrowPower(power: ball.result.power),
+          ),
+        ),
+        // Bottom button to continue after the result
         Positioned(
           bottom: HomeSizes.pagePadding + MediaQuery.paddingOf(context).bottom,
           left: HomeSizes.pagePadding,
@@ -135,6 +144,47 @@ class _ResultSceneState extends State<_ResultScene> {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _ThrowPower extends StatelessWidget {
+  const _ThrowPower({required this.power});
+
+  final double power;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = AppLocalizations.of(context).throwPower;
+    return RotatedBox(
+      quarterTurns: -1,
+      child: SizedBox(
+        width: GameSizes.powerBarLength,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: HomeSizes.sectionGap,
+          children: [
+            ExcludeSemantics(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  style: AppTextStyles.caption.copyWith(color: AppColors.white),
+                ),
+              ),
+            ),
+            LinearProgressIndicator(
+              value: power,
+              minHeight: GameSizes.powerBarThickness,
+              color: AppColors.coral,
+              backgroundColor: AppColors.white,
+              borderRadius: BorderRadius.circular(GameSizes.powerBarThickness),
+              semanticsLabel: label,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

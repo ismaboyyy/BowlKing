@@ -47,23 +47,25 @@ class ThrowDetectorRepositoryImpl implements ThrowDetectorRepository {
   }
 
   @override
-  Future<ThrowDetection> detectThrow({void Function(double angle)? onAim}) {
+  Future<ThrowDetection> detectThrow({
+    void Function(double angle)? onAim,
+    Future<double?>? confirmedAim,
+  }) {
     cancelDetection();
     final detection = Completer<ThrowDetection>();
     _detection = detection;
     final readings = <GyroscopeReading>[];
-    final pending = <GyroscopeReading>[];
     ThrowAim? aim;
+    double? lockedAngle;
+    var armed = false;
 
     void collect(GyroscopeReading reading) {
       if (_detection != detection) return;
       final tracker = aim;
-      if (tracker == null) {
-        pending.add(reading);
-        return;
-      }
-      final angle = tracker.add(reading);
-      onAim?.call(angle);
+      if (tracker == null) return;
+      final angle = lockedAngle ?? tracker.add(reading);
+      if (lockedAngle == null) onAim?.call(angle);
+      if (!armed || _detection != detection) return;
       readings.add(reading.withAim(angle));
       final result = ThrowDetection.evaluateSwing(readings, isComplete: false);
       if (result.status == DetectionStatus.detected) _finish(result);
@@ -77,20 +79,26 @@ class ThrowDetectorRepositoryImpl implements ThrowDetectorRepository {
           onError: (Object _) => _fail(MotionSensor.gyroscope),
           onDone: () => _fail(MotionSensor.gyroscope),
         );
-    _timer = Timer(
-      timeout,
-      () => _finish(ThrowDetection.evaluateSwing(readings)),
-    );
     unawaited(() async {
       try {
         final gravity = await _dataSource.readGravity().timeout(startupWindow);
         if (_detection != detection) return;
         aim = ThrowAim(gravity);
         onAim?.call(0);
-        for (final reading in pending) {
-          collect(reading);
+        if (confirmedAim != null) {
+          lockedAngle = await confirmedAim;
+          if (_detection != detection) return;
+          if (lockedAngle == null) {
+            cancelDetection();
+            return;
+          }
         }
-        pending.clear();
+        if (_detection != detection) return;
+        armed = true;
+        _timer = Timer(
+          timeout,
+          () => _finish(ThrowDetection.evaluateSwing(readings)),
+        );
       } catch (_) {
         if (_detection == detection) _fail(MotionSensor.accelerometer);
       }

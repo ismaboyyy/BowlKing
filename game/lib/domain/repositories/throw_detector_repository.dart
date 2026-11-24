@@ -6,7 +6,11 @@ abstract interface class ThrowDetectorRepository {
 
   /// Throws [MotionSensorUnavailableException] on a stream error, when no
   /// reading arrives within the reading window, or when calibration fails.
-  Future<ThrowDetection> detectThrow({void Function(double angle)? onAim});
+  /// A null confirmation value cancels the attempt.
+  Future<ThrowDetection> detectThrow({
+    void Function(double angle)? onAim,
+    Future<double?>? confirmedAim,
+  });
 
   void cancelDetection();
 }

@@ -105,13 +105,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get throwBall => 'Throw!';
 
   @override
-  String get ballLightInfo => 'Drifts more, knocks over fewer pins.';
+  String get ballLightInfo => 'Knocks over pins on a narrower path.';
 
   @override
-  String get ballMediumInfo => 'A balance of control and power.';
+  String get ballMediumInfo => 'Medium reach for knocking over pins.';
 
   @override
-  String get ballHeavyInfo => 'Drifts less, knocks over more pins.';
+  String get ballHeavyInfo => 'Knocks over pins on a wider path.';
 
   @override
   String get home => 'Home';
@@ -139,11 +139,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aimCalibrating => 'Hold your phone still';
 
   @override
-  String get aimReady => 'Aim, then swing!';
+  String get aimReady => 'Choose your aim';
+
+  @override
+  String get aimInstructions => 'Turn your phone to point the arrow.';
+
+  @override
+  String get confirmAim => 'Lock aim';
+
+  @override
+  String get aimLocked => 'Swing now!';
+
+  @override
+  String get throwPower => 'Power';
 
   @override
   String get swingMessage =>
-      'The arrow follows your aim. Swing your arm back, then forward. Keep a firm grip on your phone.';
+      'Swing your arm back, then forward. Keep a firm grip on your phone.';
 
   @override
   String get cancel => 'Cancel';
@@ -159,7 +171,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notDetectedTipTiming =>
-      'Keep your phone still at first and wait for the arrow to light up';
+      'Keep your phone still at first, then lock your aim before swinging';
 
   @override
   String get tryAgain => 'Try again';

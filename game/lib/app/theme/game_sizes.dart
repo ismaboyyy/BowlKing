@@ -3,11 +3,12 @@ import 'package:flutter/painting.dart';
 
 abstract final class GameSizes {
   static const double laneGap = 20;
-  static const Size liveAimSize = Size(140, 200);
-  static const double liveAimContentWidth = 260;
-  static const double liveAimNeck = 0.38;
-  static const double liveAimTail = 0.16;
-  static const double liveAimOutline = 5;
+  static const Size liveAimSize = Size(54, 78);
+  static const double powerBarLength = 160;
+  static const double powerBarThickness = 12;
+  static const Alignment powerBarAlignment = Alignment(1, -0.45);
+  static const double liveAimNeck = 0.48;
+  static const double liveAimTail = 0.12;
   static const double aimPendingOpacity = 0.4;
   static const double scorecardPadding = 6;
   static const double cellWidth = 29;

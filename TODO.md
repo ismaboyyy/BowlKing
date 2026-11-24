@@ -15,22 +15,19 @@ Questions and open points to go over with the team.
 
 ## To decide
 
-- Should we add a power bar that shows the "energy" of the throw? Not in `docs/specs.md` or the screenshots. Live on Swing, or on Result? It would need `speed` as a 0 to 1 strength (see Detection).
 - Failures that do not block the player are caught with `catch (_)`, which also hides real bugs (a `TypeError`, for example). Switch to `on Exception catch (_)` everywhere in one small PR, or keep it. Files: `audio_cubit.dart`, `locale_cubit.dart`, `home_cubit.dart` (also its `catchError`), `splash_cubit.dart` (`catchError`), `throw_detector_repository_impl.dart`, `resolve_locale.dart`, `play_throw.dart`.
 - In `play_throw.dart`, move the vibration step into a private `_vibrate(status)` so `call` reads detect, vibrate, simulate.
 
 ### Throw rule: test it on the phones
+
+- Check that confirming the arrow preserves the selected direction through the swing on a real phone.
 
 The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/gameplay.md`), so we can feel it.
 
 - Everyone tests the gameplay on their phone: does it feel fair, do skill and luck balance? Then we confirm the rule or change it.
 - Test aiming at isolated side pins with both hands, and compare arrow direction with the resulting trajectory.
 - Gutters and bumpers: with bumpers on, the ball stays on the lane and never ends in a gutter. With bumpers off, a drift past the lane edge is a gutter and knocks nothing. Is that the rule we want? The lane has no gutter drawn, so the ball just rolls off the edge: draw one?
-- Tune the drafts (named constants in `throw_result.dart`):
-  - Good speed 7 to 10 rad/s, full penalty 3 rad/s outside.
-  - Wobble clean under 20°, wobbly over 45°. Never measured on a phone.
-  - Drift from 1/8 to 1/2 of the lane, the worse of speed and wobble decides. Average them instead?
-  - Weight: drift × 1.2 / 1 / 0.8, hit reach 0.5 / 0.6 / 0.7 pin spacing, chain chance 0.4 / 0.55 / 0.7.
+- Check the wider aim range near the gutters on a phone, with bumpers on and off.
 - Follow-through (forward angle against back angle) is left out. Add it if throws feel too alike.
 
 ### Curve (decided: no curve for now)
@@ -186,7 +183,6 @@ The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/ga
 
 - Check the grip instruction on a small real phone and update the Throw setup reference screenshot.
 - Check the French: `Lancer`, `Poids de la boule`, `Légère`, `Moyenne`, `Lourde`, `Lance !`, `Accueil`, `Quitter la partie ?`, `Ton score sera perdu.`, `Continuer`.
-- Check the weight lines in both languages. They assume a heavier ball drifts less and knocks more pins: update them if the throw rule changes.
 - Try the quit dialog on the phone once Result can throw a ball.
 - Check the 10 scorecard cells stay readable on a narrow Android (they shrink below about 370 wide).
 - Tune on the phone: lane size, cells, ball dot, weight text size, dialog dimming (`game_sizes.dart`).
@@ -198,7 +194,7 @@ The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/ga
 - Check the French of `swingGrip`, `aimCalibrating`, `aimReady`, `aimLeft`, `aimRight`, `swingMessage` and `cancel`.
 - Test calibration when the phone moves too early; compare heading drift and aiming range with gentle and strong throws.
 - Check whether fast aiming rotations trigger a throw before the arm swing.
-- Update the Swing reference screenshot to show the live arrow and grip instructions.
+- Check the lane arrow placement and power bar scale on iPhone and Android.
 - On a real phone: one buzz on a detected throw, two on a missed one, a gyroscope lost mid-swing shows No motion sensor, the swing-start sound with the silent switch.
 - The buzzes failed on iOS (Core Haptics error -4823, a 0 ms buzz), fixed by sending intensities with the pattern. The error is gone from the iPhone logs. Still to feel on the iPhone, and to check on Android that the buzzes still work.
 - After the last ball, Final score leads to an empty placeholder until Game over exists.

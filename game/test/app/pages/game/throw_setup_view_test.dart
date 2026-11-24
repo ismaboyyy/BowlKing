@@ -46,8 +46,10 @@ class _FakeThrowDetectorRepository implements ThrowDetectorRepository {
   Future<Set<MotionSensor>> findMissingSensors() async => {};
 
   @override
-  Future<ThrowDetection> detectThrow({void Function(double angle)? onAim}) =>
-      Completer<ThrowDetection>().future;
+  Future<ThrowDetection> detectThrow({
+    void Function(double angle)? onAim,
+    Future<double?>? confirmedAim,
+  }) => Completer<ThrowDetection>().future;
 
   @override
   void cancelDetection() {}

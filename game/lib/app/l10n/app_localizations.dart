@@ -46,12 +46,12 @@ import 'app_localizations_fr.dart';
 ///
 /// iOS applications define key application metadata, including supported
 /// locales, in an Info.plist file that is built into the application bundle.
-/// To configure the locales supported by your app, you'll need to edit this
+/// To configure the locales supported by your app, you’ll need to edit this
 /// file.
 ///
-/// First, open your project's ios/Runner.xcworkspace Xcode workspace file.
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
 /// Then, in the Project Navigator, open the Info.plist file under the Runner
-/// project's Runner folder.
+/// project’s Runner folder.
 ///
 /// Next, select the Information Property List item, select Add Item from the
 /// Editor menu, then select Localizations from the pop-up menu.
@@ -239,19 +239,19 @@ abstract class AppLocalizations {
   /// No description provided for @ballLightInfo.
   ///
   /// In en, this message translates to:
-  /// **'Drifts more, knocks over fewer pins.'**
+  /// **'Knocks over pins on a narrower path.'**
   String get ballLightInfo;
 
   /// No description provided for @ballMediumInfo.
   ///
   /// In en, this message translates to:
-  /// **'A balance of control and power.'**
+  /// **'Medium reach for knocking over pins.'**
   String get ballMediumInfo;
 
   /// No description provided for @ballHeavyInfo.
   ///
   /// In en, this message translates to:
-  /// **'Drifts less, knocks over more pins.'**
+  /// **'Knocks over pins on a wider path.'**
   String get ballHeavyInfo;
 
   /// No description provided for @home.
@@ -305,13 +305,37 @@ abstract class AppLocalizations {
   /// No description provided for @aimReady.
   ///
   /// In en, this message translates to:
-  /// **'Aim, then swing!'**
+  /// **'Choose your aim'**
   String get aimReady;
+
+  /// No description provided for @aimInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn your phone to point the arrow.'**
+  String get aimInstructions;
+
+  /// No description provided for @confirmAim.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock aim'**
+  String get confirmAim;
+
+  /// No description provided for @aimLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Swing now!'**
+  String get aimLocked;
+
+  /// No description provided for @throwPower.
+  ///
+  /// In en, this message translates to:
+  /// **'Power'**
+  String get throwPower;
 
   /// No description provided for @swingMessage.
   ///
   /// In en, this message translates to:
-  /// **'The arrow follows your aim. Swing your arm back, then forward. Keep a firm grip on your phone.'**
+  /// **'Swing your arm back, then forward. Keep a firm grip on your phone.'**
   String get swingMessage;
 
   /// No description provided for @cancel.
@@ -341,7 +365,7 @@ abstract class AppLocalizations {
   /// No description provided for @notDetectedTipTiming.
   ///
   /// In en, this message translates to:
-  /// **'Keep your phone still at first and wait for the arrow to light up'**
+  /// **'Keep your phone still at first, then lock your aim before swinging'**
   String get notDetectedTipTiming;
 
   /// No description provided for @tryAgain.

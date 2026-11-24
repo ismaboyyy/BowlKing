@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:game/app/pages/game/game_state.dart';
 import 'package:game/app/pages/game/thrown_ball.dart';
@@ -21,6 +23,7 @@ class GameCubit extends Cubit<GameState> {
   final PlayThrow _playThrow;
   final ThrowDetectorRepository _throwDetector;
   int _attempt = 0;
+  Completer<double?>? _aimConfirmation;
 
   GameResult get result => GameResult(
     settings: state.settings,
@@ -35,17 +38,32 @@ class GameCubit extends Cubit<GameState> {
   void selectWeight(BallWeight weight) => emit(state.copyWith(weight: weight));
 
   Future<void> throwBall() async {
+    if (state.view != GameView.throwSetup &&
+        state.view != GameView.notDetected) {
+      return;
+    }
     final attempt = ++_attempt;
-    emit(state.copyWith(view: GameView.swing, aimAngle: 0, aimReady: false));
+    final confirmation = Completer<double?>();
+    _aimConfirmation = confirmation;
+    emit(
+      state.copyWith(
+        view: GameView.swing,
+        aimAngle: 0,
+        aimReady: false,
+        aimConfirmed: false,
+      ),
+    );
     try {
       final outcome = await _playThrow(
         weight: state.weight,
         standing: state.standingPins,
         bumpers: state.settings.bumpers,
+        confirmedAim: confirmation.future,
         onAim: (angle) {
           if (!isClosed &&
               _attempt == attempt &&
-              state.view == GameView.swing) {
+              state.view == GameView.swing &&
+              !state.aimConfirmed) {
             emit(state.copyWith(aimAngle: angle, aimReady: true));
           }
         },
@@ -65,7 +83,22 @@ class GameCubit extends Cubit<GameState> {
       if (!isClosed && _attempt == attempt) {
         emit(state.copyWith(lostSensors: error.missing));
       }
+    } finally {
+      if (!confirmation.isCompleted) confirmation.complete(null);
+      if (_aimConfirmation == confirmation) _aimConfirmation = null;
     }
+  }
+
+  void confirmAim() {
+    final confirmation = _aimConfirmation;
+    if (state.view != GameView.swing ||
+        !state.aimReady ||
+        confirmation == null ||
+        confirmation.isCompleted) {
+      return;
+    }
+    confirmation.complete(state.aimAngle);
+    emit(state.copyWith(aimConfirmed: true));
   }
 
   void _addBall(ThrowResult result) {
@@ -114,5 +147,11 @@ class GameCubit extends Cubit<GameState> {
     _attempt++;
     emit(state.copyWith(view: GameView.throwSetup));
     _throwDetector.cancelDetection();
+  }
+
+  @override
+  Future<void> close() {
+    if (_aimConfirmation != null) _throwDetector.cancelDetection();
+    return super.close();
   }
 }

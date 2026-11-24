@@ -83,6 +83,64 @@ void main() {
   );
 
   group('detectThrow', () {
+    test(
+      'ignores swings before confirmation and uses the locked aim',
+      () async {
+        final confirmation = Completer<double?>();
+        final angles = <double>[];
+        final repository = buildRepository();
+        final detection = repository.detectThrow(
+          onAim: angles.add,
+          confirmedAim: confirmation.future,
+        );
+        var completed = false;
+        unawaited(detection.then((_) => completed = true));
+        await pumpEventQueue();
+        dataSource.controller.add(_backswing);
+        dataSource.controller.add(_at(600, -10));
+        dataSource.controller.add(_at(620, 0));
+        dataSource.controller.add(_at(700, 0));
+        await pumpEventQueue();
+        expect(completed, isFalse);
+        expect(angles, isNotEmpty);
+
+        confirmation.complete(-0.25);
+        await pumpEventQueue();
+        final aimUpdates = angles.length;
+        dataSource.controller.add(_at(800, 5));
+        dataSource.controller.add(_at(1_400, -10));
+        dataSource.controller.add(_at(1_420, 0));
+        dataSource.controller.add(_at(1_500, 0));
+        final result = await detection.timeout(_shortWait);
+        expect(result.status, DetectionStatus.detected);
+        expect(result.aimAngle, -0.25);
+        expect(angles, hasLength(aimUpdates));
+      },
+    );
+
+    test('motion during calibration cannot start a throw', () async {
+      final calibration = dataSource.gravity = Completer();
+      final repository = buildRepository();
+      final angles = <double>[];
+      final detection = repository.detectThrow(onAim: angles.add);
+      dataSource.controller.add(_backswing);
+      await pumpEventQueue();
+      expect(angles, isEmpty);
+
+      calibration.complete((x: 0.0, y: 0.0, z: 9.81));
+      await pumpEventQueue();
+      expect(angles, [0]);
+      var completed = false;
+      unawaited(detection.then((_) => completed = true));
+      dataSource.controller.add(_at(600, -10));
+      dataSource.controller.add(_at(620, 0));
+      dataSource.controller.add(_at(700, 0));
+      await pumpEventQueue();
+      expect(completed, isFalse);
+      repository.cancelDetection();
+      expect((await detection).status, DetectionStatus.cancelled);
+    });
+
     test('failed calibration means no accelerometer', () async {
       dataSource.gravity = Completer()
         ..completeError(StateError('No acceleration'));

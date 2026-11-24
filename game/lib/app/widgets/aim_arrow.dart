@@ -21,6 +21,7 @@ class AimArrow extends StatelessWidget {
       opacity: ready ? 1 : GameSizes.aimPendingOpacity,
       child: Transform.rotate(
         angle: angle,
+        alignment: Alignment.bottomCenter,
         child: CustomPaint(
           size: GameSizes.liveAimSize,
           painter: const _ArrowPainter(),
@@ -48,14 +49,6 @@ class _ArrowPainter extends CustomPainter {
       ..lineTo(0, neck)
       ..close();
     canvas.drawPath(path, Paint()..color = AppColors.coral);
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = AppColors.ink
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = GameSizes.liveAimOutline
-        ..strokeJoin = StrokeJoin.round,
-    );
   }
 
   @override

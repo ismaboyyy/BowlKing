@@ -38,7 +38,7 @@ On launch, the player configures a new bowling game. The player's goal is to bea
 
 ### Throw configuration
 For each throw, the player can set the **Ball weight:** light, medium, or heavy. and see the the current state of the lane: how many pins remain and their position.
-Before throwing, the player holds the phone still in a comfortable grip. The Swing screen shows live aim relative to this starting position, and the heading at the forward peak sets the ball's trajectory.
+Before throwing, the player holds the phone still in a comfortable grip. An arrow on the lane shows live aim after calibration. The player confirms the direction before swinging, and Result shows the strength of the swing.
 
 ![Wireframe of the throw screen](images/screen-throw.png)
 

@@ -4,7 +4,6 @@ import 'package:game/app/cubits/audio_cubit.dart';
 import 'package:game/app/pages/game/game_cubit.dart';
 import 'package:game/app/pages/game/game_state.dart';
 import 'package:game/app/pages/game/result_view.dart';
-import 'package:game/app/pages/game/swing_view.dart';
 import 'package:game/app/pages/game/throw_not_detected_view.dart';
 import 'package:game/app/pages/game/throw_setup_view.dart';
 import 'package:game/app/pages/game_over/game_over_page.dart';
@@ -43,8 +42,7 @@ class GamePage extends StatelessWidget {
         child: BlocSelector<GameCubit, GameState, GameView>(
           selector: (state) => state.view,
           builder: (context, view) => switch (view) {
-            GameView.throwSetup => const ThrowSetupView(),
-            GameView.swing => const SwingView(),
+            GameView.throwSetup || GameView.swing => const ThrowSetupView(),
             GameView.result => const ResultView(),
             GameView.notDetected => const ThrowNotDetectedView(),
             GameView.finished => GameOverPage(

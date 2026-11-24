@@ -66,7 +66,7 @@ package "domain/entities" {
     status : DetectionStatus
     speed : double (rad/s)
     wobble : double (rad)
-    aimAngle : double (rad, at forward peak)
+    aimAngle : double (rad, confirmed heading)
     {static} evaluateSwing(readings : List<GyroscopeReading>, isComplete : bool = true) : ThrowDetection
   }
 
@@ -92,6 +92,7 @@ package "domain/entities" {
   class ThrowResult {
     ballLine : (start, end) {0 to 1 across the lane}
     knockedPins : Set<int>
+    power : double {0 to 1}
     {static} simulateThrow(detection : ThrowDetection, weight : BallWeight, standing : List<PinSpot>, bumpers : bool, random : Random) : ThrowResult
   }
 
@@ -132,7 +133,7 @@ package "domain/entities" {
 
 package "domain/usecases" {
   class PlayThrow {
-    call(weight : BallWeight, standing : List<PinSpot>, bumpers : bool, onAim : Function(double)?) : Future<ThrowOutcome>
+    call(weight : BallWeight, standing : List<PinSpot>, bumpers : bool, onAim : Function(double)?, confirmedAim : Future<double?>?) : Future<ThrowOutcome>
   }
 
   class SaveHighScore {
@@ -147,7 +148,7 @@ package "domain/usecases" {
 package "domain/repositories (abstract)" {
   interface ThrowDetectorRepository {
     findMissingSensors() : Future<Set<MotionSensor>>
-    detectThrow(onAim : Function(double)?) : Future<ThrowDetection>
+    detectThrow(onAim : Function(double)?, confirmedAim : Future<double?>?) : Future<ThrowDetection>
     cancelDetection() : void
   }
 

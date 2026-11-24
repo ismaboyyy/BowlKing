@@ -1,6 +1,10 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game/app/app.dart';
 import 'package:game/app/cubits/audio_cubit.dart';
@@ -66,16 +70,23 @@ class FakeThrowDetectorRepository implements ThrowDetectorRepository {
   Future<Set<MotionSensor>> findMissingSensors() async => missing;
 
   @override
-  Future<ThrowDetection> detectThrow({void Function(double angle)? onAim}) {
+  Future<ThrowDetection> detectThrow({
+    void Function(double angle)? onAim,
+    Future<double?>? confirmedAim,
+  }) {
     aimChanged = onAim;
     detection = Completer();
     return detection.future;
   }
 
   @override
-  void cancelDetection() => detection.complete(
-    const ThrowDetection(status: DetectionStatus.cancelled),
-  );
+  void cancelDetection() {
+    if (!detection.isCompleted) {
+      detection.complete(
+        const ThrowDetection(status: DetectionStatus.cancelled),
+      );
+    }
+  }
 }
 
 class FakeBumpersRepository implements BumpersRepository {
@@ -156,6 +167,8 @@ class FakeAudioRepository implements AudioRepository {
 const Duration _transition = Duration(milliseconds: 1_000);
 
 void main() {
+  const screenshotDirectory = String.fromEnvironment('PR_SCREENSHOTS');
+  final screenshotBoundary = GlobalKey();
   late FakeAudioRepository audio;
   late FakeThrowDetectorRepository throwDetector;
   late FakeBumpersRepository bumpers;
@@ -183,13 +196,16 @@ void main() {
     bumpers = FakeBumpersRepository()..bumpers = savedBumpers;
     highScore = FakeHighScoreRepository()..score = 128;
     await tester.pumpWidget(
-      App(
-        throwDetector: throwDetector,
-        localeCubit: cubit,
-        audioCubit: audioCubit,
-        highScoreRepository: highScore,
-        hapticsRepository: FakeHapticsRepository(),
-        bumpersRepository: bumpers,
+      RepaintBoundary(
+        key: screenshotBoundary,
+        child: App(
+          throwDetector: throwDetector,
+          localeCubit: cubit,
+          audioCubit: audioCubit,
+          highScoreRepository: highScore,
+          hapticsRepository: FakeHapticsRepository(),
+          bumpersRepository: bumpers,
+        ),
       ),
     );
     await tester.pump();
@@ -353,6 +369,60 @@ void main() {
     await tester.pump(_transition);
   }
 
+  void registerScreenshotTest() {
+    testWidgets('capture PR screenshots', (tester) async {
+      for (final (family, asset) in [
+        ('LuckiestGuy', 'assets/fonts/luckiest-guy-regular.ttf'),
+        ('Fredoka', 'assets/fonts/fredoka-bold.ttf'),
+      ]) {
+        await tester.runAsync(
+          () => (FontLoader(family)..addFont(rootBundle.load(asset))).load(),
+        );
+      }
+      Future<void> capture(String name) async {
+        final boundary =
+            screenshotBoundary.currentContext!.findRenderObject()
+                as RenderRepaintBoundary;
+        await tester.runAsync(() async {
+          final frame = await boundary.toImage(pixelRatio: 2);
+          try {
+            final png = await frame.toByteData(format: ui.ImageByteFormat.png);
+            await Directory(screenshotDirectory).create(recursive: true);
+            await File('$screenshotDirectory/$name.png')
+                .writeAsBytes(png!.buffer.asUint8List());
+          } finally {
+            frame.dispose();
+          }
+        });
+      }
+
+      await pumpHome(tester, Language.en);
+      await startGame(tester);
+      await tester.tap(find.byType(PrimaryButton));
+      await tester.pump();
+      await capture('calibration');
+      const confirmedAngle = 0.25;
+      throwDetector.aimChanged?.call(confirmedAngle);
+      await tester.pump();
+      await capture('aim');
+      await tester.tap(find.byKey(const ValueKey('confirm-aim')));
+      await tester.pump();
+      await capture('aim-confirmed');
+      throwDetector.detection.complete(
+        const ThrowDetection(
+          status: DetectionStatus.detected,
+          speed: 8.5,
+          aimAngle: confirmedAngle,
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 630));
+      await capture('result');
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   for (final language in Language.values) {
     for (final size in [const Size(320, 568), const Size(390, 844)]) {
       testWidgets(
@@ -373,11 +443,25 @@ void main() {
             await tester.tap(find.byType(PrimaryButton).last);
             await tester.pump();
             expect(find.byType(SwingView), findsOneWidget);
+            expect(find.byType(ThrowSetupView), findsOneWidget);
+            expect(find.byType(LaneView), findsOneWidget);
+            expect(find.byType(BallWeightCard), findsNothing);
             expect(tester.takeException(), isNull);
             throwDetector.aimChanged?.call(-0.3);
             await tester.pump();
             final arrow = tester.getRect(find.byType(AimArrow));
             expect((Offset.zero & size).intersect(arrow), arrow);
+            final lane = tester.getRect(find.byType(LaneView));
+            expect(lane.intersect(arrow), arrow);
+            expect(
+              arrow.bottom,
+              lessThan(tester.getTopLeft(find.byType(SwingView)).dy),
+            );
+            expect(tester.widget<AimArrow>(find.byType(AimArrow)).angle, -0.3);
+            await tester.tap(find.byKey(const ValueKey('confirm-aim')));
+            throwDetector.aimChanged?.call(0.4);
+            await tester.pump();
+            expect(find.text(text.aimLocked), findsOneWidget);
             expect(tester.widget<AimArrow>(find.byType(AimArrow)).angle, -0.3);
             throwDetector.detection.complete(
               const ThrowDetection(
@@ -388,6 +472,21 @@ void main() {
             await tester.pump();
             await tester.pump();
             expect(find.byType(ResultView), findsOneWidget);
+            expect(find.text(text.throwPower), findsOneWidget);
+            final meterRect = tester.getRect(
+              find.byType(LinearProgressIndicator),
+            );
+            expect(meterRect.height, greaterThan(meterRect.width));
+            expect(meterRect.left, greaterThan(size.width / 2));
+            expect(meterRect.center.dy, lessThan(size.height / 2));
+            expect(
+              tester
+                  .widget<LinearProgressIndicator>(
+                    find.byType(LinearProgressIndicator),
+                  )
+                  .value,
+              closeTo(8.5 / 13, 1e-9),
+            );
             expect(find.byType(AimArrow), findsNothing);
             await tester.pump(throwDuration + _transition);
             expect(tester.takeException(), isNull);
@@ -543,7 +642,7 @@ void main() {
       expect(find.text(text.aimReady), findsWidgets);
       expect(tester.widget<AimArrow>(find.byType(AimArrow)).angle, 0.3);
       expect(tester.widget<AimArrow>(find.byType(AimArrow)).ready, isTrue);
-      expect(find.text(text.swingMessage), findsWidgets);
+      expect(find.text(text.aimInstructions), findsOneWidget);
       expect(tester.takeException(), isNull);
       audio.played.clear();
 
@@ -803,4 +902,6 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  if (screenshotDirectory.isNotEmpty) registerScreenshotTest();
 }

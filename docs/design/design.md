@@ -63,7 +63,8 @@ Two fonts, bundled as assets:
 - Even spacing, on a small grid.
 - No screen scrolls, vertically or horizontally. A screen too short for its content scales down as a whole.
 - The lane looks the same on Home, Throw setup and Result: same width, pins at their real size, running to the very bottom of the screen behind the bottom card. On Home it starts below the title.
-- Throw setup explains the still starting position in the weight card; Swing replaces the title and phone illustration with a coral aiming arrow outlined in ink.
+- Throw setup keeps the lane visible during calibration and Swing, with a solid coral aiming arrow on the lane and the instructions below.
+- Result shows a vertical power bar on the right based on peak swing speed.
 
 ## Touch feedback
 
@@ -94,7 +95,7 @@ Two fonts, bundled as assets:
 | Card stripes | at once | slide along the border, in a loop |
 
 - Throw setup: the card stripes slide and THROW! pulses, as on Home. A selected chip pops.
-- Swing: the arrow is dim during calibration and bright when ready; it rotates with measured heading. Cancel does not pulse.
+- Swing: the lane arrow is dim during calibration, follows the phone when ready and holds its direction after confirmation. Cancel does not pulse.
 - Throw not detected: the title waves and the glow pulses, as on No motion sensor. The phone starts buzzing with the first wave.
 - Result: the ball rolls up the lane, the pins it hits fall, then STRIKE!, SPARE! or GUTTER! pops over the pins and fades out. Once it has popped, the bottom card with the button rises in. After a plain ball it rises at the same moment.
 

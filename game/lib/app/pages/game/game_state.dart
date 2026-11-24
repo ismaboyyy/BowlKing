@@ -22,6 +22,7 @@ class GameState extends Equatable {
     this.lostSensors = const {},
     this.aimAngle = 0,
     this.aimReady = false,
+    this.aimConfirmed = false,
   }) : scorecard = scorecard ?? Scorecard(settings),
        standingPins = standingPins ?? PinLayout(settings.pinCount).spots;
 
@@ -39,6 +40,7 @@ class GameState extends Equatable {
   final Set<MotionSensor> lostSensors;
   final double aimAngle;
   final bool aimReady;
+  final bool aimConfirmed;
 
   NextStep get nextStep {
     if (scorecard.isOver) return NextStep.finalScore;
@@ -56,6 +58,7 @@ class GameState extends Equatable {
     Set<MotionSensor>? lostSensors,
     double? aimAngle,
     bool? aimReady,
+    bool? aimConfirmed,
   }) => GameState(
     settings,
     scorecard: scorecard ?? this.scorecard,
@@ -66,6 +69,7 @@ class GameState extends Equatable {
     lostSensors: lostSensors ?? this.lostSensors,
     aimAngle: aimAngle ?? this.aimAngle,
     aimReady: aimReady ?? this.aimReady,
+    aimConfirmed: aimConfirmed ?? this.aimConfirmed,
   );
 
   @override
@@ -79,5 +83,6 @@ class GameState extends Equatable {
     lostSensors,
     aimAngle,
     aimReady,
+    aimConfirmed,
   ];
 }

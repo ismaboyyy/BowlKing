@@ -1,0 +1,30 @@
+name: PR screenshots
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-screenshots-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - name: Set up Flutter
+        run: |
+          git clone --branch stable --depth 1 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Capture BowlKing screens
+        working-directory: game
+        run: flutter test test/app/app_test.dart --plain-name 'capture PR screenshots' --dart-define="PR_SCREENSHOTS=$RUNNER_TEMP/bowlking-screenshots"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bowlking-screenshots
+          path: ${{ runner.temp }}/bowlking-screenshots/*.png
+          if-no-files-found: error
