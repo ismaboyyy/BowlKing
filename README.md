@@ -77,6 +77,41 @@ scripts/install-app.sh
 
 Without that file, use `flutter run -d <device-id> --release` as above.
 
+To create it, copy one of these into `scripts/install-app.sh`, replace the values in `<>`, then run `chmod +x scripts/install-app.sh`.
+
+The default release install, for any phone (iPhone or Android):
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/../game"
+flutter run -d <device-id> --release
+```
+
+An iPhone install with your own app ID, when the default one is taken by a teammate's team:
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+
+device="<device-id>"
+bundle_id="ch.hesso.bowlking.<your-name>"
+
+cd "$(dirname "$0")/../game"
+flutter build ios --release --config-only
+(
+  cd ios
+  xcodebuild -workspace Runner.xcworkspace -scheme Runner -configuration Release \
+    -destination 'generic/platform=iOS' -derivedDataPath ../build/ios-personal \
+    -allowProvisioningUpdates PRODUCT_BUNDLE_IDENTIFIER="$bundle_id" build
+)
+xcrun devicectl device install app --device "$device" build/ios-personal/Build/Products/Release-iphoneos/Runner.app
+xcrun devicectl device process launch --device "$device" "$bundle_id"
+```
+
+The device ID comes from `flutter devices`. The app ID stays on the command line: never commit it to the Xcode project.
+
 ### Android
 
 TODO: document how to run on an Android emulator and a real device, and check that the app builds for Android.
