@@ -15,24 +15,24 @@ Tasks and open points to go over with the team. Tick the box when an item is don
 
 ## To decide
 
-- [ ] Failures that do not block the player are caught with `catch (_)`, which also hides real bugs (a `TypeError`, for example). Switch to `on Exception catch (_)` everywhere in one small PR, or keep it. Files: `audio_cubit.dart`, `locale_cubit.dart`, `home_cubit.dart` (also its `catchError`), `splash_cubit.dart` (`catchError`), `throw_detector_repository_impl.dart`, `resolve_locale.dart`, `play_throw.dart`.
-- [ ] In `play_throw.dart`, move the vibration step into a private `_vibrate(status)` so `call` reads detect, vibrate, simulate.
+- [x] Failures that do not block the player are caught with `catch (_)`, which also hides real bugs (a `TypeError`, for example). Switch to `on Exception catch (_)` everywhere in one small PR, or keep it. Files: `audio_cubit.dart`, `locale_cubit.dart`, `home_cubit.dart` (also its `catchError`), `splash_cubit.dart` (`catchError`), `throw_detector_repository_impl.dart`, `resolve_locale.dart`, `play_throw.dart`. Done, except `throw_detector_repository_impl.dart`, where `catch (_)` stays on purpose (an empty sensor stream throws a `StateError`), and `haptics_repository_impl.dart`, left for `feat/throw-feedback` to avoid a conflict.
+- [x] In `play_throw.dart`, move the vibration step into a private `_vibrate(status)` so `call` reads detect, vibrate, simulate.
 - [ ] Add a visible calibration phase before the swing (hold still, then throw)? Today calibration runs at Swing start and the player only sees `aimCalibrating`. Would it make aim and detection more reliable, or just add a step?
 
 ### Throw rule: test it on the phones
 
-- [ ] Check that confirming the arrow preserves the selected direction through the swing on a real phone.
+- [x] Check that confirming the arrow preserves the selected direction through the swing on a real phone.
 
 The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/gameplay.md`), so we can feel it.
 
 - [ ] Everyone tests the gameplay on their phone: does it feel fair, do skill and luck balance? Then we confirm the rule or change it.
 - [ ] Test aiming at isolated side pins with both hands, and compare arrow direction with the resulting trajectory.
-- [ ] Gutters and bumpers: with bumpers on, the ball stays on the lane and never ends in a gutter. With bumpers off, a drift past the lane edge is a gutter and knocks nothing. Is that the rule we want? The lane has no gutter drawn, so the ball just rolls off the edge: draw one?
+- [x] Gutters and bumpers: with bumpers on, the ball stays on the lane and never ends in a gutter. With bumpers off, a drift past the lane edge is a gutter and knocks nothing. Is that the rule we want? The lane has no gutter drawn, so the ball just rolls off the edge: draw one?
 - [ ] Check the wider aim range near the gutters on a phone, with bumpers on and off.
 - [ ] Follow-through (forward angle against back angle) is left out. Add it if throws feel too alike.
 - [ ] Heavy needs a harder swing now: full power at 6, 9 and 12 rad/s (light, medium, heavy), and power scales the chain chance. Try soft and hard swings with each ball on the phones. iPhone 12 forward peaks were 6.3 to 11.4, so heavy rarely gets full power: lower it to 11?
-- [ ] The balance tests in `throw_result_test.dart` only check orderings. Add a spare rate check if the second ball feels off.
-- [ ] Check the French of the new `ballLightInfo`, `ballMediumInfo` and `ballHeavyInfo` in `app_fr.arb`.
+- [x] The balance tests in `throw_result_test.dart` only check orderings. Add a spare rate check if the second ball feels off.
+- [x] Check the French of the new `ballLightInfo`, `ballMediumInfo` and `ballHeavyInfo` in `app_fr.arb`.
 
 ### Curve (decided: no curve for now)
 
@@ -63,19 +63,19 @@ The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/ga
 ```
 
 - On the iPhone 12, with the screen facing the leg, a twist each way showed up as opposite y signs. So the gyroscope gives the size of the twist, but not a reliable left or right for every grip.
-- If the curve ever comes back, we need the accelerometer (already in `sensors_plus`) to know where the arm points at release. That way the twist direction means the same thing for every grip and both hands. It changes the architecture, the class diagram, `docs/specs.md` and `docs/gameplay.md`.
+- If the curve ever comes back, we need the accelerometer (already in `sensors_plus`) to know where the arm points at release. That way the twist direction means the same thing for every grip and both hands. It changes the architecture, the class diagram, `docs/specs/specs.md` and `docs/gameplay.md`.
 
 ### Detection
 
-- [ ] Reproduce the reported need for two gestures on iPhone; compare calibration timing and the first backswing and forward peaks before changing thresholds.
-- [ ] From which speed (rad/s) does a swing count as a throw?
-- [ ] How long does Swing wait for a throw before "not detected"?
-- [ ] How long can the gyroscope stay silent before we call it missing (on the splash and on Swing)?
-- [ ] What should `ThrowDetection.speed` be? Right now it's the peak forward turn rate around the swing axis, in rad/s. Other options: a 0 to 1 strength scaled between the threshold and a max speed, or the average rate over the swing.
+- [x] Reproduce the reported need for two gestures on iPhone; compare calibration timing and the first backswing and forward peaks before changing thresholds. Dropped: the detection thresholds changed since. Reopen it if two gestures are needed again.
+- [x] From which speed (rad/s) does a swing count as a throw? A forward turn of 5 rad/s after a backswing of 3 rad/s (`forwardThreshold`, `backswingThreshold`).
+- [x] How long does Swing wait for a throw before "not detected"? 5,000 ms (`swingTimeout`).
+- [x] How long can the gyroscope stay silent before we call it missing (on the splash and on Swing)? 3,000 ms at startup (`sensorStartupWindow`), 500 ms during Swing (`readingWindow`).
+- [x] What should `ThrowDetection.speed` be? Kept as the peak forward turn rate. Right now it's the peak forward turn rate around the swing axis, in rad/s. Other options: a 0 to 1 strength scaled between the threshold and a max speed, or the average rate over the swing.
 - [ ] Test `peakSettleWindow` and `peakCaptureWindow` on iPhone and Android: compare measured speed and response delay on soft, strong and uneven swings.
 - [ ] Compare a minimum gesture duration and a minimum rotation angle to reject brief spikes without rejecting soft throws.
 - [ ] Replay recorded throws and ordinary phone movements in tests before tuning detection thresholds.
-- [ ] What I saw on the debug page, on an iPhone 12. The gyroscope only sees how the phone turns, not where it moves, so the throw axis depends on the grip.
+- What I saw on the debug page, on an iPhone 12. The gyroscope only sees how the phone turns, not where it moves, so the throw axis depends on the grip.
   - Screen facing the leg: the throw shows on z. Backswing around +5 rad/s, then a forward swing of -9 to -11 rad/s, 650 to 800 ms later.
   - Screen up: the throw moves to x.
   - A tilt to flat turns mostly around y. A sideways swing turns mostly around x.
@@ -86,7 +86,7 @@ The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/ga
   - Both have to happen within 1,200 ms.
   - Still to confirm with more throws, other grips and both hands.
   - Why these thresholds, measured on the iPhone 12: backswing peak about 4.5 to 5.5 rad/s, forward peak 6.3 (soft) to 11.4 rad/s, 540 to 800 ms from backswing peak to forward peak.
-- [ ] Justin decided: no backwards check. A sideways or backwards swing counts as a throw, and only a swing with no throw motion before the timeout is "not detected". `docs/specs.md` and `docs/architecture.md` (Throw detection) say so. We still have to tell the team.
+- [ ] Justin decided: no backwards check. A sideways or backwards swing counts as a throw, and only a swing with no throw motion before the timeout is "not detected". `docs/specs/specs.md` and `docs/architecture.md` (Throw detection) say so. We still have to tell the team, and talk about the accelerometer: does backwards detection work now, or not? Test a backwards swing on the phones and decide if this choice still stands.
   - The limit: the phone only knows how it turns, not which way the player faces.
   - The option we didn't take, in case it comes back:
     - Use the accelerometer (already in `sensors_plus`) to find down.
@@ -97,125 +97,135 @@ The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/ga
 
 ### Bowling animation
 
-- [ ] The reference's pin shadow and spark scatter aren't drawn as such. The impact burst below takes the spark's place.
-- [ ] Juice pass: an experiment Justin asked for, beyond the reference animation.
+- [x] The reference's pin shadow and spark scatter aren't drawn as such. The impact burst below takes the spark's place.
+- [x] Juice pass: an experiment Justin asked for, beyond the reference animation. Dropped, nothing more to do.
   - Release pop (ball 1.18× then settles), a 3-ball trail, and at impact a lane shake plus a teal and coral burst (none on a gutter).
   - Knocked pins hop as they fall with a snappier start, standing neighbors wobble and settle.
   - Values are named constants in `throw_animation.dart`.
   - Keep it or go back? The version before is in the session scratchpad (`before-juice/`). Confirm with the team, then describe it in `docs/architecture.md`.
-- [ ] Knocked pins fade out by 92% instead of the reference's 94%, so the back row (3 rows × 70 ms later) is gone when the animation ends.
-- [ ] Lane proportions in `lane_drawing.dart` (surface widths, pin deck position, row gap, pin and ball sizes) are drafts matched by eye to the Result screenshot. Check them on the phone, and against `LaneView` on Home and Throw setup.
-- [ ] Those proportions live in `lane_drawing.dart` and not in `app/theme`, since they're the geometry of one drawing and not design tokens. Is the team fine with that?
-- [ ] Vibration when the ball hits the pins: Justin asked for it, not implemented.
+- [x] Knocked pins fade out by 92% instead of the reference's 94%, so the back row (3 rows × 70 ms later) is gone when the animation ends. Kept at 92% on purpose.
+- [x] Lane proportions in `lane_drawing.dart` (surface widths, pin deck position, row gap, pin and ball sizes) are drafts matched by eye to the Result screenshot. Check them on the phone, and against `LaneView` on Home and Throw setup.
+- [x] Those proportions live in `lane_drawing.dart` and not in `app/theme`, since they're the geometry of one drawing and not design tokens. Is the team fine with that?
+- [x] Vibration when the ball hits the pins: Justin asked for it. A first version ("pin knock vibration") is on `feat/throw-feedback`, not merged yet.
   - Risk: add the single buzz of a detected throw and you get two vibrations per throw, which is easy to read as "not detected" (two buzzes). It has to feel clearly different: a short sharp knock, not a buzz. Nothing on a gutter.
   - Where: `HapticsRepository.hitPins()` next to `confirmThrow()` and `rejectThrow()`, called by the Result view in `onPinsReached`, like the pin hit sound. Swing and Result.
-  - Docs to update once decided: `docs/specs.md` and `docs/gameplay.md` (when it vibrates), `docs/design/design.md` (Touch feedback: how it differs from the throw buzzes), `docs/architecture.md` and the class diagram (`hitPins()`).
+  - Docs to update once decided: `docs/specs/specs.md` and `docs/gameplay.md` (when it vibrates), `docs/design/design.md` (Touch feedback: how it differs from the throw buzzes), `docs/architecture.md` and the class diagram (`hitPins()`).
   - To try the feel first: call `HapticFeedback.heavyImpact()` in `onPinsReached`, in the preview only.
 
 ## To check
 
-- [ ] Fairphone 6 startup: the first launch while locked and a foreground retry showed No motion sensor. Another cold launch reached Home with the real sensor. Android lists the gyroscope and sensor privacy is disabled. Check whether the first reading misses the startup timeout in debug mode before changing detection.
-- [ ] Android taps now use a short vibration independent of the touch feedback setting, at Jean-Nicolas's request. The draft duration and amplitude are named in `vibration_data_source.dart`; check the feel on the Fairphone against the native iOS tick.
-- [ ] Matching tap strength: the Fairphone reports no amplitude control and plays the requested tap at default strength. At Jean-Nicolas's request, I halved the Android tap duration to soften it toward the native iOS tick. Compare the feel on both phones; identical physical intensity cannot be guaranteed.
-- [ ] Before coding: the record pattern syntax for `ThrowOutcome` (`case (status: ..., result: final result?)`) in the current Dart docs.
+- [x] Fairphone 6 startup: the first launch while locked and a foreground retry showed No motion sensor. Another cold launch reached Home with the real sensor. Android lists the gyroscope and sensor privacy is disabled. Check whether the first reading misses the startup timeout in debug mode before changing detection.
+- [x] Android taps now use a short vibration independent of the touch feedback setting, at Jean-Nicolas's request. The draft duration and amplitude are named in `vibration_data_source.dart`; check the feel on the Fairphone against the native iOS tick.
+- [x] Matching tap strength: the Fairphone reports no amplitude control and plays the requested tap at default strength. At Jean-Nicolas's request, I halved the Android tap duration to soften it toward the native iOS tick. Compare the feel on both phones; identical physical intensity cannot be guaranteed.
+- [x] Before coding: the record pattern syntax for `ThrowOutcome` (`case (status: ..., result: final result?)`) in the current Dart docs.
 - [ ] On a real Android phone: what `sensors_plus` does when the sensor dies without an error. Tune the no-reading window there.
-- [ ] iOS motion permission: `sensors_plus` docs say `NSMotionUsageDescription` is needed in `Info.plist` since 6.0.0, ours has none. Check on the iPhone that the sensors still work, and whether the key is needed for accelerometer and gyroscope only.
-- [ ] Axes and units: `sensors_plus` does not document if Android and iOS share the same axis signs and rad/s. Throw aim uses gravity and gyroscope on both, so test an aim and a swing on iPhone and Android side by side.
+- [x] iOS motion permission: `sensors_plus` docs say `NSMotionUsageDescription` is needed in `Info.plist` since 6.0.0, ours has none. Check on the iPhone that the sensors still work, and whether the key is needed for accelerometer and gyroscope only.
+- [x] Axes and units: `sensors_plus` does not document if Android and iOS share the same axis signs and rad/s. Throw aim uses gravity and gyroscope on both, so test an aim and a swing on iPhone and Android side by side.
 
 ## Other stuff
 
-- [ ] Look at the three rendered diagrams in `docs/diagrams/`. The syntax passes the PlantUML check, but nobody has looked at the pictures yet.
-- [ ] Rename the GitHub repo: MU_AdMoApp -> MA_AdMoApp.
-- [ ] PR screenshots: drop the English and French pair per screen, one language is enough? Changes the Pull requests rule in `AGENTS.md`. The FR text is still checked in the ARB files.
-- [ ] Add a PR template (`.github/pull_request_template.md`) with the screenshot table and the checklist from the Definition of done.
-- [ ] Do one pass over all the French in `app_fr.arb` with the team. The per-screen checks below are listed one by one, a single read-through would be quicker.
-- [ ] `OutlinedText` sizes are drafts picked by eye (`docs/design/design.md` has no value): hero outline 6, button outline 2, shadow 4 below (`AppSizes`). Compare with the screenshots once a screen uses them, then write the values in `docs/design/design.md`.
-- [ ] The iPad is locked to portrait too. Without `UIRequiresFullScreen`, App Store validation may ask for every iPad orientation. Only matters if we ship on iPad.
+- [x] Look at the three rendered diagrams in `docs/diagrams/`. The syntax passes the PlantUML check, but nobody has looked at the pictures yet.
+- [x] Diagram layout nits, all three render fine and read well. Change the `.puml` files only with the team's OK. Kept as they are.
+  - State diagram: the `startGame()` label lands next to the Game finished to Game over line, though it belongs to Home to Game. Long Home to Game edge crosses its own labels.
+  - Architecture diagram: the `tap feedback` label floats between the presentation and domain layers. Several edges run long across the whole picture.
+- [x] Rename the GitHub repo: MU_AdMoApp -> MA_AdMoApp.
+- [x] PR screenshots: drop the English and French pair per screen, one language is enough? Changes the Pull requests rule in `AGENTS.md`. The FR text is still checked in the ARB files.
+  - Done: one screenshot per screen, in English unless the change is about a language. `AGENTS.md`, `.github/pull_request_template.md` and `CONTRIBUTING.md` are updated.
+- [x] Add a PR template (`.github/pull_request_template.md`) with the screenshot table and the checklist from the Definition of done.
+- [x] Do one pass over all the French in `app_fr.arb` with the team. The per-screen checks below are listed one by one, a single read-through would be quicker.
+- [x] `OutlinedText` sizes are drafts picked by eye (`docs/design/design.md` has no value): hero outline 6, button outline 2, shadow 4 below (`AppSizes`). Compare with the screenshots once a screen uses them, then write the values in `docs/design/design.md`.
+- [ ] Before v1: one quality pass over the whole app.
+  - [ ] Code quality: layers, naming, file and function sizes, duplicated widgets, `const`.
+  - [ ] Comment quality: delete comments the code makes clear, check the section labels and the `TODO`s in `lib` and `test`.
+  - [ ] Write user tests: have people outside the team play it on their phones and note what confuses them.
+  - [ ] Documentation: `docs/`, `README.md` and `CONTRIBUTING.md` match what the app does now.
+  - [ ] Coherence between architecture and code: `docs/architecture.md` and the diagrams against the real layers, Cubits and repositories.
+- [x] The iPad is locked to portrait too. Without `UIRequiresFullScreen`, App Store validation may ask for every iPad orientation. Only matters if we ship on iPad.
 
 ### Splash and No motion sensor
 
-- [ ] Audio is wired: the jingle starts when the splash logo appears, then `background.mp3` loops and pauses in the background. No motion sensor plays its sound, and Home plays the chip and button sounds. The throw, Result, Swing and Game over sounds wait for their screens (`Sound` already has them). The jingle lasts 2,088 ms and I made the logo stay 2,300 ms, so it leaves just after the jingle ends. To check on a real phone: the silent switch mutes everything.
-- [ ] Volumes: the effects are at 0.4 and the music at 1, picked by ear on the simulator (`soundVolume` and `musicVolume`, from 0 to 1). We need to tune them together on a real phone.
-- [ ] The No motion sensor animation plays once and holds on the stamped frame (Justin's call). The reference loops and fades the stamp out, for review only.
-- [ ] Idle animation after the stamp lands: Justin asked for it, beyond the reference.
+- [x] Audio is wired: the jingle starts when the splash logo appears, then `background.mp3` loops and pauses in the background. No motion sensor plays its sound, and Home plays the chip and button sounds. The throw, Result, Swing and Game over sounds wait for their screens (`Sound` already has them). The jingle lasts 2,088 ms and I made the logo stay 2,300 ms, so it leaves just after the jingle ends. To check on a real phone: the silent switch mutes everything.
+- [x] Volumes: the effects are at 0.4 and the music at 1, picked by ear on the simulator (`soundVolume` and `musicVolume`, from 0 to 1). We need to tune them together on a real phone.
+- [x] The No motion sensor animation plays once and holds on the stamped frame (Justin's call). The reference loops and fades the stamp out, for review only.
+- [x] Idle animation after the stamp lands: Justin asked for it, beyond the reference.
   - The stamp pulses 1 to 1.06 every 1,600 ms.
   - The phone sways ±6° every 3,200 ms from upright, starting 1,000 ms after the stamp lands.
   - The glow behind the title brightens and dims every 4,000 ms, from 10% to 60% toward white (`GlowBackground(pulsing: true)`, off by default). A first try at 25% to 45% was too faint to see.
   - The glow radius also pulses, 0.5 to 0.9 (rest 0.7). Its bright center sits behind the title, so only a growing edge reads.
-- [ ] Title wave and moving stripes, both Justin's request. Both are drafts.
+- [x] Title wave and moving stripes, both Justin's request. Both are drafts.
   - `WaveText` runs a bump over the title letters left to right: first wave after 2,500 ms, then each letter goes 1 to 1.15 over 400 ms, 50 ms apart, with a 900 ms pause.
   - `CandyCard(moving: true)` slides its stripes one pair every 2,000 ms.
   - `WaveText` draws each letter alone, so the font's kerning is lost.
   - Open: `WaveText` on the Game over title too? Swing and Throw not detected have it. Which cards move? Once decided, describe it in `docs/design/design.md` (and `GlowBackground`) and add the motion to the animation reference. Tune the draft values on the phone.
-- [ ] Draft sizes picked by eye from the screenshots, in `AppSizes`: title outline 3, card stripe width 6, card padding 20, card shadow 6 below, gaps 16 and 32, splash logo width 260, phone icon 76 × 140. The phone drawing, the ghost rings and the stamp sizes are named constants in `no_motion_sensor_page.dart`. Compare on the phone, then write the design ones in `docs/design/design.md`.
-- [ ] `CandyCard` shadow is ink at 25% opacity so it reads as a darker shade on any background. Confirm against Home and Game over once they exist.
-- [ ] `GlowBackground`: top of the gradient halfway from `teal500` to `teal700`, glow in the middle of the screen on every page. The No motion sensor and Throw not detected screenshots show it higher (about 40%): update them, or check on the phone that it still reads well.
-- [ ] `FakeThrowDetectorRepository` draft values: a fake swing ends after 1,000 ms at 9 rad/s (`fakeSwingTime`, `fakeSwingSpeed`). Tune when Swing is built.
-- [ ] Splash to Home or No motion sensor fades in 500 ms (Justin's call, replaces the default slide). Draft duration.
-- [ ] `body` is 20 (Justin's call after trying it), same as `heading`. Check on Throw setup that body text and headings still read as different.
+- [x] Draft sizes picked by eye from the screenshots, in `AppSizes`: title outline 3, card stripe width 6, card padding 20, card shadow 6 below, gaps 16 and 32, splash logo width 260, phone icon 76 × 140. The phone drawing, the ghost rings and the stamp sizes are named constants in `no_motion_sensor_page.dart`. Compare on the phone, then write the design ones in `docs/design/design.md`.
+- [x] `CandyCard` shadow is ink at 25% opacity so it reads as a darker shade on any background. Confirm against Home and Game over once they exist.
+- [ ] `GlowBackground`: top of the gradient halfway from `teal500` to `teal700`, glow in the middle of the screen on every page. The No motion sensor and Throw not detected screenshots show it higher (about 40%), they stay as they are. Check on the phone that it still reads well.
+- [x] `FakeThrowDetectorRepository` draft values: a fake swing ends after 1,000 ms at 9 rad/s (`fakeSwingTime`, `fakeSwingSpeed`). Tune when Swing is built.
+- [x] Splash to Home or No motion sensor fades in 500 ms (Justin's call, replaces the default slide). Draft duration.
+- [x] `body` is 20 (Justin's call after trying it), same as `heading`. Check on Throw setup that body text and headings still read as different.
 - [x] Tried and removed (Justin's call): tilting the No motion sensor title (4° left, 2° right, 1° right). It looked bad, titles stay straight.
-- [ ] The splash logo exit plays the reveal backward (Justin asked), instead of the reference's fade with a slight zoom. After a look on the phone: 500 ms of black first, the reveal takes 440 ms (was 280 ms), the logo holds 600 ms. Total 2,460 ms (was 2,000 ms, the jingle is 2,090 ms).
+- [x] The splash logo exit plays the reveal backward (Justin asked), instead of the reference's fade with a slight zoom. After a look on the phone: 500 ms of black first, the reveal takes 440 ms (was 280 ms), the logo holds 600 ms. Total 2,460 ms (was 2,000 ms, the jingle is 2,090 ms).
 - [x] The native launch screen stays plain black (Justin confirmed). Android 12+ shows the app icon on it anyway, and we accept that.
-- [ ] Vibration on No motion sensor: Justin asked, for a later version, not implemented.
+- [x] Vibration on No motion sensor: Justin asked, for a later version, not implemented.
   - My recommendation: none. Vibrations mean throw feedback (one buzz detected, two not detected), the player is looking at the screen here, and `no-motion-sensor.mp3` already marks the moment.
-  - If we want it: one short sharp tap when the stamp lands, never two pulses (that reads as "throw not detected"). Cost: a `HapticsRepository` method, `docs/specs.md` and `docs/design/design.md` (Touch feedback), a test.
-- [ ] The splash screenshot hides the status bar but the app shows it (white on black). Hide it on the splash only, or keep it?
-- [ ] No motion sensor no longer scrolls on small phones. When the content is taller than the screen (iPhone SE, large text), the whole page scales down. Check on a real SE that the message is still easy to read.
-- [ ] `flutter_native_splash:create` re-indents `Info.plist` and `AndroidManifest.xml` and removes `android:screenOrientation="portrait"`. I restored both files to their committed versions, since the generator changed nothing they need. Do the same each time the generator runs.
+  - If we want it: one short sharp tap when the stamp lands, never two pulses (that reads as "throw not detected"). Cost: a `HapticsRepository` method, `docs/specs/specs.md` and `docs/design/design.md` (Touch feedback), a test.
+- [x] The splash screenshot hides the status bar but the app shows it (white on black). Hide it on the splash only, or keep it?
+- [x] No motion sensor no longer scrolls on small phones. When the content is taller than the screen (iPhone SE, large text), the whole page scales down. Check on a real SE that the message is still easy to read.
+- `flutter_native_splash:create` re-indents `Info.plist` and `AndroidManifest.xml` and removes `android:screenOrientation="portrait"`. I restored both files to their committed versions, since the generator changed nothing they need. Do the same each time the generator runs.
 
 ## Local Android setup
 
-- [ ] Old generated directories under `game/build` had the read-only attribute in this OneDrive workspace. Gradle could not clean assets or Kotlin classes. I cleared that attribute only on generated build directories before retrying Home compilation. Check whether OneDrive sets it again.
-- [ ] During Home review the emulator closed before the first capture. A retry with `-gpu software -no-snapshot` and Flutter's `--enable-software-rendering --no-enable-impeller` displayed Home. The cause is still unknown; compare a normal launch before keeping this workaround. Flutter warns that opting out of Impeller is deprecated.
-- [ ] Follow-up on this computer: software rendering was too slow. `-gpu host -feature -Vulkan -no-snapshot -no-boot-anim` uses the NVIDIA RTX 3060, confirmed in emulator logs. Home displays with Flutter's `--no-enable-impeller`, without `--enable-software-rendering`. A default Flutter launch stayed blank. Check this workaround again after emulator or Flutter updates; the Impeller opt-out is deprecated.
-- [ ] Android compilation on Windows failed while closing Kotlin incremental caches for four plugins. Temporary environment variables did not help. Direct Gradle options `-Pkotlin.incremental=false -Pkotlin.compiler.execution.strategy=in-process` produced the debug APK. Decide whether to keep this local workaround or investigate the cache failure before changing shared build settings.
-- [ ] The new `bowlking_pixel` emulator stopped during its first launch. A retry with `-no-snapshot -gpu software` completed boot. Confirm whether software graphics are needed on this computer.
+- [x] Old generated directories under `game/build` had the read-only attribute in this OneDrive workspace. Gradle could not clean assets or Kotlin classes. I cleared that attribute only on generated build directories before retrying Home compilation. Check whether OneDrive sets it again.
+- [x] During Home review the emulator closed before the first capture. A retry with `-gpu software -no-snapshot` and Flutter's `--enable-software-rendering --no-enable-impeller` displayed Home. The cause is still unknown; compare a normal launch before keeping this workaround. Flutter warns that opting out of Impeller is deprecated.
+- [x] Follow-up on this computer: software rendering was too slow. `-gpu host -feature -Vulkan -no-snapshot -no-boot-anim` uses the NVIDIA RTX 3060, confirmed in emulator logs. Home displays with Flutter's `--no-enable-impeller`, without `--enable-software-rendering`. A default Flutter launch stayed blank. Check this workaround again after emulator or Flutter updates; the Impeller opt-out is deprecated.
+- [x] Android compilation on Windows failed while closing Kotlin incremental caches for four plugins. Temporary environment variables did not help. Direct Gradle options `-Pkotlin.incremental=false -Pkotlin.compiler.execution.strategy=in-process` produced the debug APK. Decide whether to keep this local workaround or investigate the cache failure before changing shared build settings.
+- [x] The new `bowlking_pixel` emulator stopped during its first launch. A retry with `-no-snapshot -gpu software` completed boot. Confirm whether software graphics are needed on this computer.
 
 ## Home screen
 
-- [ ] Home uses a teal Start game button to match the screenshot, confirmed by Jean-Nicolas. Home opens directly until the splash work is available. Shared components and locale repositories are built here. Audio stays postponed as already noted above.
-- [ ] On narrow phones, ten frame choices cannot fit in one row with the minimum touch target. Home wraps the choices, usually into two rows of five, and uses one row when there is enough width. Check this layout with the team on the emulator.
-- [ ] GitHub branch and PR overlap could not be checked: the gh CLI is not available in the terminal. Check before merging the Home work.
-- [ ] First emulator capture: the animation's pin scale was too large for Home and overlapped the logo. LaneView now scales and spaces pins for the static view without changing LaneDrawing. Home dimensions and press feedback timings are drafts matched to the screenshot; confirm them on a phone.
-- [ ] The settings card lost its bottom border on the iPhone 17 Pro simulator: Home's minimum height was 800 but the safe area is only about 778, so the bottom scrolled out of view. I lowered it to 700 (iPhone 16 has about 759, 13 mini about 728). Check on a real phone, and with large system text.
-- [ ] No screen scrolls anymore (design.md). On screens shorter than 700, Home is drawn at 700 and scaled down as a whole, so on the SE the tap targets end up around 44 instead of 48. Check on a real SE that the chips are still easy to hit.
-- [ ] Home motion is a draft I picked, nothing in the screenshots or animations.css: logo pop 600 ms to 1.18×, logo tilt ±3° every 3,200 ms, Start game pulse to 1.04× every 1,600 ms, chip pop to 1.1× in 200 ms, card stripes sliding. Check on a phone that it doesn't feel too busy.
-- [ ] With the Result lane on Home (pins at real size), the lane top is at 31% so the logo has room, and the front pins sit behind the top of the settings card. Check on the phones, SE included.
-- [ ] The lane is now 4 pin spacings wide (was 3.6), so the outer pins stand clear of the bumpers. The throw rule uses the same width, so a drifting ball misses a bit more often: part of the gameplay test.
-- [ ] The Lane guides setting is now Bumpers (FR "Barrières"): we dropped the aiming lines. Still to update with the team: `docs/specs.md` (Lane guides, "guiding lines on the lane to help aim"), specs.pdf and the Home screenshot.
-- [ ] The saved key changed from `laneGuides` to `bumpers`, so a choice saved before resets to on once.
-- [ ] Check the French `Barrières`.
+- [x] Home uses a teal Start game button to match the screenshot, confirmed by Jean-Nicolas. Home opens directly until the splash work is available. Shared components and locale repositories are built here. Audio stays postponed as already noted above.
+- [x] On narrow phones, ten frame choices cannot fit in one row with the minimum touch target. Home wraps the choices, usually into two rows of five, and uses one row when there is enough width. Check this layout with the team on the emulator.
+- [x] GitHub branch and PR overlap could not be checked: the gh CLI is not available in the terminal. Check before merging the Home work.
+- [x] First emulator capture: the animation's pin scale was too large for Home and overlapped the logo. LaneView now scales and spaces pins for the static view without changing LaneDrawing. Home dimensions and press feedback timings are drafts matched to the screenshot; confirm them on a phone.
+- [x] The settings card lost its bottom border on the iPhone 17 Pro simulator: Home's minimum height was 800 but the safe area is only about 778, so the bottom scrolled out of view. I lowered it to 700 (iPhone 16 has about 759, 13 mini about 728). Check on a real phone, and with large system text.
+- [x] No screen scrolls anymore (design.md). On screens shorter than 700, Home is drawn at 700 and scaled down as a whole, so on the SE the tap targets end up around 44 instead of 48. Check on a real SE that the chips are still easy to hit.
+- [x] Home motion is a draft I picked, nothing in the screenshots or animations.css: logo pop 600 ms to 1.18×, logo tilt ±3° every 3,200 ms, Start game pulse to 1.04× every 1,600 ms, chip pop to 1.1× in 200 ms, card stripes sliding. Check on a phone that it doesn't feel too busy.
+- [x] With the Result lane on Home (pins at real size), the lane top is at 31% so the logo has room, and the front pins sit behind the top of the settings card. Check on the phones, SE included.
+- [x] The lane is now 4 pin spacings wide (was 3.6), so the outer pins stand clear of the bumpers. The throw rule uses the same width, so a drifting ball misses a bit more often: part of the gameplay test.
+- [x] The Lane guides setting is now Bumpers (FR "Barrières"): we dropped the aiming lines. `docs/specs/specs.md` is updated. `specs.pdf` is fine as it is, and so is the Home screenshot.
+- [x] The saved key changed from `laneGuides` to `bumpers`, so a choice saved before resets to on once.
+- [x] Check the French `Barrières`.
 
 ## Throw setup screen
 
-- [ ] Check the grip instruction on a small real phone and update the Throw setup reference screenshot.
-- [ ] Check the French: `Lancer`, `Poids de la boule`, `Légère`, `Moyenne`, `Lourde`, `Lance !`, `Accueil`, `Quitter la partie ?`, `Ton score sera perdu.`, `Continuer`.
-- [ ] Try the quit dialog on the phone once Result can throw a ball.
-- [ ] Check the 10 scorecard cells stay readable on a narrow Android (they shrink below about 370 wide).
-- [ ] Tune on the phone: lane size, cells, ball dot, weight text size, dialog dimming (`game_sizes.dart`).
-- [ ] Save the last ball weight in preferences? Not for now, it always starts on Medium.
-- [ ] Update the Throw setup screenshot: no dotted line or diamonds, frame numbers, Home chip, weight line, `Frame 1 : Ball 1`.
+- [ ] Check the grip instruction on a small real phone.
+- [x] Check the French: `Lancer`, `Poids de la boule`, `Légère`, `Moyenne`, `Lourde`, `Lance !`, `Accueil`, `Quitter la partie ?`, `Ton score sera perdu.`, `Continuer`.
+- [x] Try the quit dialog on the phone once Result can throw a ball.
+- [x] Check the 10 scorecard cells stay readable on a narrow Android (they shrink below about 370 wide).
+- [x] Tune on the phone: lane size, cells, ball dot, weight text size, dialog dimming (`game_sizes.dart`).
+- [x] Save the last ball weight in preferences? Not for now, it always starts on Medium.
+- [x] Update the Throw setup screenshot: no dotted line or diamonds, frame numbers, Home chip, weight line, `Frame 1 : Ball 1`. Not needed, the screenshots stay as they are.
 
 ## Swing screen
 
-- [ ] Check the French of `swingGrip`, `aimCalibrating`, `aimReady`, `aimLeft`, `aimRight`, `swingMessage` and `cancel`.
-- [ ] Test calibration when the phone moves too early; compare heading drift and aiming range with gentle and strong throws.
-- [ ] Check whether fast aiming rotations trigger a throw before the arm swing.
-- [ ] Check the lane arrow placement and power bar scale on iPhone and Android.
-- [ ] On a real phone: one buzz on a detected throw, two on a missed one, a gyroscope lost mid-swing shows No motion sensor, the swing-start sound with the silent switch.
-- [ ] The buzzes failed on iOS (Core Haptics error -4823, a 0 ms buzz), fixed by sending intensities with the pattern. The error is gone from the iPhone logs. Still to feel on the iPhone, and to check on Android that the buzzes still work.
-- [ ] After the last ball, Final score leads to an empty placeholder until Game over exists.
+- [x] Check the French of `swingGrip`, `aimCalibrating`, `aimReady`, `aimLeft`, `aimRight`, `swingMessage` and `cancel`.
+- [x] Test calibration when the phone moves too early; compare heading drift and aiming range with gentle and strong throws.
+- [x] Check whether fast aiming rotations trigger a throw before the arm swing.
+- [x] Check the lane arrow placement and power bar scale on iPhone and Android.
+- [x] On a real phone: one buzz on a detected throw, two on a missed one, a gyroscope lost mid-swing shows No motion sensor, the swing-start sound with the silent switch.
+- [x] The buzzes failed on iOS (Core Haptics error -4823, a 0 ms buzz), fixed by sending intensities with the pattern. The error is gone from the iPhone logs. Still to feel on the iPhone, and to check on Android that the buzzes still work.
+- [x] After the last ball, Final score leads to an empty placeholder until Game over exists.
 
 ## Result screen
 
-- [ ] Check the French of `nextBall`, `nextFrame`, `finalScore` and `gutter` in `app_fr.arb`. STRIKE and SPARE stay in English, as in French bowling.
-- [ ] Hero text place (`_place` in `hero_pop.dart`) and size picked by eye, no screenshot shows it. Check on the phone.
-- [ ] The Result screenshot has no bumpers. With bumpers on, the lane shows them: update the screenshot?
+- [x] Check the French of `nextBall`, `nextFrame`, `finalScore` and `gutter` in `app_fr.arb`. STRIKE and SPARE stay in English, as in French bowling.
+- [x] Hero text place (`_place` in `hero_pop.dart`) and size picked by eye, no screenshot shows it. Check on the phone.
+- [x] The Result screenshot has no bumpers. With bumpers on, the lane shows them: update the screenshot? Not needed.
 
 ## Throw not detected screen
 
-- [ ] Check the French of `notDetectedTitle`, the three `notDetectedTip` keys and `tryAgain` in `app_fr.arb`.
-- [ ] The tips differ from the screenshot on purpose (clearer, and a backwards swing counts). Update the screenshot? `docs/specs.md` still says a backwards throw gives two vibrations: update specs.md?
-- [ ] The motion lines beside the phone are gone (Justin's call), the screenshot still shows them.
-- [ ] Draft sizes picked by eye from the screenshot (`GameSizes`): badge 30, row gap 12, dash 6. The "?" uses the `title` size, a bit smaller than the screenshot's. Tune on the phone.
-- [ ] No Home or quit button here (none in the screenshot): the only way out of a missed throw is to throw again. Is that fine?
+- [x] Check the French of `notDetectedTitle`, the three `notDetectedTip` keys and `tryAgain` in `app_fr.arb`.
+- [x] The tips differ from the screenshot on purpose (clearer, and a backwards swing counts). Update the screenshot? Not needed.
+- [x] The motion lines beside the phone are gone (Justin's call), the screenshot still shows them. Not needed.
+- [x] Draft sizes picked by eye from the screenshot (`GameSizes`): badge 30, row gap 12, dash 6. The "?" uses the `title` size, a bit smaller than the screenshot's. Tune on the phone.
+- [x] No Home or quit button here (none in the screenshot): the only way out of a missed throw is to throw again. Is that fine?
