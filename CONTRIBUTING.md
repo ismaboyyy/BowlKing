@@ -71,6 +71,7 @@ Common gitmoji: ✨ feature, 🐛 fix, ♻️ refactor, ✅ tests, 📝 docs, �
 ## Pull requests
 
 - Keep it small, one task each.
+- Check the type of change in the PR template. Check several boxes when the PR really mixes types (for example a feature with its docs and tests).
 - Say what changed and why. Add a screenshot for any UI change.
 - Download the automatic calibration, aim, confirmed aim and result PNGs from the PR screenshots workflow run.
 - Update the docs in the same PR when behavior, architecture or design changes.
