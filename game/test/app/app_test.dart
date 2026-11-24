@@ -27,7 +27,9 @@ import 'package:game/app/widgets/candy_card.dart';
 import 'package:game/app/widgets/lane_view.dart';
 import 'package:game/app/widgets/aim_arrow.dart';
 import 'package:game/app/widgets/bumpers_toggle.dart';
+import 'package:game/app/widgets/info_chip.dart';
 import 'package:game/app/widgets/option_chip.dart';
+import 'package:game/app/widgets/power_bar.dart';
 import 'package:game/app/widgets/primary_button.dart';
 import 'package:game/app/widgets/secondary_button.dart';
 import 'package:game/app/widgets/scorecard_view.dart';
@@ -49,6 +51,8 @@ import 'package:game/domain/repositories/throw_detector_repository.dart';
 import 'package:game/domain/usecases/resolve_locale.dart';
 
 class FakeHapticsRepository implements HapticsRepository {
+  int knocks = 0;
+
   @override
   Future<void> tap() async {}
 
@@ -57,6 +61,9 @@ class FakeHapticsRepository implements HapticsRepository {
 
   @override
   Future<void> rejectThrow() async {}
+
+  @override
+  Future<void> hitPins() async => knocks++;
 }
 
 class FakeThrowDetectorRepository implements ThrowDetectorRepository {
@@ -65,6 +72,7 @@ class FakeThrowDetectorRepository implements ThrowDetectorRepository {
   final Set<MotionSensor> missing;
   Completer<ThrowDetection> detection = Completer();
   void Function(double angle)? aimChanged;
+  void Function(double speed)? speedChanged;
 
   @override
   Future<Set<MotionSensor>> findMissingSensors() async => missing;
@@ -72,9 +80,11 @@ class FakeThrowDetectorRepository implements ThrowDetectorRepository {
   @override
   Future<ThrowDetection> detectThrow({
     void Function(double angle)? onAim,
+    void Function(double speed)? onSpeed,
     Future<double?>? confirmedAim,
   }) {
     aimChanged = onAim;
+    speedChanged = onSpeed;
     detection = Completer();
     return detection.future;
   }
@@ -166,10 +176,14 @@ class FakeAudioRepository implements AudioRepository {
 /// Long enough for the page transition; No gyroscope never settles.
 const Duration _transition = Duration(milliseconds: 1_000);
 
+/// Past the largest aim, so the ball ends at the lane edge or its bumper.
+const double _offLaneAim = 1;
+
 void main() {
   const screenshotDirectory = String.fromEnvironment('PR_SCREENSHOTS');
   final screenshotBoundary = GlobalKey();
   late FakeAudioRepository audio;
+  late FakeHapticsRepository haptics;
   late FakeThrowDetectorRepository throwDetector;
   late FakeBumpersRepository bumpers;
   late FakeHighScoreRepository highScore;
@@ -192,6 +206,7 @@ void main() {
     audio = FakeAudioRepository();
     final audioCubit = AudioCubit(audio);
     addTearDown(audioCubit.close);
+    haptics = FakeHapticsRepository();
     throwDetector = FakeThrowDetectorRepository(missing: missingSensors);
     bumpers = FakeBumpersRepository()..bumpers = savedBumpers;
     highScore = FakeHighScoreRepository()..score = 128;
@@ -203,7 +218,7 @@ void main() {
           localeCubit: cubit,
           audioCubit: audioCubit,
           highScoreRepository: highScore,
-          hapticsRepository: FakeHapticsRepository(),
+          hapticsRepository: haptics,
           bumpersRepository: bumpers,
         ),
       ),
@@ -458,11 +473,20 @@ void main() {
               lessThan(tester.getTopLeft(find.byType(SwingView)).dy),
             );
             expect(tester.widget<AimArrow>(find.byType(AimArrow)).angle, -0.3);
+            expect(find.byType(PowerBar), findsNothing);
             await tester.tap(find.byKey(const ValueKey('confirm-aim')));
             throwDetector.aimChanged?.call(0.4);
             await tester.pump();
             expect(find.text(text.aimLocked), findsOneWidget);
             expect(tester.widget<AimArrow>(find.byType(AimArrow)).angle, -0.3);
+            expect(tester.widget<PowerBar>(find.byType(PowerBar)).power, 0);
+            throwDetector.speedChanged?.call(4.5);
+            await tester.pump();
+            expect(tester.widget<PowerBar>(find.byType(PowerBar)).power, 0.5);
+            throwDetector.speedChanged?.call(8.5);
+            await tester.pump();
+            final swingMeter = tester.getRect(find.byType(PowerBar));
+            expect((Offset.zero & size).intersect(swingMeter), swingMeter);
             throwDetector.detection.complete(
               const ThrowDetection(
                 status: DetectionStatus.detected,
@@ -473,18 +497,19 @@ void main() {
             await tester.pump();
             expect(find.byType(ResultView), findsOneWidget);
             expect(find.text(text.throwPower), findsOneWidget);
-            final meterRect = tester.getRect(
-              find.byType(LinearProgressIndicator),
-            );
-            expect(meterRect.height, greaterThan(meterRect.width));
-            expect(meterRect.left, greaterThan(size.width / 2));
-            expect(meterRect.center.dy, lessThan(size.height / 2));
+            final meterRect = tester.getRect(find.byType(PowerBar));
             expect(
-              tester
-                  .widget<LinearProgressIndicator>(
-                    find.byType(LinearProgressIndicator),
-                  )
-                  .value,
+              tester.getSize(find.byKey(const ValueKey('power-track'))).height,
+              lessThan(meterRect.height),
+            );
+            expect(
+              meterRect.left,
+              greaterThanOrEqualTo(tester.getRect(find.byType(InfoChip)).right),
+            );
+            expect(meterRect.right, lessThanOrEqualTo(size.width));
+            expect(meterRect.center.dy, lessThan(size.height / 8));
+            expect(
+              tester.widget<PowerBar>(find.byType(PowerBar)).power,
               closeTo(8.5 / 9, 1e-9),
             );
             expect(find.byType(AimArrow), findsNothing);
@@ -682,6 +707,7 @@ void main() {
       await tester.pump(throwDuration);
       await tester.pump(_transition);
       expect(audio.played, contains(Sound.pinHit));
+      expect(haptics.knocks, 1);
       final label = find.descendant(
         of: find.byType(PrimaryButton),
         matching: find.byWidgetPredicate(
@@ -742,6 +768,45 @@ void main() {
       expect(audio.played, [Sound.buttonTap, Sound.swingStart]);
       expect(find.byType(SwingView), findsOneWidget);
     });
+  }
+
+  for (final language in Language.values) {
+    for (final fell in [true, false]) {
+      testWidgets(
+        'a ball without a pin shows ${fell ? 'GUTTER' : 'MISS'} in ${language.name}',
+        (tester) async {
+          // A fallen ball needs the bumpers off, a miss needs one pin on the lane
+          await pumpApp(tester, language, savedBumpers: !fell);
+          await finishSplash(tester);
+          if (!fell) await tester.tap(find.byKey(const ValueKey('pins-1')));
+          await startGame(tester);
+          await tester.tap(find.byType(PrimaryButton));
+          await tester.pump();
+          audio.played.clear();
+
+          throwDetector.detection.complete(
+            const ThrowDetection(
+              status: DetectionStatus.detected,
+              speed: 8.5,
+              aimAngle: _offLaneAim,
+            ),
+          );
+          await tester.pump();
+          await tester.pump();
+          await tester.pump(throwDuration);
+          await tester.pump(_transition);
+
+          final text = AppLocalizations.of(
+            tester.element(find.byType(ResultView)),
+          );
+          expect(find.text(fell ? text.gutter : text.miss), findsWidgets);
+          expect(find.text(fell ? text.miss : text.gutter), findsNothing);
+          expect(audio.played, contains(Sound.noPins));
+          expect(audio.played, isNot(contains(Sound.pinHit)));
+          expect(haptics.knocks, 0);
+        },
+      );
+    }
   }
 
   testWidgets('leaving the app during Swing goes back to Throw setup', (

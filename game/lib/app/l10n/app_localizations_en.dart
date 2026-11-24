@@ -151,7 +151,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aimLocked => 'Swing now!';
 
   @override
-  String get throwPower => 'Power';
+  String get throwPower => 'Throw strength';
 
   @override
   String get swingMessage =>
@@ -193,6 +193,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gutter => 'GUTTER!';
+
+  @override
+  String get miss => 'MISS!';
 
   @override
   String get appTitle => 'BowlKing';

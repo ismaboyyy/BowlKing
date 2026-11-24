@@ -16,6 +16,8 @@ GyroscopeReading _at(int ms, {double x = 0, double y = 0, double z = 0}) =>
 DetectionStatus _statusOf(List<GyroscopeReading> readings) =>
     ThrowDetection.evaluateSwing(readings).status;
 
+const DetectionStatus detected = DetectionStatus.detected;
+
 void main() {
   group('evaluateSwing while collecting', () {
     ThrowDetection evaluate(List<GyroscopeReading> forward) =>
@@ -165,6 +167,86 @@ void main() {
 
       expect(detection.status, DetectionStatus.detected);
       expect(detection.speed, 10);
+    });
+  });
+
+  group('liveSpeed', () {
+    test('is 0 during the backswing', () {
+      expect(ThrowDetection.liveSpeed([_at(0, z: 5), _at(100, z: 5)]), 0);
+    });
+
+    test('stays 0 until the forward swing is a throw, then holds the peak', () {
+      final readings = [_at(0, z: 5), _at(600, z: -2)];
+      expect(ThrowDetection.liveSpeed(readings), 0);
+
+      readings.add(_at(620, z: -6));
+      expect(ThrowDetection.liveSpeed(readings), 6);
+
+      readings.add(_at(640, z: -4));
+      expect(ThrowDetection.liveSpeed(readings), 6);
+    });
+
+    test('stays 0 for a forward swing below the threshold', () {
+      final readings = [_at(0, z: 5), _at(600, z: -(forwardThreshold - 1))];
+
+      expect(ThrowDetection.liveSpeed(readings), 0);
+      expect(ThrowDetection.evaluateSwing(readings).status, isNot(detected));
+    });
+
+    test('stays 0 for a forward swing weaker than the backswing', () {
+      final readings = [_at(0, z: 8), _at(600, z: -6.5)];
+
+      expect(ThrowDetection.liveSpeed(readings), 0);
+      expect(ThrowDetection.evaluateSwing(readings).status, isNot(detected));
+    });
+
+    test('stays 0 for a weak forward swing and its rebound', () {
+      final readings = [_at(0, z: 5), _at(600, z: -4), _at(640, z: 4)];
+
+      expect(ThrowDetection.liveSpeed(readings), 0);
+      expect(ThrowDetection.evaluateSwing(readings).status, isNot(detected));
+    });
+
+    test('only moves for what evaluateSwing detects', () {
+      final recordings = [
+        [_at(0, z: 5), _at(700, z: -10)],
+        [_at(0, z: 5), _at(600, z: -4)],
+        [_at(0, z: 8), _at(600, z: -6.5)],
+        [_at(0, z: 5), _at(600, z: -4), _at(640, z: 4)],
+        [_at(0, z: 5), _at(600, z: -6), _at(620, z: -9), _at(640, z: -7)],
+        [_at(0, z: 5), _at(swingWindow.inMilliseconds + 1, z: -10)],
+        [_at(0, x: 6), _at(2000, z: 5), _at(2700, z: -10)],
+      ];
+
+      for (final readings in recordings) {
+        final detection = ThrowDetection.evaluateSwing(readings);
+        expect(
+          ThrowDetection.liveSpeed(readings),
+          detection.status == DetectionStatus.detected ? detection.speed : 0,
+        );
+      }
+    });
+
+    test('ignores a turn that has no backswing', () {
+      expect(ThrowDetection.liveSpeed([_at(0, z: 2), _at(600, z: -4)]), 0);
+    });
+
+    test('is 0 with no readings', () {
+      expect(ThrowDetection.liveSpeed([]), 0);
+    });
+
+    test('ends on the speed of the detected throw', () {
+      final readings = [
+        _at(0, z: 5),
+        _at(600, z: -6),
+        _at(620, z: -10),
+        _at(640, z: -8),
+        _at(720, z: -7),
+      ];
+      expect(
+        ThrowDetection.liveSpeed(readings),
+        ThrowDetection.evaluateSwing(readings).speed,
+      );
     });
   });
 

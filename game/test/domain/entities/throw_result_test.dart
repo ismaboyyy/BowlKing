@@ -68,6 +68,22 @@ void main() {
       expect(_throw(3, detection: _swingAt(20)).power, 1);
     });
 
+    test('power is the speed against the full-power speed of the ball', () {
+      expect(ThrowResult.powerOf(0, BallWeight.light), 0);
+      expect(ThrowResult.powerOf(_softSpeed, BallWeight.light), 1);
+      expect(ThrowResult.powerOf(_mediumSpeed / 2, BallWeight.medium), 0.5);
+      expect(ThrowResult.powerOf(_strongSpeed, BallWeight.heavy), 1);
+      expect(ThrowResult.powerOf(_mediumSpeed, BallWeight.heavy), lessThan(1));
+      expect(ThrowResult.powerOf(50, BallWeight.heavy), 1);
+    });
+
+    test('a throw reports the same power as powerOf', () {
+      expect(
+        _throw(3, detection: _soft, weight: BallWeight.heavy).power,
+        ThrowResult.powerOf(_soft.speed, BallWeight.heavy),
+      );
+    });
+
     test('the same swing gives a heavier ball less power', () {
       double powerOf(BallWeight weight) =>
           _throw(3, detection: _swingAt(_softSpeed), weight: weight).power;
@@ -180,6 +196,32 @@ void main() {
         expect(bumper.ballLine.end, inExclusiveRange(0, 1));
         expect((bumper.ballLine.end - 0.5) * sign, greaterThan(0));
       }
+    });
+
+    test('only a ball that left the lane is in the gutter', () {
+      const extreme = ThrowDetection(
+        status: DetectionStatus.detected,
+        speed: 8.5,
+        aimAngle: pi / 6,
+      );
+      expect(_throw(0, detection: extreme, bumpers: false).isGutter, isTrue);
+      expect(_throw(0, detection: extreme).isGutter, isFalse);
+      expect(_throw(0).isGutter, isFalse);
+    });
+
+    test('a ball on the lane that knocks nothing is not a gutter', () {
+      const extreme = ThrowDetection(
+        status: DetectionStatus.detected,
+        speed: 8.5,
+        aimAngle: pi / 6,
+      );
+      final result = _throw(
+        0,
+        detection: extreme,
+        standing: PinLayout(1).spots,
+      );
+      expect(result.knockedPins, isEmpty);
+      expect(result.isGutter, isFalse);
     });
 
     test('only knocks pins that are standing', () {

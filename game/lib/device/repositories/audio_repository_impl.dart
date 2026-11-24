@@ -10,7 +10,7 @@ const Map<Sound, String> soundFiles = {
   Sound.pinHit: 'sfx/pin-hit.mp3',
   Sound.strike: 'sfx/strike.mp3',
   Sound.spare: 'sfx/spare.mp3',
-  Sound.gutter: 'sfx/gutter.mp3',
+  Sound.noPins: 'sfx/no-pins.mp3',
   Sound.throwNotDetected: 'sfx/throw-not-detected.mp3',
   Sound.noMotionSensor: 'sfx/no-motion-sensor.mp3',
   Sound.gameOver: 'sfx/game-over.mp3',

@@ -26,7 +26,7 @@ Draft rule, for the team to test on phones. The numbers are drafts.
 - Hold the phone still in a comfortable grip; wait for the arrow to brighten, aim and confirm, then swing back and forward with either hand.
 - The arrow starts at the lane center. Its confirmed direction sets the straight trajectory. The ball does not curve.
 - After a throw that is not detected, Try again keeps the confirmed direction.
-- Power is the forward swing speed against the ball's full-power speed, capped at full. The Result power bar shows it.
+- Power is the forward swing speed against the ball's full-power speed, capped at full. The power bar rises with the swing once the aim is locked, and Result shows its final value.
 - A heavier ball knocks over pins along a wider path, but needs a harder swing for full power.
 - The pins on the ball's path fall, and each can take down the pins right behind it. Its chance is the ball's chain chance times the power.
 - The next ball is thrown at the pins still standing.
@@ -55,7 +55,8 @@ Hero text over the lane:
 | --- | --- |
 | Strike | STRIKE! |
 | Spare | SPARE! |
-| No pin down | GUTTER! |
+| No pin down, the ball fell in the gutter | GUTTER! |
+| No pin down, the ball stayed on the lane | MISS! |
 | Any other ball | None |
 
 The info chip shows the frame and the ball (`Frame 7 : Ball 2`), with `Ball 3` for a bonus ball in the last frame.
@@ -107,15 +108,14 @@ All sound effects are `.mp3` files in `game/assets/sfx/`, named after the moment
 | The ball hits the pins | `pin-hit.mp3` |
 | STRIKE! | `strike.mp3` |
 | SPARE! | `spare.mp3` |
-| GUTTER! | `gutter.mp3` |
+| GUTTER! or MISS! | `no-pins.mp3` |
 | Throw not detected, with the two buzzes | `throw-not-detected.mp3` |
 | No motion sensor | `no-motion-sensor.mp3` |
 | Game over | `game-over.mp3` |
 | New high score on Game over | `new-high-score.mp3` |
 | Button tap, with the haptic tick | `button-tap.mp3` |
 | Chip selected (pins, frames, ball weight, EN and FR) | `chip-select.mp3` |
-| Swing starts | `swing-start.mp3` |
-| Cancel on Swing | `swing-cancel.mp3` |
+| Swing starts | `swing-start.mp3` || Cancel on Swing | `swing-cancel.mp3` |
 
-- On Result: release, roll until the ball reaches the pins, pin hit (none on a gutter), then the hero text sound.
+- On Result: release, roll until the ball reaches the pins, pin hit with a short knock vibration (none when no pin falls), then the hero text sound.
 - The music (`game/assets/music/background.mp3`) loops under everything.

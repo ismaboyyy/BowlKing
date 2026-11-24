@@ -48,6 +48,7 @@ class _FakeThrowDetectorRepository implements ThrowDetectorRepository {
   @override
   Future<ThrowDetection> detectThrow({
     void Function(double angle)? onAim,
+    void Function(double speed)? onSpeed,
     Future<double?>? confirmedAim,
   }) => Completer<ThrowDetection>().future;
 
@@ -64,6 +65,9 @@ class _FakeHapticsRepository implements HapticsRepository {
 
   @override
   Future<void> rejectThrow() async {}
+
+  @override
+  Future<void> hitPins() async {}
 }
 
 final ThrowDetectorRepository _throwDetector = _FakeThrowDetectorRepository();

@@ -64,6 +64,19 @@ class ThrowDetection extends Equatable {
     }
   }
 
+  /// The forward peak so far of the swing [evaluateSwing] counts as a throw,
+  /// in rad/s. It stays 0 until the forward swing is strong enough, so it only
+  /// moves for a throw that will be detected, and it only grows after that.
+  static double liveSpeed(List<GyroscopeReading> readings) {
+    var from = 0;
+    while (true) {
+      final swing = _findSwing(readings, from: from);
+      if (swing == null) return 0;
+      if (swing.isThrow) return swing.forwardPeak;
+      from = swing.backswingEnd + 1;
+    }
+  }
+
   @override
   List<Object> get props => [status, speed, aimAngle];
 }

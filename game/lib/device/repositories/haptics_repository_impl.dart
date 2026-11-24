@@ -5,6 +5,9 @@ import 'package:game/domain/repositories/haptics_repository.dart';
 const Duration buzzLength = Duration(milliseconds: 200);
 const Duration buzzGap = Duration(milliseconds: 150);
 
+// Shorter than a buzz, so it reads as an impact and not as a detected throw.
+const Duration knockLength = Duration(milliseconds: 100);
+
 class HapticsRepositoryImpl implements HapticsRepository {
   const HapticsRepositoryImpl(this._dataSource);
 
@@ -30,4 +33,13 @@ class HapticsRepositoryImpl implements HapticsRepository {
     buzzGap.inMilliseconds,
     buzzLength.inMilliseconds,
   ]);
+
+  @override
+  Future<void> hitPins() async {
+    try {
+      await _dataSource.vibrate([0, knockLength.inMilliseconds]);
+    } catch (_) {
+      // The result must show even when the phone cannot vibrate.
+    }
+  }
 }

@@ -118,6 +118,60 @@ void main() {
       },
     );
 
+    test(
+      'reports the rising peak speed only after the aim is locked',
+      () async {
+        final confirmation = Completer<double?>();
+        final speeds = <double>[];
+        final detection = buildRepository().detectThrow(
+          onSpeed: speeds.add,
+          confirmedAim: confirmation.future,
+        );
+        await pumpEventQueue();
+        dataSource.controller.add(_at(0, 5));
+        dataSource.controller.add(_at(20, -10));
+        await pumpEventQueue();
+        expect(speeds, isEmpty);
+
+        confirmation.complete(0);
+        await pumpEventQueue();
+        dataSource.controller.add(_at(800, 5));
+        dataSource.controller.add(_at(1_400, -2));
+        dataSource.controller.add(_at(1_420, -10));
+        dataSource.controller.add(_at(1_440, -8));
+        dataSource.controller.add(_at(1_520, -7));
+
+        expect((await detection).speed, 10);
+        expect(speeds, [10]);
+      },
+    );
+
+    test('reports no speed for a swing that is not a throw', () async {
+      final speeds = <double>[];
+      final repository = buildRepository(timeout: _shortWait);
+      final detection = repository.detectThrow(onSpeed: speeds.add);
+      dataSource.controller.add(_weakSwing);
+      dataSource.controller.add(_weakSwing);
+
+      expect((await detection).status, DetectionStatus.notDetected);
+      expect(speeds, isEmpty);
+    });
+
+    test(
+      'a forward swing that is too weak raises nothing and is missed',
+      () async {
+        final speeds = <double>[];
+        final repository = buildRepository(timeout: _shortWait);
+        final detection = repository.detectThrow(onSpeed: speeds.add);
+        await pumpEventQueue();
+        dataSource.controller.add(_at(0, 5));
+        dataSource.controller.add(_at(600, -(forwardThreshold - 1)));
+
+        expect((await detection).status, DetectionStatus.notDetected);
+        expect(speeds, isEmpty);
+      },
+    );
+
     test('motion during calibration cannot start a throw', () async {
       final calibration = dataSource.gravity = Completer();
       final repository = buildRepository();

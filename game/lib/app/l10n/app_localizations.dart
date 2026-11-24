@@ -329,7 +329,7 @@ abstract class AppLocalizations {
   /// No description provided for @throwPower.
   ///
   /// In en, this message translates to:
-  /// **'Power'**
+  /// **'Throw strength'**
   String get throwPower;
 
   /// No description provided for @swingMessage.
@@ -409,6 +409,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'GUTTER!'**
   String get gutter;
+
+  /// No description provided for @miss.
+  ///
+  /// In en, this message translates to:
+  /// **'MISS!'**
+  String get miss;
 
   /// App name. Android shows it in the recent apps screen. The home screen name is set in Info.plist and AndroidManifest.xml.
   ///

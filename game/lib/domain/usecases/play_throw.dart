@@ -24,10 +24,12 @@ class PlayThrow {
     required List<PinSpot> standing,
     required bool bumpers,
     void Function(double angle)? onAim,
+    void Function(double speed)? onSpeed,
     Future<double?>? confirmedAim,
   }) async {
     final detection = await _throwDetector.detectThrow(
       onAim: onAim,
+      onSpeed: onSpeed,
       confirmedAim: confirmedAim,
     );
     try {

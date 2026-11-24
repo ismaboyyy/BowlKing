@@ -51,6 +51,13 @@ class ThrowResult extends Equatable {
   /// Pin numbers.
   final Set<int> knockedPins;
 
+  /// Only a ball past the lane edge, with the bumpers off, reaches an edge.
+  bool get isGutter => ballLine.end <= 0 || ballLine.end >= 1;
+
+  /// From 0 to 1, [speed] in rad/s against the full-power speed of [weight].
+  static double powerOf(double speed, BallWeight weight) =>
+      (speed / _fullPowerSpeed[weight]!).clamp(0.0, 1.0);
+
   static ThrowResult simulateThrow({
     required ThrowDetection detection,
     required BallWeight weight,
@@ -62,7 +69,7 @@ class ThrowResult extends Equatable {
         detection.aimAngle.clamp(-maxAimAngle, maxAimAngle) /
         maxAimAngle *
         _laneCenter;
-    final power = (detection.speed / _fullPowerSpeed[weight]!).clamp(0.0, 1.0);
+    final power = powerOf(detection.speed, weight);
     if (aim.abs() > _laneEdge && !bumpers) {
       return ThrowResult(
         ballLine: (start: _laneCenter, end: aim > 0 ? 1 : 0),
