@@ -112,6 +112,7 @@ Without `cspell`, the spelling check is skipped.
 
 ## TODOs
 
+- `TODO.md` at the root of the repo is the team's list of tasks and open points (things to check, decide or do). Each item is a checkbox. Tick it when it is done, never delete it, so the file keeps the history.
 - Write a TODO as a comment starting with `TODO`, followed by a short reason.
 - Run `./scripts/check.sh` to list every TODO in `lib` and `test`. It never blocks a commit.
 - Remove every TODO before a feature is done, unless the team agreed to keep it.
