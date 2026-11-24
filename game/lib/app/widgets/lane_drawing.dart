@@ -216,11 +216,15 @@ class LaneDrawing {
       ..strokeJoin = StrokeJoin.round
       ..strokeWidth = size.width * _bumperOutline;
     final fill = Paint()..color = AppColors.white;
+    // Cuts the outline at the ends of the lane, so the white ends level with it
+    canvas.save();
+    canvas.clipRect(Offset.zero & size);
     for (final left in [true, false]) {
       final rail = bumper(left: left);
       canvas.drawPath(rail, outline);
       canvas.drawPath(rail, fill);
     }
+    canvas.restore();
   }
 
   Path _trapezoid(double border) {
