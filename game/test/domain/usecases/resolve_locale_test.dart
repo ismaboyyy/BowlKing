@@ -15,13 +15,13 @@ class FakeLocaleRepository implements LocaleRepository {
 
   @override
   Future<Language?> readLanguage() async {
-    if (fail) throw StateError('Storage unavailable');
+    if (fail) throw Exception('Storage unavailable');
     return pending?.future ?? language;
   }
 
   @override
   Future<void> saveLanguage(Language language) async {
-    if (fail) throw StateError('Storage unavailable');
+    if (fail) throw Exception('Storage unavailable');
     saved.add(language);
     this.language = language;
   }
@@ -74,5 +74,15 @@ void main() {
       )(),
       Language.fr,
     );
+  });
+
+  test('a programming error is not swallowed', () async {
+    final repository = FakeLocaleRepository()..pending = Completer();
+    final resolving = ResolveLocale(
+      repository,
+      FakeDeviceLocaleRepository(Language.fr),
+    )();
+    repository.pending!.completeError(StateError('Bug'));
+    await expectLater(resolving, throwsStateError);
   });
 }

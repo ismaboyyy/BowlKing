@@ -28,7 +28,7 @@ class LocaleCubit extends Cubit<LocaleState> {
     _saving = _saving.then((_) async {
       try {
         await _repository.saveLanguage(language).timeout(_saveTimeout);
-      } catch (_) {
+      } on Exception {
         // The selected language still works for this session.
       }
     });

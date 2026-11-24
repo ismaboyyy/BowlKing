@@ -16,7 +16,7 @@ class FakeHighScoreRepository implements HighScoreRepository {
 
   @override
   Future<int> readHighScore() async {
-    if (fail) throw StateError('Storage unavailable');
+    if (fail) throw Exception('Storage unavailable');
     return pending?.future ?? score;
   }
 
@@ -32,13 +32,13 @@ class FakeBumpersRepository implements BumpersRepository {
 
   @override
   Future<bool?> readBumpers() async {
-    if (fail) throw StateError('Storage unavailable');
+    if (fail) throw Exception('Storage unavailable');
     return bumpers;
   }
 
   @override
   Future<void> saveBumpers(bool on) async {
-    if (fail) throw StateError('Storage unavailable');
+    if (fail) throw Exception('Storage unavailable');
     bumpers = on;
   }
 }

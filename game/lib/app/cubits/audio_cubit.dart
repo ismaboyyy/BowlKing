@@ -30,7 +30,7 @@ class AudioCubit extends Cubit<AudioState> {
   Future<void> _silently(Future<void> Function() action) async {
     try {
       await action();
-    } catch (_) {
+    } on Exception {
       // The game goes on in silence.
     }
   }

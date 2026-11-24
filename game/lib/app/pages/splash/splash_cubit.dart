@@ -22,6 +22,7 @@ class SplashCubit extends Cubit<SplashState> {
       Future<void>.delayed(_splashTime),
       _throwDetector.findMissingSensors().catchError(
         (Object _) => MotionSensor.values.toSet(),
+        test: (Object error) => error is Exception,
       ),
       _languageSet,
     ).wait;

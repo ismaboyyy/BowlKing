@@ -25,7 +25,7 @@ class _HighScoreRepository implements HighScoreRepository {
 
   @override
   Future<int> readHighScore() async {
-    if (fails) throw StateError('Storage unavailable');
+    if (fails) throw Exception('Storage unavailable');
     return pending?.future ?? score;
   }
 
