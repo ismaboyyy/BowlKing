@@ -74,6 +74,11 @@ class BallWeightCard extends StatelessWidget {
             maxLines: 2,
           ),
           const SizedBox(height: HomeSizes.sectionGap),
+          Text(
+            text.swingGrip,
+            style: AppTextStyles.caption.copyWith(color: AppColors.ink),
+          ),
+          const SizedBox(height: HomeSizes.gap),
           // Button that throws the ball with the selected weight
           PrimaryButton(
             label: text.throwBall,

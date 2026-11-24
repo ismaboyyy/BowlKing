@@ -72,6 +72,7 @@ Common gitmoji: ✨ feature, 🐛 fix, ♻️ refactor, ✅ tests, 📝 docs, �
 
 - Keep it small, one task each.
 - Say what changed and why. Add a screenshot for any UI change.
+- Download the automatic calibration, aim, confirmed aim and result PNGs from the PR screenshots workflow run.
 - Update the docs in the same PR when behavior, architecture or design changes.
 - Split work by screen or layer to avoid conflicts. Warn the others before touching `pubspec.yaml`, `main.dart` or the ARB files.
 - Ask the team before adding a dependency.

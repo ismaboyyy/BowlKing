@@ -1,9 +1,11 @@
 import 'dart:async';
 
-import 'package:game/device/datasources/gyroscope_data_source.dart';
+import 'package:game/device/datasources/motion_data_source.dart';
 import 'package:game/domain/entities/detection_status.dart';
 import 'package:game/domain/entities/gyroscope_reading.dart';
+import 'package:game/domain/entities/motion_sensor.dart';
 import 'package:game/domain/entities/throw_detection.dart';
+import 'package:game/domain/entities/throw_aim.dart';
 import 'package:game/domain/repositories/throw_detector_repository.dart';
 
 class ThrowDetectorRepositoryImpl implements ThrowDetectorRepository {
@@ -11,10 +13,10 @@ class ThrowDetectorRepositoryImpl implements ThrowDetectorRepository {
     this._dataSource, {
     this.timeout = swingTimeout,
     this.window = readingWindow,
-    this.startupWindow = gyroscopeStartupWindow,
+    this.startupWindow = sensorStartupWindow,
   });
 
-  final GyroscopeDataSource _dataSource;
+  final MotionDataSource _dataSource;
   final Duration timeout;
   final Duration window;
   final Duration startupWindow;
@@ -24,9 +26,20 @@ class ThrowDetectorRepositoryImpl implements ThrowDetectorRepository {
   Timer? _timer;
 
   @override
-  Future<bool> hasGyroscope() async {
+  Future<Set<MotionSensor>> findMissingSensors() async {
+    final (gyroscope, accelerometer) = await (
+      _sends(_dataSource.watchGyroscope()),
+      _sends(_dataSource.watchAccelerometer()),
+    ).wait;
+    return {
+      if (!gyroscope) MotionSensor.gyroscope,
+      if (!accelerometer) MotionSensor.accelerometer,
+    };
+  }
+
+  Future<bool> _sends(Stream<Object> readings) async {
     try {
-      await _dataSource.watchGyroscope().timeout(startupWindow).first;
+      await readings.timeout(startupWindow).first;
       return true;
     } catch (_) {
       return false;
@@ -34,28 +47,62 @@ class ThrowDetectorRepositoryImpl implements ThrowDetectorRepository {
   }
 
   @override
-  Future<ThrowDetection> detectThrow() {
+  Future<ThrowDetection> detectThrow({
+    void Function(double angle)? onAim,
+    Future<double?>? confirmedAim,
+  }) {
     cancelDetection();
     final detection = Completer<ThrowDetection>();
     _detection = detection;
     final readings = <GyroscopeReading>[];
+    ThrowAim? aim;
+    double? lockedAngle;
+    var armed = false;
+
+    void collect(GyroscopeReading reading) {
+      if (_detection != detection) return;
+      final tracker = aim;
+      if (tracker == null) return;
+      final angle = lockedAngle ?? tracker.add(reading);
+      if (lockedAngle == null) onAim?.call(angle);
+      if (!armed || _detection != detection) return;
+      readings.add(reading.withAim(angle));
+      final result = ThrowDetection.evaluateSwing(readings, isComplete: false);
+      if (result.status == DetectionStatus.detected) _finish(result);
+    }
 
     _subscription = _dataSource
         .watchGyroscope()
         .timeout(window)
         .listen(
-          (reading) {
-            readings.add(reading);
-            final result = ThrowDetection.evaluateSwing(readings);
-            if (result.status == DetectionStatus.detected) _finish(result);
-          },
-          onError: (Object _) => _fail(),
-          onDone: _fail,
+          collect,
+          onError: (Object _) => _fail(MotionSensor.gyroscope),
+          onDone: () => _fail(MotionSensor.gyroscope),
         );
-    _timer = Timer(
-      timeout,
-      () => _finish(ThrowDetection.evaluateSwing(readings)),
-    );
+    unawaited(() async {
+      try {
+        final gravity = await _dataSource.readGravity().timeout(startupWindow);
+        if (_detection != detection) return;
+        aim = ThrowAim(gravity);
+        onAim?.call(0);
+        if (confirmedAim != null) {
+          lockedAngle = await confirmedAim;
+          if (_detection != detection) return;
+          if (lockedAngle == null) {
+            cancelDetection();
+            return;
+          }
+        }
+        if (_detection != detection) return;
+        armed = true;
+        _timer = Timer(
+          timeout,
+          () => _finish(ThrowDetection.evaluateSwing(readings)),
+        );
+      } catch (_) {
+        if (_detection == detection) _fail(MotionSensor.accelerometer);
+      }
+    }());
     return detection.future;
   }
 
@@ -69,14 +116,15 @@ class ThrowDetectorRepositoryImpl implements ThrowDetectorRepository {
     if (detection != null && !detection.isCompleted) detection.complete(result);
   }
 
-  void _fail() {
+  void _fail(MotionSensor sensor) {
     final detection = _stop();
     if (detection != null && !detection.isCompleted) {
-      detection.completeError(const GyroscopeUnavailableException());
+      detection.completeError(MotionSensorUnavailableException({sensor}));
     }
   }
 
   Completer<ThrowDetection>? _stop() {
+    _dataSource.cancelCalibration();
     _subscription?.cancel();
     _subscription = null;
     _timer?.cancel();

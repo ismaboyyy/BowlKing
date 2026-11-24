@@ -46,12 +46,12 @@ import 'app_localizations_fr.dart';
 ///
 /// iOS applications define key application metadata, including supported
 /// locales, in an Info.plist file that is built into the application bundle.
-/// To configure the locales supported by your app, you’ll need to edit this
+/// To configure the locales supported by your app, you'll need to edit this
 /// file.
 ///
-/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// First, open your project's ios/Runner.xcworkspace Xcode workspace file.
 /// Then, in the Project Navigator, open the Info.plist file under the Runner
-/// project’s Runner folder.
+/// project's Runner folder.
 ///
 /// Next, select the Information Property List item, select Add Item from the
 /// Editor menu, then select Localizations from the pop-up menu.
@@ -146,6 +146,24 @@ abstract class AppLocalizations {
   /// **'Bumpers'**
   String get bumpers;
 
+  /// No description provided for @aimCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Initial direction: center of the lane'**
+  String get aimCenter;
+
+  /// No description provided for @aimLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Aim {degrees} degrees left'**
+  String aimLeft(int degrees);
+
+  /// No description provided for @aimRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Aim {degrees} degrees right'**
+  String aimRight(int degrees);
+
   /// No description provided for @pins.
   ///
   /// In en, this message translates to:
@@ -221,19 +239,19 @@ abstract class AppLocalizations {
   /// No description provided for @ballLightInfo.
   ///
   /// In en, this message translates to:
-  /// **'Drifts more, knocks over fewer pins.'**
+  /// **'Knocks over pins on a narrower path.'**
   String get ballLightInfo;
 
   /// No description provided for @ballMediumInfo.
   ///
   /// In en, this message translates to:
-  /// **'A balance of control and power.'**
+  /// **'Medium reach for knocking over pins.'**
   String get ballMediumInfo;
 
   /// No description provided for @ballHeavyInfo.
   ///
   /// In en, this message translates to:
-  /// **'Drifts less, knocks over more pins.'**
+  /// **'Knocks over pins on a wider path.'**
   String get ballHeavyInfo;
 
   /// No description provided for @home.
@@ -272,16 +290,52 @@ abstract class AppLocalizations {
   /// **'Keep playing'**
   String get keepPlaying;
 
-  /// Hero title of the Swing screen. Lines break only between words.
+  /// No description provided for @swingGrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold your phone comfortably and keep it still to set your starting aim.'**
+  String get swingGrip;
+
+  /// No description provided for @aimCalibrating.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold your phone still'**
+  String get aimCalibrating;
+
+  /// No description provided for @aimReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your aim'**
+  String get aimReady;
+
+  /// No description provided for @aimInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn your phone to point the arrow.'**
+  String get aimInstructions;
+
+  /// No description provided for @confirmAim.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock aim'**
+  String get confirmAim;
+
+  /// No description provided for @aimLocked.
   ///
   /// In en, this message translates to:
   /// **'Swing now!'**
-  String get swingTitle;
+  String get aimLocked;
+
+  /// No description provided for @throwPower.
+  ///
+  /// In en, this message translates to:
+  /// **'Power'**
+  String get throwPower;
 
   /// No description provided for @swingMessage.
   ///
   /// In en, this message translates to:
-  /// **'Hold your phone firmly and roll it down the lane, like a real throw.'**
+  /// **'Swing your arm back, then forward. Keep a firm grip on your phone.'**
   String get swingMessage;
 
   /// No description provided for @cancel.
@@ -311,7 +365,7 @@ abstract class AppLocalizations {
   /// No description provided for @notDetectedTipTiming.
   ///
   /// In en, this message translates to:
-  /// **'Throw right after \"Swing now!\" shows'**
+  /// **'Keep your phone still at first, then lock your aim before swinging'**
   String get notDetectedTipTiming;
 
   /// No description provided for @tryAgain.
@@ -362,17 +416,41 @@ abstract class AppLocalizations {
   /// **'BowlKing'**
   String get appTitle;
 
-  /// Title of the No gyroscope screen, shown when the phone has no gyroscope.
+  /// Title of the No motion sensor screen, when only the gyroscope is missing.
   ///
   /// In en, this message translates to:
   /// **'No gyroscope found...'**
-  String get noGyroscopeTitle;
+  String get missingGyroscopeTitle;
 
-  /// Explanation in the card of the No gyroscope screen.
+  /// Explanation in the card of the No motion sensor screen, when only the gyroscope is missing.
   ///
   /// In en, this message translates to:
-  /// **'This game detects your throw with the phone\'s gyroscope. This device doesn\'t detect one, so the game can\'t be played here...'**
-  String get noGyroscopeMessage;
+  /// **'This game detects your throw with the phone\'s gyroscope and accelerometer. This device doesn\'t detect a gyroscope, so the game can\'t be played here...'**
+  String get missingGyroscopeMessage;
+
+  /// Title of the No motion sensor screen, when only the accelerometer is missing.
+  ///
+  /// In en, this message translates to:
+  /// **'No accelerometer found...'**
+  String get missingAccelerometerTitle;
+
+  /// Explanation in the card of the No motion sensor screen, when only the accelerometer is missing.
+  ///
+  /// In en, this message translates to:
+  /// **'This game detects your throw with the phone\'s gyroscope and accelerometer. This device doesn\'t detect an accelerometer, so the game can\'t be played here...'**
+  String get missingAccelerometerMessage;
+
+  /// Title of the No motion sensor screen, when both the gyroscope and the accelerometer are missing.
+  ///
+  /// In en, this message translates to:
+  /// **'No motion sensors found...'**
+  String get missingSensorsTitle;
+
+  /// Explanation in the card of the No motion sensor screen, when both sensors are missing.
+  ///
+  /// In en, this message translates to:
+  /// **'This game detects your throw with the phone\'s gyroscope and accelerometer. This device detects neither, so the game can\'t be played here...'**
+  String get missingSensorsMessage;
 }
 
 class _AppLocalizationsDelegate

@@ -23,10 +23,11 @@ The game rules of BowlKing. The settings change how many pins stand and how many
 
 Draft rule, for the team to test on phones. The numbers are drafts.
 
-- A throw is a swing back, then a stronger swing the other way, with any grip and either hand. The player does not aim and the ball does not curve.
-- The ball starts in the middle of the lane and drifts left or right in a straight line. The side is luck.
-- Skill decides how far it can drift. A swing at a good speed (7 to 10 rad/s) that stays on its axis drifts at most 1/8 of the lane. Too soft, too hard or wobbly, up to 1/2.
-- A heavier ball drifts less and knocks over a wider path.
+- Hold the phone still in a comfortable grip; wait for the arrow to brighten, aim and confirm, then swing back and forward with either hand.
+- The arrow starts at the lane center. Its confirmed direction sets the straight trajectory. The ball does not curve.
+- After a throw that is not detected, Try again keeps the confirmed direction.
+- The Result power bar shows the strength of the forward swing.
+- A heavier ball knocks over pins along a wider path.
 - The pins on the ball's path fall, and each can take down the pins right behind it.
 - The next ball is thrown at the pins still standing.
 - With bumpers on, the ball rolls along the bumper instead of falling in the gutter. With them off, a ball past the lane edge is a gutter.
@@ -102,12 +103,12 @@ All sound effects are `.mp3` files in `game/assets/sfx/`, named after the moment
 | SPARE! | `spare.mp3` |
 | GUTTER! | `gutter.mp3` |
 | Throw not detected, with the two buzzes | `throw-not-detected.mp3` |
-| No gyroscope | `no-gyroscope.mp3` |
+| No motion sensor | `no-motion-sensor.mp3` |
 | Game over | `game-over.mp3` |
 | New high score on Game over | `new-high-score.mp3` |
 | Button tap, with the haptic tick | `button-tap.mp3` |
 | Chip selected (pins, frames, ball weight, EN and FR) | `chip-select.mp3` |
-| Swing starts ("Swing now!") | `swing-start.mp3` |
+| Swing starts | `swing-start.mp3` |
 | Cancel on Swing | `swing-cancel.mp3` |
 
 - On Result: release, roll until the ball reaches the pins, pin hit (none on a gutter), then the hero text sound.

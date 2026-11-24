@@ -7,7 +7,7 @@ enum Sound {
   spare,
   gutter,
   throwNotDetected,
-  noGyroscope,
+  noMotionSensor,
   gameOver,
   newHighScore,
   buttonTap,

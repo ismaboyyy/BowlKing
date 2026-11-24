@@ -12,6 +12,7 @@ import 'package:game/app/pages/game/throw_setup_view.dart';
 import 'package:game/app/theme/app_text_styles.dart';
 import 'package:game/app/widgets/secondary_button.dart';
 import 'package:game/domain/entities/game_settings.dart';
+import 'package:game/domain/entities/motion_sensor.dart';
 import 'package:game/domain/entities/scorecard.dart';
 import 'package:game/domain/entities/sound.dart';
 import 'package:game/domain/entities/throw_detection.dart';
@@ -42,10 +43,13 @@ class _FakeAudioRepository implements AudioRepository {
 /// Starts on a game with a ball thrown, which only Result can do for now.
 class _FakeThrowDetectorRepository implements ThrowDetectorRepository {
   @override
-  Future<bool> hasGyroscope() async => true;
+  Future<Set<MotionSensor>> findMissingSensors() async => {};
 
   @override
-  Future<ThrowDetection> detectThrow() => Completer<ThrowDetection>().future;
+  Future<ThrowDetection> detectThrow({
+    void Function(double angle)? onAim,
+    Future<double?>? confirmedAim,
+  }) => Completer<ThrowDetection>().future;
 
   @override
   void cancelDetection() {}

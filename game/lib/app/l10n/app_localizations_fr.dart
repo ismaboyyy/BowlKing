@@ -36,6 +36,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bumpers => 'BARRIÈRES';
 
   @override
+  String get aimCenter => 'Direction de départ : centre de la piste';
+
+  @override
+  String aimLeft(int degrees) {
+    return 'Visée à $degrees degrés à gauche';
+  }
+
+  @override
+  String aimRight(int degrees) {
+    return 'Visée à $degrees degrés à droite';
+  }
+
+  @override
   String get pins => 'Quilles';
 
   @override
@@ -92,13 +105,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get throwBall => 'Lance !';
 
   @override
-  String get ballLightInfo => 'Dévie plus, renverse moins de quilles.';
+  String get ballLightInfo => 'Touche les quilles sur un passage plus étroit.';
 
   @override
-  String get ballMediumInfo => 'Un équilibre entre contrôle et puissance.';
+  String get ballMediumInfo => 'Touche les quilles à distance moyenne.';
 
   @override
-  String get ballHeavyInfo => 'Dévie moins, renverse plus de quilles.';
+  String get ballHeavyInfo => 'Touche les quilles sur un passage plus large.';
 
   @override
   String get home => 'Accueil';
@@ -119,11 +132,30 @@ class AppLocalizationsFr extends AppLocalizations {
   String get keepPlaying => 'Continuer';
 
   @override
-  String get swingTitle => 'Lance maintenant !';
+  String get swingGrip =>
+      'Tiens le téléphone confortablement et garde-le immobile pour définir ta visée de départ.';
+
+  @override
+  String get aimCalibrating => 'Garde le téléphone immobile';
+
+  @override
+  String get aimReady => 'Choisis ta direction';
+
+  @override
+  String get aimInstructions => 'Tourne ton téléphone pour orienter la flèche.';
+
+  @override
+  String get confirmAim => 'Confirmer la visée';
+
+  @override
+  String get aimLocked => 'Lance !';
+
+  @override
+  String get throwPower => 'Power';
 
   @override
   String get swingMessage =>
-      'Tiens bien ton téléphone et fais-le rouler sur la piste, comme pour un vrai lancer.';
+      'Balance ton bras en arrière, puis en avant. Garde le téléphone bien en main.';
 
   @override
   String get cancel => 'Annuler';
@@ -140,7 +172,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get notDetectedTipTiming =>
-      'Lance dès que « Lance maintenant ! » s\'affiche';
+      'Garde le téléphone immobile au départ, puis confirme ta visée avant de lancer';
 
   @override
   String get tryAgain => 'Réessayer';
@@ -167,9 +199,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String get appTitle => 'BowlKing';
 
   @override
-  String get noGyroscopeTitle => 'Aucun gyroscope trouvé...';
+  String get missingGyroscopeTitle => 'Aucun gyroscope trouvé...';
 
   @override
-  String get noGyroscopeMessage =>
-      'Ce jeu détecte ton lancer avec le gyroscope du téléphone. Cet appareil n\'en détecte aucun, donc le jeu ne peut pas être joué ici...';
+  String get missingGyroscopeMessage =>
+      'Ce jeu détecte ton lancer avec le gyroscope et l\'accéléromètre du téléphone. Cet appareil ne détecte aucun gyroscope, donc le jeu ne peut pas être joué ici...';
+
+  @override
+  String get missingAccelerometerTitle => 'Aucun accéléromètre trouvé...';
+
+  @override
+  String get missingAccelerometerMessage =>
+      'Ce jeu détecte ton lancer avec le gyroscope et l\'accéléromètre du téléphone. Cet appareil ne détecte aucun accéléromètre, donc le jeu ne peut pas être joué ici...';
+
+  @override
+  String get missingSensorsTitle => 'Aucun capteur de mouvement trouvé...';
+
+  @override
+  String get missingSensorsMessage =>
+      'Ce jeu détecte ton lancer avec le gyroscope et l\'accéléromètre du téléphone. Cet appareil ne détecte ni l\'un ni l\'autre, donc le jeu ne peut pas être joué ici...';
 }

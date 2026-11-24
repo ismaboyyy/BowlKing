@@ -36,6 +36,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bumpers => 'Bumpers';
 
   @override
+  String get aimCenter => 'Initial direction: center of the lane';
+
+  @override
+  String aimLeft(int degrees) {
+    return 'Aim $degrees degrees left';
+  }
+
+  @override
+  String aimRight(int degrees) {
+    return 'Aim $degrees degrees right';
+  }
+
+  @override
   String get pins => 'Pins';
 
   @override
@@ -92,13 +105,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get throwBall => 'Throw!';
 
   @override
-  String get ballLightInfo => 'Drifts more, knocks over fewer pins.';
+  String get ballLightInfo => 'Knocks over pins on a narrower path.';
 
   @override
-  String get ballMediumInfo => 'A balance of control and power.';
+  String get ballMediumInfo => 'Medium reach for knocking over pins.';
 
   @override
-  String get ballHeavyInfo => 'Drifts less, knocks over more pins.';
+  String get ballHeavyInfo => 'Knocks over pins on a wider path.';
 
   @override
   String get home => 'Home';
@@ -119,11 +132,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get keepPlaying => 'Keep playing';
 
   @override
-  String get swingTitle => 'Swing now!';
+  String get swingGrip =>
+      'Hold your phone comfortably and keep it still to set your starting aim.';
+
+  @override
+  String get aimCalibrating => 'Hold your phone still';
+
+  @override
+  String get aimReady => 'Choose your aim';
+
+  @override
+  String get aimInstructions => 'Turn your phone to point the arrow.';
+
+  @override
+  String get confirmAim => 'Lock aim';
+
+  @override
+  String get aimLocked => 'Swing now!';
+
+  @override
+  String get throwPower => 'Power';
 
   @override
   String get swingMessage =>
-      'Hold your phone firmly and roll it down the lane, like a real throw.';
+      'Swing your arm back, then forward. Keep a firm grip on your phone.';
 
   @override
   String get cancel => 'Cancel';
@@ -138,7 +170,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notDetectedTipStrong => 'Make it one quick, strong swing';
 
   @override
-  String get notDetectedTipTiming => 'Throw right after \"Swing now!\" shows';
+  String get notDetectedTipTiming =>
+      'Keep your phone still at first, then lock your aim before swinging';
 
   @override
   String get tryAgain => 'Try again';
@@ -165,9 +198,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'BowlKing';
 
   @override
-  String get noGyroscopeTitle => 'No gyroscope found...';
+  String get missingGyroscopeTitle => 'No gyroscope found...';
 
   @override
-  String get noGyroscopeMessage =>
-      'This game detects your throw with the phone\'s gyroscope. This device doesn\'t detect one, so the game can\'t be played here...';
+  String get missingGyroscopeMessage =>
+      'This game detects your throw with the phone\'s gyroscope and accelerometer. This device doesn\'t detect a gyroscope, so the game can\'t be played here...';
+
+  @override
+  String get missingAccelerometerTitle => 'No accelerometer found...';
+
+  @override
+  String get missingAccelerometerMessage =>
+      'This game detects your throw with the phone\'s gyroscope and accelerometer. This device doesn\'t detect an accelerometer, so the game can\'t be played here...';
+
+  @override
+  String get missingSensorsTitle => 'No motion sensors found...';
+
+  @override
+  String get missingSensorsMessage =>
+      'This game detects your throw with the phone\'s gyroscope and accelerometer. This device detects neither, so the game can\'t be played here...';
 }

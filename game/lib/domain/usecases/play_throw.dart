@@ -18,13 +18,18 @@ class PlayThrow {
   final HapticsRepository _haptics;
   final Random _random;
 
-  /// Throws [GyroscopeUnavailableException] when the gyroscope is lost.
+  /// Throws [MotionSensorUnavailableException] when a motion sensor is lost.
   Future<ThrowOutcome> call({
     required BallWeight weight,
     required List<PinSpot> standing,
     required bool bumpers,
+    void Function(double angle)? onAim,
+    Future<double?>? confirmedAim,
   }) async {
-    final detection = await _throwDetector.detectThrow();
+    final detection = await _throwDetector.detectThrow(
+      onAim: onAim,
+      confirmedAim: confirmedAim,
+    );
     try {
       await switch (detection.status) {
         DetectionStatus.detected => _haptics.confirmThrow(),

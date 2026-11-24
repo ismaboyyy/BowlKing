@@ -9,6 +9,11 @@
   "logoBowl": "BOWL",
   "logoKing": "KING",
   "bumpers": "Bumpers",
+  "aimCenter": "Initial direction: center of the lane",
+  "aimLeft": "Aim {degrees} degrees left",
+  "@aimLeft": {"placeholders": {"degrees": {"type": "int"}}},
+  "aimRight": "Aim {degrees} degrees right",
+  "@aimRight": {"placeholders": {"degrees": {"type": "int"}}},
   "pins": "Pins",
   "frames": "Frames",
   "startGame": "Start game",
@@ -25,25 +30,28 @@
   "ballMedium": "Medium",
   "ballHeavy": "Heavy",
   "throwBall": "Throw!",
-  "ballLightInfo": "Drifts more, knocks over fewer pins.",
-  "ballMediumInfo": "A balance of control and power.",
-  "ballHeavyInfo": "Drifts less, knocks over more pins.",
+  "ballLightInfo": "Knocks over pins on a narrower path.",
+  "ballMediumInfo": "Medium reach for knocking over pins.",
+  "ballHeavyInfo": "Knocks over pins on a wider path.",
   "home": "Home",
   "newHighScore": "New high score!",
   "playAgain": "Play again",
   "quitTitle": "Quit this game?",
   "quitMessage": "Your score will be lost.",
   "keepPlaying": "Keep playing",
-  "swingTitle": "Swing now!",
-  "@swingTitle": {
-    "description": "Hero title of the Swing screen. Lines break only between words."
-  },
-  "swingMessage": "Hold your phone firmly and roll it down the lane, like a real throw.",
+  "swingGrip": "Hold your phone comfortably and keep it still to set your starting aim.",
+  "aimCalibrating": "Hold your phone still",
+  "aimReady": "Choose your aim",
+  "aimInstructions": "Turn your phone to point the arrow.",
+  "confirmAim": "Lock aim",
+  "aimLocked": "Swing now!",
+  "throwPower": "Power",
+  "swingMessage": "Swing your arm back, then forward. Keep a firm grip on your phone.",
   "cancel": "Cancel",
   "notDetectedTitle": "Throw not detected. Try again!",
   "notDetectedTipSwing": "Swing your arm like a real bowling throw",
   "notDetectedTipStrong": "Make it one quick, strong swing",
-  "notDetectedTipTiming": "Throw right after \"Swing now!\" shows",
+  "notDetectedTipTiming": "Keep your phone still at first, then lock your aim before swinging",
   "tryAgain": "Try again",
   "nextBall": "Next ball",
   "nextFrame": "Next frame",
@@ -55,12 +63,28 @@
   "@appTitle": {
     "description": "App name. Android shows it in the recent apps screen. The home screen name is set in Info.plist and AndroidManifest.xml."
   },
-  "noGyroscopeTitle": "No gyroscope found...",
-  "@noGyroscopeTitle": {
-    "description": "Title of the No gyroscope screen, shown when the phone has no gyroscope."
+  "missingGyroscopeTitle": "No gyroscope found...",
+  "@missingGyroscopeTitle": {
+    "description": "Title of the No motion sensor screen, when only the gyroscope is missing."
   },
-  "noGyroscopeMessage": "This game detects your throw with the phone's gyroscope. This device doesn't detect one, so the game can't be played here...",
-  "@noGyroscopeMessage": {
-    "description": "Explanation in the card of the No gyroscope screen."
+  "missingGyroscopeMessage": "This game detects your throw with the phone's gyroscope and accelerometer. This device doesn't detect a gyroscope, so the game can't be played here...",
+  "@missingGyroscopeMessage": {
+    "description": "Explanation in the card of the No motion sensor screen, when only the gyroscope is missing."
+  },
+  "missingAccelerometerTitle": "No accelerometer found...",
+  "@missingAccelerometerTitle": {
+    "description": "Title of the No motion sensor screen, when only the accelerometer is missing."
+  },
+  "missingAccelerometerMessage": "This game detects your throw with the phone's gyroscope and accelerometer. This device doesn't detect an accelerometer, so the game can't be played here...",
+  "@missingAccelerometerMessage": {
+    "description": "Explanation in the card of the No motion sensor screen, when only the accelerometer is missing."
+  },
+  "missingSensorsTitle": "No motion sensors found...",
+  "@missingSensorsTitle": {
+    "description": "Title of the No motion sensor screen, when both the gyroscope and the accelerometer are missing."
+  },
+  "missingSensorsMessage": "This game detects your throw with the phone's gyroscope and accelerometer. This device detects neither, so the game can't be played here...",
+  "@missingSensorsMessage": {
+    "description": "Explanation in the card of the No motion sensor screen, when both sensors are missing."
   }
 }

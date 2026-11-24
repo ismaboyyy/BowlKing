@@ -11,6 +11,7 @@ import 'package:game/app/widgets/fit_content.dart';
 import 'package:game/app/widgets/glow_background.dart';
 import 'package:game/app/widgets/phone_drawing.dart';
 import 'package:game/app/widgets/wave_text.dart';
+import 'package:game/domain/entities/motion_sensor.dart';
 
 const Duration _cycle = Duration(milliseconds: 3_200);
 
@@ -68,12 +69,28 @@ TweenSequenceItem<double> _step(double from, double to, double weight) =>
 TweenSequenceItem<double> _hold(double value, double weight) =>
     TweenSequenceItem(tween: ConstantTween(value), weight: weight);
 
-class NoGyroscopePage extends StatelessWidget {
-  const NoGyroscopePage({super.key});
+class NoMotionSensorPage extends StatelessWidget {
+  const NoMotionSensorPage({required this.missing, super.key});
+
+  final Set<MotionSensor> missing;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final (title, message) = switch ((
+      missing.contains(MotionSensor.gyroscope),
+      missing.contains(MotionSensor.accelerometer),
+    )) {
+      (true, false) => (
+        l10n.missingGyroscopeTitle,
+        l10n.missingGyroscopeMessage,
+      ),
+      (false, true) => (
+        l10n.missingAccelerometerTitle,
+        l10n.missingAccelerometerMessage,
+      ),
+      _ => (l10n.missingSensorsTitle, l10n.missingSensorsMessage),
+    };
     return Scaffold(
       body: GlowBackground(
         pulsing: true,
@@ -90,7 +107,7 @@ class NoGyroscopePage extends StatelessWidget {
                   const SizedBox(height: AppSizes.gapLarge),
                   // Title that waves letter by letter
                   WaveText(
-                    l10n.noGyroscopeTitle,
+                    title,
                     style: AppTextStyles.title,
                     color: AppColors.yellow,
                     outlineColor: AppColors.ink,
@@ -104,7 +121,7 @@ class NoGyroscopePage extends StatelessWidget {
                     child: SizedBox(
                       width: double.infinity,
                       child: Text(
-                        l10n.noGyroscopeMessage,
+                        message,
                         style: AppTextStyles.body.copyWith(
                           color: AppColors.ink,
                         ),

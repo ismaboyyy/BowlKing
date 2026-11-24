@@ -17,6 +17,66 @@ DetectionStatus _statusOf(List<GyroscopeReading> readings) =>
     ThrowDetection.evaluateSwing(readings).status;
 
 void main() {
+  group('evaluateSwing while collecting', () {
+    ThrowDetection evaluate(List<GyroscopeReading> forward) =>
+        ThrowDetection.evaluateSwing([
+          _at(0, z: 5),
+          ...forward,
+        ], isComplete: false);
+
+    test('keeps collecting while speed is rising', () {
+      expect(
+        evaluate([_at(600, z: -6), _at(620, z: -10)]).status,
+        DetectionStatus.notDetected,
+      );
+    });
+
+    test('a brief dip does not finish the gesture', () {
+      expect(
+        evaluate([
+          _at(600, z: -6),
+          _at(620, z: -10),
+          _at(640, z: -8),
+          _at(680, z: -9.5),
+          _at(720, z: -8),
+        ]).status,
+        DetectionStatus.notDetected,
+      );
+    });
+
+    test('a confirmed drop captures the peak and excludes later movement', () {
+      final result = evaluate([
+        _at(600, z: -6),
+        _at(620, z: -10, x: 3).withAim(0.2),
+        _at(640, z: -8, x: 3).withAim(-0.1),
+        _at(720, z: -7, x: 3).withAim(-0.3),
+        _at(740, z: -20, x: 50),
+      ]);
+      expect(result.status, DetectionStatus.detected);
+      expect(result.speed, 10);
+      expect(result.wobble, closeTo(0.36, 1e-9));
+      expect(result.aimAngle, 0.2);
+    });
+
+    test('a sustained speed is bounded by the capture window', () {
+      final result = evaluate([
+        _at(600, z: -6),
+        _at(600 + peakCaptureWindow.inMilliseconds, z: -6),
+      ]);
+      expect(result.status, DetectionStatus.detected);
+      expect(result.speed, 6);
+    });
+
+    test('measurement ends at the swing window', () {
+      final result = evaluate([
+        _at(swingWindow.inMilliseconds - 40, z: -6),
+        _at(swingWindow.inMilliseconds + 20, z: -10),
+      ]);
+      expect(result.status, DetectionStatus.detected);
+      expect(result.speed, 6);
+    });
+  });
+
   group('evaluateSwing detects', () {
     test('a throw on z, screen facing the leg', () {
       final detection = ThrowDetection.evaluateSwing([

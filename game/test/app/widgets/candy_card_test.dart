@@ -29,7 +29,7 @@ void main() {
               CandyCard(
                 child: Builder(
                   builder: (context) =>
-                      Text(AppLocalizations.of(context).noGyroscopeMessage),
+                      Text(AppLocalizations.of(context).missingSensorsMessage),
                 ),
               ),
             ),

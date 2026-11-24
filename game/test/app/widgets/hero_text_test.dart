@@ -9,9 +9,7 @@ const double _narrowWidth = 280;
 void main() {
   group('HeroText', () {
     for (final language in ['en', 'fr']) {
-      testWidgets('fits each line of the Swing title in $language', (
-        tester,
-      ) async {
+      testWidgets('fits localized hero text in $language', (tester) async {
         await tester.pumpWidget(
           Localizations(
             locale: Locale(language),
@@ -23,7 +21,7 @@ void main() {
                   width: _narrowWidth,
                   child: Builder(
                     builder: (context) =>
-                        HeroText(AppLocalizations.of(context).swingTitle),
+                        HeroText(AppLocalizations.of(context).strike),
                   ),
                 ),
               ),
@@ -32,7 +30,7 @@ void main() {
         );
 
         final title = AppLocalizations.of(tester.element(find.byType(HeroText)))
-            .swingTitle;
+            .strike;
         final lines = title.split('\n');
         expect(find.byType(OutlinedText), findsNWidgets(lines.length));
         for (final line in lines) {

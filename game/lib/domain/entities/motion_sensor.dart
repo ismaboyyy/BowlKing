@@ -1,0 +1,1 @@
+enum MotionSensor { gyroscope, accelerometer }

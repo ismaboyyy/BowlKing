@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:game/app/cubits/audio_cubit.dart';
@@ -6,8 +8,10 @@ import 'package:game/app/pages/game/ball_weight_card.dart';
 import 'package:game/app/pages/game/game_cubit.dart';
 import 'package:game/app/pages/game/game_state.dart';
 import 'package:game/app/pages/game/quit_game_dialog.dart';
+import 'package:game/app/pages/game/swing_view.dart';
 import 'package:game/app/theme/game_sizes.dart';
 import 'package:game/app/theme/home_sizes.dart';
+import 'package:game/app/widgets/aim_arrow.dart';
 import 'package:game/app/widgets/fit_screen.dart';
 import 'package:game/app/widgets/info_chip.dart';
 import 'package:game/app/widgets/lane_slot.dart';
@@ -86,12 +90,13 @@ class _ThrowSetupScene extends StatelessWidget {
                       ),
                     ),
                   ),
-                  OptionChip(
-                    key: const ValueKey('home'),
-                    label: text.home,
-                    selected: false,
-                    onSelected: () => _goHome(context, scorecard.isStarted),
-                  ),
+                  if (state.view == GameView.throwSetup)
+                    OptionChip(
+                      key: const ValueKey('home'),
+                      label: text.home,
+                      selected: false,
+                      onSelected: () => _goHome(context, scorecard.isStarted),
+                    ),
                 ],
               ),
               // Scorecard with the marks and running totals of every frame
@@ -99,14 +104,52 @@ class _ThrowSetupScene extends StatelessWidget {
             ],
           ),
         ),
-        // Bottom card where the player picks a ball weight and throws
+        // Aim on the lane above the controls for the current phase
         Positioned(
           bottom: HomeSizes.pagePadding + MediaQuery.paddingOf(context).bottom,
           left: HomeSizes.pagePadding,
           right: HomeSizes.pagePadding,
-          child: BallWeightCard(weight: state.weight),
+          child: state.view == GameView.swing
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: HomeSizes.sectionGap,
+                  children: [
+                    Center(
+                      child: _LaneAim(
+                        angle: state.aimAngle,
+                        ready: state.aimReady,
+                      ),
+                    ),
+                    const SwingView(),
+                  ],
+                )
+              : BallWeightCard(weight: state.weight),
         ),
       ],
+    );
+  }
+}
+
+class _LaneAim extends StatelessWidget {
+  const _LaneAim({required this.angle, required this.ready});
+
+  final double angle;
+  final bool ready;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
+    final degrees = (angle * 180 / pi).round();
+    final direction = degrees == 0
+        ? text.aimCenter
+        : degrees < 0
+        ? text.aimLeft(-degrees)
+        : text.aimRight(degrees);
+    return AimArrow(
+      angle: angle,
+      ready: ready,
+      label: ready ? direction : text.aimCalibrating,
     );
   }
 }

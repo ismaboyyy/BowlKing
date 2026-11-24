@@ -1,12 +1,17 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game/app/app.dart';
 import 'package:game/app/cubits/audio_cubit.dart';
 import 'package:game/app/cubits/locale_cubit.dart';
 import 'package:game/app/l10n/app_localizations.dart';
 import 'package:game/app/pages/game/game_page.dart';
+import 'package:game/app/pages/game/ball_weight_card.dart';
 import 'package:game/app/pages/game/result_view.dart';
 import 'package:game/app/pages/game/swing_view.dart';
 import 'package:game/app/pages/game/throw_animation.dart';
@@ -14,12 +19,13 @@ import 'package:game/app/pages/game/throw_not_detected_view.dart';
 import 'package:game/app/pages/game/throw_setup_view.dart';
 import 'package:game/app/pages/game_over/game_over_page.dart';
 import 'package:game/app/pages/home/home_page.dart';
-import 'package:game/app/pages/no_gyroscope/no_gyroscope_page.dart';
+import 'package:game/app/pages/no_motion_sensor/no_motion_sensor_page.dart';
 import 'package:game/app/pages/splash/splash_cubit.dart';
 import 'package:game/app/pages/splash/splash_page.dart';
 import 'package:game/app/theme/app_sizes.dart';
 import 'package:game/app/widgets/candy_card.dart';
 import 'package:game/app/widgets/lane_view.dart';
+import 'package:game/app/widgets/aim_arrow.dart';
 import 'package:game/app/widgets/bumpers_toggle.dart';
 import 'package:game/app/widgets/option_chip.dart';
 import 'package:game/app/widgets/primary_button.dart';
@@ -30,6 +36,7 @@ import 'package:game/domain/entities/ball_weight.dart';
 import 'package:game/domain/entities/detection_status.dart';
 import 'package:game/domain/entities/game_settings.dart';
 import 'package:game/domain/entities/language.dart';
+import 'package:game/domain/entities/motion_sensor.dart';
 import 'package:game/domain/entities/sound.dart';
 import 'package:game/domain/entities/throw_detection.dart';
 import 'package:game/domain/repositories/audio_repository.dart';
@@ -53,24 +60,33 @@ class FakeHapticsRepository implements HapticsRepository {
 }
 
 class FakeThrowDetectorRepository implements ThrowDetectorRepository {
-  FakeThrowDetectorRepository({this.found = true});
+  FakeThrowDetectorRepository({this.missing = const {}});
 
-  final bool found;
+  final Set<MotionSensor> missing;
   Completer<ThrowDetection> detection = Completer();
+  void Function(double angle)? aimChanged;
 
   @override
-  Future<bool> hasGyroscope() async => found;
+  Future<Set<MotionSensor>> findMissingSensors() async => missing;
 
   @override
-  Future<ThrowDetection> detectThrow() {
+  Future<ThrowDetection> detectThrow({
+    void Function(double angle)? onAim,
+    Future<double?>? confirmedAim,
+  }) {
+    aimChanged = onAim;
     detection = Completer();
     return detection.future;
   }
 
   @override
-  void cancelDetection() => detection.complete(
-    const ThrowDetection(status: DetectionStatus.cancelled),
-  );
+  void cancelDetection() {
+    if (!detection.isCompleted) {
+      detection.complete(
+        const ThrowDetection(status: DetectionStatus.cancelled),
+      );
+    }
+  }
 }
 
 class FakeBumpersRepository implements BumpersRepository {
@@ -151,6 +167,8 @@ class FakeAudioRepository implements AudioRepository {
 const Duration _transition = Duration(milliseconds: 1_000);
 
 void main() {
+  const screenshotDirectory = String.fromEnvironment('PR_SCREENSHOTS');
+  final screenshotBoundary = GlobalKey();
   late FakeAudioRepository audio;
   late FakeThrowDetectorRepository throwDetector;
   late FakeBumpersRepository bumpers;
@@ -159,7 +177,7 @@ void main() {
   Future<LocaleCubit> pumpApp(
     WidgetTester tester,
     Language language, {
-    bool gyroscopeFound = true,
+    Set<MotionSensor> missingSensors = const {},
     Size size = const Size(390, 844),
     bool? savedBumpers,
   }) async {
@@ -174,17 +192,20 @@ void main() {
     audio = FakeAudioRepository();
     final audioCubit = AudioCubit(audio);
     addTearDown(audioCubit.close);
-    throwDetector = FakeThrowDetectorRepository(found: gyroscopeFound);
+    throwDetector = FakeThrowDetectorRepository(missing: missingSensors);
     bumpers = FakeBumpersRepository()..bumpers = savedBumpers;
     highScore = FakeHighScoreRepository()..score = 128;
     await tester.pumpWidget(
-      App(
-        throwDetector: throwDetector,
-        localeCubit: cubit,
-        audioCubit: audioCubit,
-        highScoreRepository: highScore,
-        hapticsRepository: FakeHapticsRepository(),
-        bumpersRepository: bumpers,
+      RepaintBoundary(
+        key: screenshotBoundary,
+        child: App(
+          throwDetector: throwDetector,
+          localeCubit: cubit,
+          audioCubit: audioCubit,
+          highScoreRepository: highScore,
+          hapticsRepository: FakeHapticsRepository(),
+          bumpersRepository: bumpers,
+        ),
       ),
     );
     await tester.pump();
@@ -238,13 +259,22 @@ void main() {
       expect(find.byType(SplashPage), findsNothing);
     });
 
-    testWidgets('goes to No gyroscope without one', (tester) async {
-      await pumpApp(tester, Language.en, gyroscopeFound: false);
+    testWidgets('goes to No motion sensor without an accelerometer', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        Language.en,
+        missingSensors: {MotionSensor.accelerometer},
+      );
       await finishSplash(tester);
 
-      expect(find.byType(NoGyroscopePage), findsOneWidget);
+      final page = tester.widget<NoMotionSensorPage>(
+        find.byType(NoMotionSensorPage),
+      );
+      expect(page.missing, {MotionSensor.accelerometer});
       expect(find.byType(SplashPage), findsNothing);
-      expect(audio.played, [Sound.splash, Sound.noGyroscope]);
+      expect(audio.played, [Sound.splash, Sound.noMotionSensor]);
     });
 
     testWidgets('plays the jingle when the logo appears', (tester) async {
@@ -337,6 +367,135 @@ void main() {
     await tester.tap(find.byType(PrimaryButton));
     await tester.pump();
     await tester.pump(_transition);
+  }
+
+  void registerScreenshotTest() {
+    testWidgets('capture PR screenshots', (tester) async {
+      for (final (family, asset) in [
+        ('LuckiestGuy', 'assets/fonts/luckiest-guy-regular.ttf'),
+        ('Fredoka', 'assets/fonts/fredoka-bold.ttf'),
+      ]) {
+        await tester.runAsync(
+          () => (FontLoader(family)..addFont(rootBundle.load(asset))).load(),
+        );
+      }
+      Future<void> capture(String name) async {
+        final boundary =
+            screenshotBoundary.currentContext!.findRenderObject()
+                as RenderRepaintBoundary;
+        await tester.runAsync(() async {
+          final frame = await boundary.toImage(pixelRatio: 2);
+          try {
+            final png = await frame.toByteData(format: ui.ImageByteFormat.png);
+            await Directory(screenshotDirectory).create(recursive: true);
+            await File('$screenshotDirectory/$name.png')
+                .writeAsBytes(png!.buffer.asUint8List());
+          } finally {
+            frame.dispose();
+          }
+        });
+      }
+
+      await pumpHome(tester, Language.en);
+      await startGame(tester);
+      await tester.tap(find.byType(PrimaryButton));
+      await tester.pump();
+      await capture('calibration');
+      const confirmedAngle = 0.25;
+      throwDetector.aimChanged?.call(confirmedAngle);
+      await tester.pump();
+      await capture('aim');
+      await tester.tap(find.byKey(const ValueKey('confirm-aim')));
+      await tester.pump();
+      await capture('aim-confirmed');
+      throwDetector.detection.complete(
+        const ThrowDetection(
+          status: DetectionStatus.detected,
+          speed: 8.5,
+          aimAngle: confirmedAngle,
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 630));
+      await capture('result');
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final language in Language.values) {
+    for (final size in [const Size(320, 568), const Size(390, 844)]) {
+      testWidgets(
+        'live aim fits and disappears after throwing in ${language.name} at ${size.width}',
+        (tester) async {
+          final semantics = tester.ensureSemantics();
+          try {
+            await pumpHome(tester, language, size: size);
+            expect(find.byType(AimArrow), findsNothing);
+            await startGame(tester);
+            expect(tester.takeException(), isNull);
+            final text = AppLocalizations.of(
+              tester.element(find.byType(ThrowSetupView)),
+            );
+            expect(find.text(text.swingGrip), findsOneWidget);
+            expect(find.byType(BallWeightCard), findsOneWidget);
+
+            await tester.tap(find.byType(PrimaryButton).last);
+            await tester.pump();
+            expect(find.byType(SwingView), findsOneWidget);
+            expect(find.byType(ThrowSetupView), findsOneWidget);
+            expect(find.byType(LaneView), findsOneWidget);
+            expect(find.byType(BallWeightCard), findsNothing);
+            expect(tester.takeException(), isNull);
+            throwDetector.aimChanged?.call(-0.3);
+            await tester.pump();
+            final arrow = tester.getRect(find.byType(AimArrow));
+            expect((Offset.zero & size).intersect(arrow), arrow);
+            final lane = tester.getRect(find.byType(LaneView));
+            expect(lane.intersect(arrow), arrow);
+            expect(
+              arrow.bottom,
+              lessThan(tester.getTopLeft(find.byType(SwingView)).dy),
+            );
+            expect(tester.widget<AimArrow>(find.byType(AimArrow)).angle, -0.3);
+            await tester.tap(find.byKey(const ValueKey('confirm-aim')));
+            throwDetector.aimChanged?.call(0.4);
+            await tester.pump();
+            expect(find.text(text.aimLocked), findsOneWidget);
+            expect(tester.widget<AimArrow>(find.byType(AimArrow)).angle, -0.3);
+            throwDetector.detection.complete(
+              const ThrowDetection(
+                status: DetectionStatus.detected,
+                speed: 8.5,
+              ),
+            );
+            await tester.pump();
+            await tester.pump();
+            expect(find.byType(ResultView), findsOneWidget);
+            expect(find.text(text.throwPower), findsOneWidget);
+            final meterRect = tester.getRect(
+              find.byType(LinearProgressIndicator),
+            );
+            expect(meterRect.height, greaterThan(meterRect.width));
+            expect(meterRect.left, greaterThan(size.width / 2));
+            expect(meterRect.center.dy, lessThan(size.height / 2));
+            expect(
+              tester
+                  .widget<LinearProgressIndicator>(
+                    find.byType(LinearProgressIndicator),
+                  )
+                  .value,
+              closeTo(8.5 / 13, 1e-9),
+            );
+            expect(find.byType(AimArrow), findsNothing);
+            await tester.pump(throwDuration + _transition);
+            expect(tester.takeException(), isNull);
+          } finally {
+            semantics.dispose();
+          }
+        },
+      );
+    }
   }
 
   for (final language in Language.values) {
@@ -476,11 +635,15 @@ void main() {
       await tester.tap(find.byType(PrimaryButton));
       await tester.pump();
       final text = AppLocalizations.of(tester.element(find.byType(SwingView)));
-      expect(
-        tester.widget<WaveText>(find.byType(WaveText)).text,
-        text.swingTitle,
-      );
-      expect(find.text(text.swingMessage), findsWidgets);
+      expect(find.text(text.aimCalibrating), findsWidgets);
+      expect(tester.widget<AimArrow>(find.byType(AimArrow)).ready, isFalse);
+      throwDetector.aimChanged?.call(0.3);
+      await tester.pump();
+      expect(find.text(text.aimReady), findsWidgets);
+      expect(tester.widget<AimArrow>(find.byType(AimArrow)).angle, 0.3);
+      expect(tester.widget<AimArrow>(find.byType(AimArrow)).ready, isTrue);
+      expect(find.text(text.aimInstructions), findsOneWidget);
+      expect(find.widgetWithText(SecondaryButton, text.cancel), findsWidgets);
       expect(tester.takeException(), isNull);
       audio.played.clear();
 
@@ -599,7 +762,7 @@ void main() {
     expect(find.byType(ThrowSetupView), findsOneWidget);
   });
 
-  testWidgets('a lost gyroscope during Swing shows No gyroscope', (
+  testWidgets('a lost gyroscope during Swing shows No motion sensor', (
     tester,
   ) async {
     await pumpHome(tester, Language.en);
@@ -609,13 +772,16 @@ void main() {
     audio.played.clear();
 
     throwDetector.detection.completeError(
-      const GyroscopeUnavailableException(),
+      const MotionSensorUnavailableException({MotionSensor.gyroscope}),
     );
     await tester.pump();
     await tester.pump(_transition);
 
-    expect(audio.played, [Sound.noGyroscope]);
-    expect(find.byType(NoGyroscopePage), findsOneWidget);
+    expect(audio.played, [Sound.noMotionSensor]);
+    final page = tester.widget<NoMotionSensorPage>(
+      find.byType(NoMotionSensorPage),
+    );
+    expect(page.missing, {MotionSensor.gyroscope});
     expect(find.byType(GamePage), findsNothing);
   });
 
@@ -737,4 +903,6 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  if (screenshotDirectory.isNotEmpty) registerScreenshotTest();
 }

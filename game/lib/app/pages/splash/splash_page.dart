@@ -8,7 +8,7 @@ import 'package:game/app/cubits/audio_cubit.dart';
 import 'package:game/app/cubits/locale_cubit.dart';
 import 'package:game/app/pages/home/home_cubit.dart';
 import 'package:game/app/pages/home/home_page.dart';
-import 'package:game/app/pages/no_gyroscope/no_gyroscope_page.dart';
+import 'package:game/app/pages/no_motion_sensor/no_motion_sensor_page.dart';
 import 'package:game/app/pages/splash/splash_cubit.dart';
 import 'package:game/app/pages/splash/splash_state.dart';
 import 'package:game/app/theme/app_colors.dart';
@@ -109,11 +109,13 @@ class SplashPage extends StatelessWidget {
         )..load(),
         child: const HomePage(),
       ),
-      SplashNoGyroscope() => const NoGyroscopePage(),
+      SplashNoMotionSensor(:final missing) => NoMotionSensorPage(
+        missing: missing,
+      ),
     };
     if (next == null) return;
-    if (state is SplashNoGyroscope) {
-      context.read<AudioCubit>().play(Sound.noGyroscope);
+    if (state is SplashNoMotionSensor) {
+      context.read<AudioCubit>().play(Sound.noMotionSensor);
     }
     Navigator.of(context).pushAndRemoveUntil(FadeRoute(next), (_) => false);
   }

@@ -1,7 +1,16 @@
 import 'package:game/app/theme/home_sizes.dart';
+import 'package:flutter/painting.dart';
 
 abstract final class GameSizes {
   static const double laneGap = 20;
+  static const Size liveAimSize = Size(54, 78);
+  static const double powerBarLength = 160;
+  static const double powerBarThickness = 12;
+  static const Alignment powerBarAlignment = Alignment(1, -0.45);
+  static const double liveAimNeck = 0.48;
+  static const double liveAimTail = 0.12;
+  static const double liveAimOutline = 3;
+  static const double aimPendingOpacity = 0.4;
   static const double scorecardPadding = 6;
   static const double cellWidth = 29;
   // Room for the bonus ball marks of the last frame.
@@ -21,8 +30,6 @@ abstract final class GameSizes {
   static const double ballDot = 18;
   static const double weightInfoSize = 16;
   static const double dimOpacity = 0.6;
-  static const double ringDiameter = 240;
-  static const double ringStroke = 6;
   static const double tipBadge = 34;
 
   /// The digits of the title font sit high, this brings them to the middle.

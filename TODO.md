@@ -15,24 +15,19 @@ Questions and open points to go over with the team.
 
 ## To decide
 
-- Should we also use the accelerometer, on top of the gyroscope? Let's decide once the first version of the game is playable.
-- Should we add a power bar that shows the "energy" of the throw? Not in `docs/specs.md` or the screenshots. Live on Swing, or on Result? It would need `speed` as a 0 to 1 strength (see Detection).
 - Failures that do not block the player are caught with `catch (_)`, which also hides real bugs (a `TypeError`, for example). Switch to `on Exception catch (_)` everywhere in one small PR, or keep it. Files: `audio_cubit.dart`, `locale_cubit.dart`, `home_cubit.dart` (also its `catchError`), `splash_cubit.dart` (`catchError`), `throw_detector_repository_impl.dart`, `resolve_locale.dart`, `play_throw.dart`.
 - In `play_throw.dart`, move the vibration step into a private `_vibrate(status)` so `call` reads detect, vibrate, simulate.
 
 ### Throw rule: test it on the phones
 
+- Check that confirming the arrow preserves the selected direction through the swing on a real phone.
+
 The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/gameplay.md`), so we can feel it.
 
 - Everyone tests the gameplay on their phone: does it feel fair, do skill and luck balance? Then we confirm the rule or change it.
-- The ball always aims at the middle, so a second ball can hardly reach pins left on one side (a 7 or a 10 alone). Aim the next ball at the standing pins instead?
+- Test aiming at isolated side pins with both hands, and compare arrow direction with the resulting trajectory.
 - Gutters and bumpers: with bumpers on, the ball stays on the lane and never ends in a gutter. With bumpers off, a drift past the lane edge is a gutter and knocks nothing. Is that the rule we want? The lane has no gutter drawn, so the ball just rolls off the edge: draw one?
-- Tune the drafts (named constants in `throw_result.dart`):
-  - Good speed 7 to 10 rad/s, full penalty 3 rad/s outside.
-  - Wobble clean under 20°, wobbly over 45°. Never measured on a phone.
-  - Drift from 1/8 to 1/2 of the lane, the worse of speed and wobble decides. Average them instead?
-  - Weight: drift × 1.2 / 1 / 0.8, hit reach 0.5 / 0.6 / 0.7 pin spacing, chain chance 0.4 / 0.55 / 0.7.
-- Detection stops at the first reading that makes a throw, so speed and wobble only cover the start of the forward swing. Wait for the peak?
+- Check the wider aim range near the gutters on a phone, with bumpers on and off.
 - Follow-through (forward angle against back angle) is left out. Add it if throws feel too alike.
 
 ### Curve (decided: no curve for now)
@@ -68,17 +63,20 @@ The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/ga
 
 ### Detection
 
+- Reproduce the reported need for two gestures on iPhone; compare calibration timing and the first backswing and forward peaks before changing thresholds.
 - From which speed (rad/s) does a swing count as a throw?
 - How long does Swing wait for a throw before "not detected"?
 - How long can the gyroscope stay silent before we call it missing (on the splash and on Swing)?
 - What should `ThrowDetection.speed` be? Right now it's the peak forward turn rate around the swing axis, in rad/s. Other options: a 0 to 1 strength scaled between the threshold and a max speed, or the average rate over the swing.
-- `detectThrow` stops at the first reading that makes the swing a throw, so `speed` can be lower than the real peak. Should it wait until the rate starts to fall?
+- Test `peakSettleWindow` and `peakCaptureWindow` on iPhone and Android: compare measured speed and response delay on soft, strong and uneven swings.
+- Compare a minimum gesture duration and a minimum rotation angle to reject brief spikes without rejecting soft throws.
+- Replay recorded throws and ordinary phone movements in tests before tuning detection thresholds.
 - What I saw on the debug page, on an iPhone 12. The gyroscope only sees how the phone turns, not where it moves, so the throw axis depends on the grip.
   - Screen facing the leg: the throw shows on z. Backswing around +5 rad/s, then a forward swing of -9 to -11 rad/s, 650 to 800 ms later.
   - Screen up: the throw moves to x.
   - A tilt to flat turns mostly around y. A sideways swing turns mostly around x.
   - Peak speed is about 9 to 11 rad/s in every case, so speed alone can't tell a throw apart.
-- The rule in `evaluateSwing` today works with any grip and either hand, so players get no grip instructions.
+- Check relative heading with upright, tilted and screen-up starting grips on iPhone and Android.
   - The swing axis comes from the backswing (the summed direction of its readings), so a fast wrist turn at release isn't mistaken for the swing. A move that no throw follows is skipped.
   - A throw needs a backswing of at least 3 rad/s around that axis, then a stronger turn the other way, at least 5 rad/s.
   - Both have to happen within 1,200 ms.
@@ -112,11 +110,13 @@ The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/ga
 
 ## To check
 
-- Fairphone 6 startup: the first launch while locked and a foreground retry showed No gyroscope. Another cold launch reached Home with the real sensor. Android lists the gyroscope and sensor privacy is disabled. Check whether the first reading misses the startup timeout in debug mode before changing detection.
+- Fairphone 6 startup: the first launch while locked and a foreground retry showed No motion sensor. Another cold launch reached Home with the real sensor. Android lists the gyroscope and sensor privacy is disabled. Check whether the first reading misses the startup timeout in debug mode before changing detection.
 - Android taps now use a short vibration independent of the touch feedback setting, at Jean-Nicolas's request. The draft duration and amplitude are named in `vibration_data_source.dart`; check the feel on the Fairphone against the native iOS tick.
 - Matching tap strength: the Fairphone reports no amplitude control and plays the requested tap at default strength. At Jean-Nicolas's request, I halved the Android tap duration to soften it toward the native iOS tick. Compare the feel on both phones; identical physical intensity cannot be guaranteed.
 - Before coding: the record pattern syntax for `ThrowOutcome` (`case (status: ..., result: final result?)`) in the current Dart docs.
 - On a real Android phone: what `sensors_plus` does when the sensor dies without an error. Tune the no-reading window there.
+- iOS motion permission: `sensors_plus` docs say `NSMotionUsageDescription` is needed in `Info.plist` since 6.0.0, ours has none. Check on the iPhone that the sensors still work, and whether the key is needed for accelerometer and gyroscope only.
+- Axes and units: `sensors_plus` does not document if Android and iOS share the same axis signs and rad/s. Throw aim uses gravity and gyroscope on both, so test an aim and a swing on iPhone and Android side by side.
 
 ## Other stuff
 
@@ -125,11 +125,11 @@ The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/ga
 - `OutlinedText` sizes are drafts picked by eye (`docs/design/design.md` has no value): hero outline 6, button outline 2, shadow 4 below (`AppSizes`). Compare with the screenshots once a screen uses them, then write the values in `docs/design/design.md`.
 - The iPad is locked to portrait too. Without `UIRequiresFullScreen`, App Store validation may ask for every iPad orientation. Only matters if we ship on iPad.
 
-### Splash and No gyroscope
+### Splash and No motion sensor
 
-- Audio is wired: the jingle starts when the splash logo appears, then `background.mp3` loops and pauses in the background. No gyroscope plays its sound, and Home plays the chip and button sounds. The throw, Result, Swing and Game over sounds wait for their screens (`Sound` already has them). The jingle lasts 2,088 ms and I made the logo stay 2,300 ms, so it leaves just after the jingle ends. To check on a real phone: the silent switch mutes everything.
+- Audio is wired: the jingle starts when the splash logo appears, then `background.mp3` loops and pauses in the background. No motion sensor plays its sound, and Home plays the chip and button sounds. The throw, Result, Swing and Game over sounds wait for their screens (`Sound` already has them). The jingle lasts 2,088 ms and I made the logo stay 2,300 ms, so it leaves just after the jingle ends. To check on a real phone: the silent switch mutes everything.
 - Volumes: the effects are at 0.4 and the music at 1, picked by ear on the simulator (`soundVolume` and `musicVolume`, from 0 to 1). We need to tune them together on a real phone.
-- The No gyroscope animation plays once and holds on the stamped frame (Justin's call). The reference loops and fades the stamp out, for review only.
+- The No motion sensor animation plays once and holds on the stamped frame (Justin's call). The reference loops and fades the stamp out, for review only.
 - Idle animation after the stamp lands: Justin asked for it, beyond the reference.
   - The stamp pulses 1 to 1.06 every 1,600 ms.
   - The phone sways ±6° every 3,200 ms from upright, starting 1,000 ms after the stamp lands.
@@ -140,20 +140,20 @@ The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/ga
   - `CandyCard(moving: true)` slides its stripes one pair every 2,000 ms.
   - `WaveText` draws each letter alone, so the font's kerning is lost.
   - Open: `WaveText` on the Game over title too? Swing and Throw not detected have it. Which cards move? Once decided, describe it in `docs/design/design.md` (and `GlowBackground`) and add the motion to the animation reference. Tune the draft values on the phone.
-- Draft sizes picked by eye from the screenshots, in `AppSizes`: title outline 3, card stripe width 6, card padding 20, card shadow 6 below, gaps 16 and 32, splash logo width 260, phone icon 76 × 140. The phone drawing, the ghost rings and the stamp sizes are named constants in `no_gyroscope_page.dart`. Compare on the phone, then write the design ones in `docs/design/design.md`.
+- Draft sizes picked by eye from the screenshots, in `AppSizes`: title outline 3, card stripe width 6, card padding 20, card shadow 6 below, gaps 16 and 32, splash logo width 260, phone icon 76 × 140. The phone drawing, the ghost rings and the stamp sizes are named constants in `no_motion_sensor_page.dart`. Compare on the phone, then write the design ones in `docs/design/design.md`.
 - `CandyCard` shadow is ink at 25% opacity so it reads as a darker shade on any background. Confirm against Home and Game over once they exist.
-- `GlowBackground`: top of the gradient halfway from `teal500` to `teal700`, glow in the middle of the screen on every page. The No gyroscope and Throw not detected screenshots show it higher (about 40%): update them, or check on the phone that it still reads well.
+- `GlowBackground`: top of the gradient halfway from `teal500` to `teal700`, glow in the middle of the screen on every page. The No motion sensor and Throw not detected screenshots show it higher (about 40%): update them, or check on the phone that it still reads well.
 - `FakeThrowDetectorRepository` draft values: a fake swing ends after 1,000 ms at 9 rad/s (`fakeSwingTime`, `fakeSwingSpeed`). Tune when Swing is built.
-- Splash to Home or No gyroscope fades in 500 ms (Justin's call, replaces the default slide). Draft duration.
+- Splash to Home or No motion sensor fades in 500 ms (Justin's call, replaces the default slide). Draft duration.
 - `body` is 20 (Justin's call after trying it), same as `heading`. Check on Throw setup that body text and headings still read as different.
-- Tried and removed (Justin's call): tilting the No gyroscope title (4° left, 2° right, 1° right). It looked bad, titles stay straight.
+- Tried and removed (Justin's call): tilting the No motion sensor title (4° left, 2° right, 1° right). It looked bad, titles stay straight.
 - The splash logo exit plays the reveal backward (Justin asked), instead of the reference's fade with a slight zoom. After a look on the phone: 500 ms of black first, the reveal takes 440 ms (was 280 ms), the logo holds 600 ms. Total 2,460 ms (was 2,000 ms, the jingle is 2,090 ms).
 - The native launch screen stays plain black (Justin confirmed). Android 12+ shows the app icon on it anyway, and we accept that.
-- Vibration on No gyroscope: Justin asked, for a later version, not implemented.
-  - My recommendation: none. Vibrations mean throw feedback (one buzz detected, two not detected), the player is looking at the screen here, and `no-gyroscope.mp3` already marks the moment.
+- Vibration on No motion sensor: Justin asked, for a later version, not implemented.
+  - My recommendation: none. Vibrations mean throw feedback (one buzz detected, two not detected), the player is looking at the screen here, and `no-motion-sensor.mp3` already marks the moment.
   - If we want it: one short sharp tap when the stamp lands, never two pulses (that reads as "throw not detected"). Cost: a `HapticsRepository` method, `docs/specs.md` and `docs/design/design.md` (Touch feedback), a test.
 - The splash screenshot hides the status bar but the app shows it (white on black). Hide it on the splash only, or keep it?
-- No gyroscope no longer scrolls on small phones. When the content is taller than the screen (iPhone SE, large text), the whole page scales down. Check on a real SE that the message is still easy to read.
+- No motion sensor no longer scrolls on small phones. When the content is taller than the screen (iPhone SE, large text), the whole page scales down. Check on a real SE that the message is still easy to read.
 - `flutter_native_splash:create` re-indents `Info.plist` and `AndroidManifest.xml` and removes `android:screenOrientation="portrait"`. I restored both files to their committed versions, since the generator changed nothing they need. Do the same each time the generator runs.
 
 ## Local Android setup
@@ -181,8 +181,8 @@ The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/ga
 
 ## Throw setup screen
 
+- Check the grip instruction on a small real phone and update the Throw setup reference screenshot.
 - Check the French: `Lancer`, `Poids de la boule`, `Légère`, `Moyenne`, `Lourde`, `Lance !`, `Accueil`, `Quitter la partie ?`, `Ton score sera perdu.`, `Continuer`.
-- Check the weight lines in both languages. They assume a heavier ball drifts less and knocks more pins: update them if the throw rule changes.
 - Try the quit dialog on the phone once Result can throw a ball.
 - Check the 10 scorecard cells stay readable on a narrow Android (they shrink below about 370 wide).
 - Tune on the phone: lane size, cells, ball dot, weight text size, dialog dimming (`game_sizes.dart`).
@@ -191,11 +191,11 @@ The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/ga
 
 ## Swing screen
 
-- Check the French of `swingTitle`, `swingMessage` and `cancel` in `app_fr.arb`.
-- Draft sizes picked by eye from the screenshot (`GameSizes`): ring diameter 240, ring stroke 6, message outline 2. Tune on the phone.
-- The screenshot phone has a shadow under it, the drawn phone has none (same drawing as No gyroscope). Add it to both, or leave it?
-- The two rings look different in the screenshot (one pale and thick, one white and thin). I drew both the same, fading as they grow, as in `animations.css`.
-- On a real phone: one buzz on a detected throw, two on a missed one, a gyroscope lost mid-swing shows No gyroscope, the swing-start sound with the silent switch.
+- Check the French of `swingGrip`, `aimCalibrating`, `aimReady`, `aimLeft`, `aimRight`, `swingMessage` and `cancel`.
+- Test calibration when the phone moves too early; compare heading drift and aiming range with gentle and strong throws.
+- Check whether fast aiming rotations trigger a throw before the arm swing.
+- Check the lane arrow placement and power bar scale on iPhone and Android.
+- On a real phone: one buzz on a detected throw, two on a missed one, a gyroscope lost mid-swing shows No motion sensor, the swing-start sound with the silent switch.
 - The buzzes failed on iOS (Core Haptics error -4823, a 0 ms buzz), fixed by sending intensities with the pattern. The error is gone from the iPhone logs. Still to feel on the iPhone, and to check on Android that the buzzes still work.
 - After the last ball, Final score leads to an empty placeholder until Game over exists.
 
