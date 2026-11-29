@@ -16,6 +16,7 @@ class _FakeThrowDetectorRepository implements ThrowDetectorRepository {
   _FakeThrowDetectorRepository(this.detection);
 
   final Future<ThrowDetection> Function() detection;
+  void Function(double speed)? speedChanged;
 
   @override
   Future<Set<MotionSensor>> findMissingSensors() async => {};
@@ -23,8 +24,12 @@ class _FakeThrowDetectorRepository implements ThrowDetectorRepository {
   @override
   Future<ThrowDetection> detectThrow({
     void Function(double angle)? onAim,
+    void Function(double speed)? onSpeed,
     Future<double?>? confirmedAim,
-  }) => detection();
+  }) {
+    speedChanged = onSpeed;
+    return detection();
+  }
 
   @override
   void cancelDetection() {}
@@ -50,6 +55,9 @@ class _FakeHapticsRepository implements HapticsRepository {
     if (fails) throw Exception('no vibrator');
     buzzes.add('reject');
   }
+
+  @override
+  Future<void> hitPins() async {}
 }
 
 const ThrowDetection _detected = ThrowDetection(
@@ -87,6 +95,21 @@ void main() {
         ),
       );
       expect(haptics.buzzes, ['confirm']);
+    });
+
+    test('passes the live speed from the detector on', () async {
+      final detector = _FakeThrowDetectorRepository(() async => _detected);
+      final speeds = <double>[];
+
+      await PlayThrow(detector, _FakeHapticsRepository())(
+        weight: BallWeight.heavy,
+        standing: PinLayout(10).spots,
+        bumpers: true,
+        onSpeed: speeds.add,
+      );
+      detector.speedChanged?.call(4);
+
+      expect(speeds, [4]);
     });
 
     test('buzzes twice when the throw is not detected', () async {

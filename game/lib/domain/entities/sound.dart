@@ -5,7 +5,7 @@ enum Sound {
   pinHit,
   strike,
   spare,
-  gutter,
+  noPins,
   throwNotDetected,
   noMotionSensor,
   gameOver,

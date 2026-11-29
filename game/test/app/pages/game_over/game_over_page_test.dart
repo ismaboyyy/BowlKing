@@ -54,6 +54,8 @@ class _HapticsRepository implements HapticsRepository {
   Future<void> confirmThrow() async {}
   @override
   Future<void> rejectThrow() async {}
+  @override
+  Future<void> hitPins() async {}
 }
 
 GameResult _result() {

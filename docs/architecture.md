@@ -47,11 +47,12 @@ This file details the game's architecture.
 - The rules are in `docs/gameplay.md`. `GameCubit` is the only place that computes the score.
 - `PlayThrow` waits for the throw, vibrates (one buzz if detected, two if not), then picks the pins that fall.
 - Cancel on Swing, or leaving the app during Swing, goes back to Throw setup and counts nothing.
+- Once the aim is locked, the detector reports the peak swing speed so far. `GameCubit` turns it into power with the same rule as the throw result.
 
 ### Throw animation
 
 - `ThrowAnimation` draws the ball roll, the pin fall and the hero text on Result. It decides nothing: `GameCubit` gives it the pins and the ball.
-- The Result view plays the sounds from its callbacks, so the sounds stay in time with the animation.
+- The Result view plays the sounds and the pin knock vibration from its callbacks, so they stay in time with the animation.
 - `preview/throw_animation_preview.dart` plays sample throws outside the game: `flutter run -t preview/throw_animation_preview.dart` from `game/`.
 
 ### Touch feedback

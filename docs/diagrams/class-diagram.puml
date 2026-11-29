@@ -67,14 +67,16 @@ package "domain/entities" {
     speed : double (rad/s)
     aimAngle : double (rad, confirmed heading)
     {static} evaluateSwing(readings : List<GyroscopeReading>, isComplete : bool = true) : ThrowDetection
+    {static} liveSpeed(readings : List<GyroscopeReading>) : double (rad/s)
   }
 
   enum BallCall {
     strike
     spare
     gutter
+    miss
     none
-    {static} ofMark(mark : String) : BallCall
+    {static} ofMark(mark : String, inGutter : bool = false) : BallCall
   }
 
   enum DetectionStatus {
@@ -92,6 +94,8 @@ package "domain/entities" {
     ballLine : (start, end) {0 to 1 across the lane}
     knockedPins : Set<int>
     power : double {0 to 1}
+    isGutter : bool
+    {static} powerOf(speed : double, weight : BallWeight) : double
     {static} simulateThrow(detection : ThrowDetection, weight : BallWeight, standing : List<PinSpot>, bumpers : bool, random : Random) : ThrowResult
   }
 
@@ -113,7 +117,7 @@ package "domain/entities" {
     pinHit
     strike
     spare
-    gutter
+    noPins
     throwNotDetected
     noMotionSensor
     gameOver
@@ -147,7 +151,7 @@ package "domain/usecases" {
 package "domain/repositories (abstract)" {
   interface ThrowDetectorRepository {
     findMissingSensors() : Future<Set<MotionSensor>>
-    detectThrow(onAim : Function(double)?, confirmedAim : Future<double?>?) : Future<ThrowDetection>
+    detectThrow(onAim : Function(double)?, onSpeed : Function(double)?, confirmedAim : Future<double?>?) : Future<ThrowDetection>
     cancelDetection() : void
   }
 
@@ -159,6 +163,7 @@ package "domain/repositories (abstract)" {
     tap() : Future<void>
     confirmThrow() : Future<void>
     rejectThrow() : Future<void>
+    hitPins() : Future<void>
   }
 
   interface AudioRepository {
