@@ -53,7 +53,7 @@ This file details the game's architecture.
 
 - `ThrowAnimation` draws the ball roll, the pin fall and the hero text on Result. It decides nothing: `GameCubit` gives it the pins and the ball.
 - The Result view plays the sounds and the pin knock vibration from its callbacks, so they stay in time with the animation.
-- `preview/throw_animation_preview.dart` plays sample throws outside the game: `flutter run -t preview/throw_animation_preview.dart` from `game/`.
+- `preview/` shows the throw animation, Game over and No motion sensor outside the game: `flutter run -t preview/<name>_preview.dart` from `game/`.
 
 ### Touch feedback
 
@@ -126,7 +126,7 @@ MA_AdMoApp/
 └── game/
     ├── assets/                     # fonts (with their licenses), images, sound effects and music
     ├── test/                       # mirrors lib/
-    ├── preview/                    # throw animation preview, run with flutter run -t, not shipped
+    ├── preview/                    # screen previews, run with flutter run -t, not shipped
     └── lib/
         ├── main.dart               # wiring only: data sources, repositories, cubits, app
         ├── app/                    # presentation layer

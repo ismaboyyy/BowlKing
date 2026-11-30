@@ -136,7 +136,7 @@ package "domain/entities" {
 
 package "domain/usecases" {
   class PlayThrow {
-    call(weight : BallWeight, standing : List<PinSpot>, bumpers : bool, onAim : Function(double)?, confirmedAim : Future<double?>?) : Future<ThrowOutcome>
+    call(weight : BallWeight, standing : List<PinSpot>, bumpers : bool, onAim : Function(double)?, onSpeed : Function(double)?, confirmedAim : Future<double?>?) : Future<ThrowOutcome>
   }
 
   class SaveHighScore {

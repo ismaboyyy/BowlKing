@@ -80,6 +80,7 @@ package "data layer" as dataLayer {
 
 Main --> App
 Main --> LocaleCubit
+Main --> AudioCubit
 Main --> dataLayer
 
 SplashPage --> SplashCubit : calls
@@ -96,7 +97,7 @@ GameOverCubit -right-> GameOverState : emits
 GameOverPage --> GameOverState : reads
 App --> LocaleCubit
 App --> AudioCubit
-app --> HapticsRepository : tap feedback
+app --> HapticsRepository : tap feedback,\npin knock
 
 AudioCubit --> AudioRepository
 SplashCubit --> ThrowDetectorRepository
@@ -131,6 +132,7 @@ BumpersRepositoryImpl --> PreferencesDataSource
 AudioRepositoryImpl --> AudioDataSource
 ThrowDetectorRepositoryImpl --> MotionDataSource
 ThrowDetectorRepositoryImpl --> Entities
+FakeThrowDetectorRepository --> ThrowDetectorRepository : checks the other sensors
 HapticsRepositoryImpl --> VibrationDataSource
 DeviceLocaleRepositoryImpl --> SystemLocaleDataSource
 
