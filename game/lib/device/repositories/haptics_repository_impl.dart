@@ -17,7 +17,7 @@ class HapticsRepositoryImpl implements HapticsRepository {
   Future<void> tap() async {
     try {
       await _dataSource.tap();
-    } catch (_) {
+    } on Exception {
       // Touch feedback must never block a control.
     }
   }
@@ -38,7 +38,7 @@ class HapticsRepositoryImpl implements HapticsRepository {
   Future<void> hitPins() async {
     try {
       await _dataSource.vibrate([0, knockLength.inMilliseconds]);
-    } catch (_) {
+    } on Exception {
       // The result must show even when the phone cannot vibrate.
     }
   }
