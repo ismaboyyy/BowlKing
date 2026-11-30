@@ -15,7 +15,7 @@ Tasks and open points to go over with the team. Tick the box when an item is don
 
 ## To decide
 
-- [x] Failures that do not block the player are caught with `catch (_)`, which also hides real bugs (a `TypeError`, for example). Switch to `on Exception catch (_)` everywhere in one small PR, or keep it. Files: `audio_cubit.dart`, `locale_cubit.dart`, `home_cubit.dart` (also its `catchError`), `splash_cubit.dart` (`catchError`), `throw_detector_repository_impl.dart`, `resolve_locale.dart`, `play_throw.dart`. Done, except `throw_detector_repository_impl.dart`, where `catch (_)` stays on purpose (an empty sensor stream throws a `StateError`), and `haptics_repository_impl.dart`, left for `feat/throw-feedback` to avoid a conflict.
+- [x] Failures that do not block the player are caught with `catch (_)`, which also hides real bugs (a `TypeError`, for example). Switch to `on Exception catch (_)` everywhere in one small PR, or keep it. Files: `audio_cubit.dart`, `locale_cubit.dart`, `home_cubit.dart` (also its `catchError`), `splash_cubit.dart` (`catchError`), `throw_detector_repository_impl.dart`, `resolve_locale.dart`, `play_throw.dart`. Done, except `throw_detector_repository_impl.dart`, where `catch (_)` stays on purpose (an empty sensor stream throws a `StateError`). `haptics_repository_impl.dart` is switched too.
 - [x] In `play_throw.dart`, move the vibration step into a private `_vibrate(status)` so `call` reads detect, vibrate, simulate.
 - [ ] Add a visible calibration phase before the swing (hold still, then throw)? Today calibration runs at Swing start and the player only sees `aimCalibrating`. Would it make aim and detection more reliable, or just add a step?
 
@@ -111,10 +111,10 @@ The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/ga
 
 ## To check
 
-- [ ] The pin knock vibration (100 ms, full strength) next to the throw buzz (200 ms): does it read as an impact and not as a second buzz? Try on the iPhone and the Fairphone.
-- [ ] MISS! has the same look as GUTTER!, and `no-pins.mp3` plays for both. Another look or sound for MISS!?
+- [x] The pin knock vibration (100 ms, full strength) next to the throw buzz (200 ms): does it read as an impact and not as a second buzz? Try on the iPhone and the Fairphone. It works.
+- [x] MISS! has the same look as GUTTER!, and `no-pins.mp3` plays for both. Another look or sound for MISS!? Good as it is.
 - [ ] Throw strength bar on a real swing: the bar only moves once the swing counts as a throw, so it starts at about half and glides. Check the feel on both phones, with each ball weight. On Result it fills from empty over a short time: too slow or too fast?
-- [ ] The Swing, aim confirmed and Result screenshots in `docs/design/screens/` no longer match the strength bar, and there is none for MISS!. Replace them?
+- [x] The Swing, aim confirmed and Result screenshots in `docs/design/screens/` no longer match the strength bar, and there is none for MISS!. Replace them? Not needed, the screenshots stay as they are.
 - [x] Fairphone 6 startup: the first launch while locked and a foreground retry showed No motion sensor. Another cold launch reached Home with the real sensor. Android lists the gyroscope and sensor privacy is disabled. Check whether the first reading misses the startup timeout in debug mode before changing detection.
 - [x] Android taps now use a short vibration independent of the touch feedback setting, at Jean-Nicolas's request. The draft duration and amplitude are named in `vibration_data_source.dart`; check the feel on the Fairphone against the native iOS tick.
 - [x] Matching tap strength: the Fairphone reports no amplitude control and plays the requested tap at default strength. At Jean-Nicolas's request, I halved the Android tap duration to soften it toward the native iOS tick. Compare the feel on both phones; identical physical intensity cannot be guaranteed.
@@ -140,7 +140,7 @@ The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/ga
   - [ ] Comment quality: delete comments the code makes clear, check the section labels and the `TODO`s in `lib` and `test`.
   - [ ] Write user tests: have people outside the team play it on their phones and note what confuses them.
   - [ ] Documentation: `docs/`, `README.md` and `CONTRIBUTING.md` match what the app does now.
-  - [ ] Coherence between architecture and code: `docs/architecture.md` and the diagrams against the real layers, Cubits and repositories.
+  - [x] Coherence between architecture and code: `docs/architecture.md` and the diagrams against the real layers, Cubits and repositories.
 - [x] The iPad is locked to portrait too. Without `UIRequiresFullScreen`, App Store validation may ask for every iPad orientation. Only matters if we ship on iPad.
 
 ### Splash and No motion sensor
@@ -160,7 +160,7 @@ The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/ga
   - Open: `WaveText` on the Game over title too? Swing and Throw not detected have it. Which cards move? Once decided, describe it in `docs/design/design.md` (and `GlowBackground`) and add the motion to the animation reference. Tune the draft values on the phone.
 - [x] Draft sizes picked by eye from the screenshots, in `AppSizes`: title outline 3, card stripe width 6, card padding 20, card shadow 6 below, gaps 16 and 32, splash logo width 260, phone icon 76 × 140. The phone drawing, the ghost rings and the stamp sizes are named constants in `no_motion_sensor_page.dart`. Compare on the phone, then write the design ones in `docs/design/design.md`.
 - [x] `CandyCard` shadow is ink at 25% opacity so it reads as a darker shade on any background. Confirm against Home and Game over once they exist.
-- [ ] `GlowBackground`: top of the gradient halfway from `teal500` to `teal700`, glow in the middle of the screen on every page. The No motion sensor and Throw not detected screenshots show it higher (about 40%), they stay as they are. Check on the phone that it still reads well.
+- [x] `GlowBackground`: top of the gradient halfway from `teal500` to `teal700`, glow in the middle of the screen on every page. The No motion sensor and Throw not detected screenshots show it higher (about 40%), they stay as they are. Check on the phone that it still reads well.
 - [x] `FakeThrowDetectorRepository` draft values: a fake swing ends after 1,000 ms at 9 rad/s (`fakeSwingTime`, `fakeSwingSpeed`). Tune when Swing is built.
 - [x] Splash to Home or No motion sensor fades in 500 ms (Justin's call, replaces the default slide). Draft duration.
 - [x] `body` is 20 (Justin's call after trying it), same as `heading`. Check on Throw setup that body text and headings still read as different.
@@ -199,7 +199,7 @@ The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/ga
 
 ## Throw setup screen
 
-- [ ] Check the grip instruction on a small real phone.
+- [x] Check the grip instruction on a small real phone.
 - [x] Check the French: `Lancer`, `Poids de la boule`, `Légère`, `Moyenne`, `Lourde`, `Lance !`, `Accueil`, `Quitter la partie ?`, `Ton score sera perdu.`, `Continuer`.
 - [x] Try the quit dialog on the phone once Result can throw a ball.
 - [x] Check the 10 scorecard cells stay readable on a narrow Android (they shrink below about 370 wide).
