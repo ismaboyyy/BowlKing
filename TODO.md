@@ -94,6 +94,8 @@ The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/ga
     - Track the phone's orientation through the swing.
     - Cost: more code, an architecture change and more tuning.
     - Risk: it rejects good throws if the player turns before swinging.
+  - Tried on an iPhone with a temporary version: reading the direction from how the phone is held at Lock aim was mostly correct. Still to note which swings and grips came out wrong, and to try Android.
+  - Only a clearly backwards swing is rejected. A sideways swing still counts.
 
 ### Bowling animation
 
