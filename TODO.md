@@ -25,12 +25,13 @@ Tasks and open points to go over with the team. Tick the box when an item is don
 
 The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/gameplay.md`), so we can feel it.
 
-- [ ] Everyone tests the gameplay on their phone: does it feel fair, do skill and luck balance? Then we confirm the rule or change it.
-- [ ] Test aiming at isolated side pins with both hands, and compare arrow direction with the resulting trajectory.
+- [x] Everyone tests the gameplay on their phone: does it feel fair, do skill and luck balance? Then we confirm the rule or change it. Moved to the user tests.
+- [x] Test aiming at isolated side pins with both hands, and compare arrow direction with the resulting trajectory. Moved to the user tests.
 - [x] Gutters and bumpers: with bumpers on, the ball stays on the lane and never ends in a gutter. With bumpers off, a drift past the lane edge is a gutter and knocks nothing. Is that the rule we want? The lane has no gutter drawn, so the ball just rolls off the edge: draw one?
-- [ ] Check the wider aim range near the gutters on a phone, with bumpers on and off.
+- [x] Check the wider aim range near the gutters on a phone, with bumpers on and off. Moved to the user tests.
 - [ ] Follow-through (forward angle against back angle) is left out. Add it if throws feel too alike.
-- [ ] Heavy needs a harder swing now: full power at 6, 9 and 12 rad/s (light, medium, heavy), and power scales the chain chance. Try soft and hard swings with each ball on the phones. iPhone 12 forward peaks were 6.3 to 11.4, so heavy rarely gets full power: lower it to 11?
+- [x] Heavy needs a harder swing now: full power at 6, 9 and 12 rad/s (light, medium, heavy), and power scales the chain chance. Try soft and hard swings with each ball on the phones. iPhone 12 forward peaks were 6.3 to 11.4, so heavy rarely gets full power: lower it to 11? Fine as it is, the values stay.
+  - A throw counts from 5 rad/s, so the light ball is always between 83% and 100% power. It was always full on those iPhone 12 peaks.
 - [x] The balance tests in `throw_result_test.dart` only check orderings. Add a spare rate check if the second ball feels off.
 - [x] Check the French of the new `ballLightInfo`, `ballMediumInfo` and `ballHeavyInfo` in `app_fr.arb`.
 
@@ -72,7 +73,7 @@ The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/ga
 - [x] How long does Swing wait for a throw before "not detected"? 5,000 ms (`swingTimeout`).
 - [x] How long can the gyroscope stay silent before we call it missing (on the splash and on Swing)? 3,000 ms at startup (`sensorStartupWindow`), 500 ms during Swing (`readingWindow`).
 - [x] What should `ThrowDetection.speed` be? Kept as the peak forward turn rate. Right now it's the peak forward turn rate around the swing axis, in rad/s. Other options: a 0 to 1 strength scaled between the threshold and a max speed, or the average rate over the swing.
-- [ ] Test `peakSettleWindow` and `peakCaptureWindow` on iPhone and Android: compare measured speed and response delay on soft, strong and uneven swings.
+- [x] Test `peakSettleWindow` and `peakCaptureWindow` on iPhone and Android: compare measured speed and response delay on soft, strong and uneven swings. Dropped: no problem reported. Reopen it if throws feel slow or the speed feels off.
 - [ ] Compare a minimum gesture duration and a minimum rotation angle to reject brief spikes without rejecting soft throws.
 - [ ] Replay recorded throws and ordinary phone movements in tests before tuning detection thresholds.
 - What I saw on the debug page, on an iPhone 12. The gyroscope only sees how the phone turns, not where it moves, so the throw axis depends on the grip.
@@ -80,11 +81,10 @@ The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/ga
   - Screen up: the throw moves to x.
   - A tilt to flat turns mostly around y. A sideways swing turns mostly around x.
   - Peak speed is about 9 to 11 rad/s in every case, so speed alone can't tell a throw apart.
-- [ ] Check relative heading with upright, tilted and screen-up starting grips on iPhone and Android.
+- [x] Check relative heading with upright, tilted and screen-up starting grips on iPhone and Android. Fine as it is.
   - The swing axis comes from the backswing (the summed direction of its readings), so a fast wrist turn at release isn't mistaken for the swing. A move that no throw follows is skipped.
   - A throw needs a backswing of at least 3 rad/s around that axis, then a stronger turn the other way, at least 5 rad/s.
   - Both have to happen within 1,200 ms.
-  - Still to confirm with more throws, other grips and both hands.
   - Why these thresholds, measured on the iPhone 12: backswing peak about 4.5 to 5.5 rad/s, forward peak 6.3 (soft) to 11.4 rad/s, 540 to 800 ms from backswing peak to forward peak.
 - [ ] Justin decided: no backwards check. A sideways or backwards swing counts as a throw, and only a swing with no throw motion before the timeout is "not detected". `docs/specs/specs.md` and `docs/architecture.md` (Throw detection) say so. We still have to tell the team, and talk about the accelerometer: does backwards detection work now, or not? Test a backwards swing on the phones and decide if this choice still stands.
   - The limit: the phone only knows how it turns, not which way the player faces.
@@ -113,13 +113,13 @@ The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/ga
 
 - [x] The pin knock vibration (100 ms, full strength) next to the throw buzz (200 ms): does it read as an impact and not as a second buzz? Try on the iPhone and the Fairphone. It works.
 - [x] MISS! has the same look as GUTTER!, and `no-pins.mp3` plays for both. Another look or sound for MISS!? Good as it is.
-- [ ] Throw strength bar on a real swing: the bar only moves once the swing counts as a throw, so it starts at about half and glides. Check the feel on both phones, with each ball weight. On Result it fills from empty over a short time: too slow or too fast?
+- [x] Throw strength bar on a real swing: the bar only moves once the swing counts as a throw, so it starts at about half and glides. Check the feel on both phones, with each ball weight. On Result it fills from empty over a short time: too slow or too fast? Moved to the user tests.
 - [x] The Swing, aim confirmed and Result screenshots in `docs/design/screens/` no longer match the strength bar, and there is none for MISS!. Replace them? Not needed, the screenshots stay as they are.
 - [x] Fairphone 6 startup: the first launch while locked and a foreground retry showed No motion sensor. Another cold launch reached Home with the real sensor. Android lists the gyroscope and sensor privacy is disabled. Check whether the first reading misses the startup timeout in debug mode before changing detection.
 - [x] Android taps now use a short vibration independent of the touch feedback setting, at Jean-Nicolas's request. The draft duration and amplitude are named in `vibration_data_source.dart`; check the feel on the Fairphone against the native iOS tick.
 - [x] Matching tap strength: the Fairphone reports no amplitude control and plays the requested tap at default strength. At Jean-Nicolas's request, I halved the Android tap duration to soften it toward the native iOS tick. Compare the feel on both phones; identical physical intensity cannot be guaranteed.
 - [x] Before coding: the record pattern syntax for `ThrowOutcome` (`case (status: ..., result: final result?)`) in the current Dart docs.
-- [ ] On a real Android phone: what `sensors_plus` does when the sensor dies without an error. Tune the no-reading window there.
+- [x] On a real Android phone: what `sensors_plus` does when the sensor dies without an error. Tune the no-reading window there. Dropped: a silent gyroscope is already reported missing after `readingWindow`, with a test.
 - [x] iOS motion permission: `sensors_plus` docs say `NSMotionUsageDescription` is needed in `Info.plist` since 6.0.0, ours has none. Check on the iPhone that the sensors still work, and whether the key is needed for accelerometer and gyroscope only.
 - [x] Axes and units: `sensors_plus` does not document if Android and iOS share the same axis signs and rad/s. Throw aim uses gravity and gyroscope on both, so test an aim and a swing on iPhone and Android side by side.
 
@@ -139,6 +139,10 @@ The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/ga
   - [ ] Code quality: layers, naming, file and function sizes, duplicated widgets, `const`.
   - [ ] Comment quality: delete comments the code makes clear, check the section labels and the `TODO`s in `lib` and `test`.
   - [ ] Write user tests: have people outside the team play it on their phones and note what confuses them.
+    - Gameplay: does it feel fair, do skill and luck balance? Then confirm the throw rule or change it.
+    - Aim at isolated side pins with both hands: does the ball follow the arrow?
+    - Aim near the gutters, with bumpers on and off.
+    - Throw strength bar on both phones, with each ball weight. Is the fill on Result too slow or too fast?
   - [ ] Documentation: `docs/`, `README.md` and `CONTRIBUTING.md` match what the app does now.
   - [x] Coherence between architecture and code: `docs/architecture.md` and the diagrams against the real layers, Cubits and repositories.
 - [x] The iPad is locked to portrait too. Without `UIRequiresFullScreen`, App Store validation may ask for every iPad orientation. Only matters if we ship on iPad.
