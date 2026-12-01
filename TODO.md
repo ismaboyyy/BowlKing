@@ -86,9 +86,9 @@ The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/ga
   - A throw needs a backswing of at least 3 rad/s around that axis, then a stronger turn the other way, at least 5 rad/s.
   - Both have to happen within 1,200 ms.
   - Why these thresholds, measured on the iPhone 12: backswing peak about 4.5 to 5.5 rad/s, forward peak 6.3 (soft) to 11.4 rad/s, 540 to 800 ms from backswing peak to forward peak.
-- [ ] Justin decided: no backwards check. A sideways or backwards swing counts as a throw, and only a swing with no throw motion before the timeout is "not detected". `docs/specs/specs.md` and `docs/architecture.md` (Throw detection) say so. We still have to tell the team, and talk about the accelerometer: does backwards detection work now, or not? Test a backwards swing on the phones and decide if this choice still stands.
+- [ ] The specs say a backwards throw is not registered (two buzzes), but the app counts it, and `docs/architecture.md` (Throw detection) says a backwards or sideways swing still counts. Test on the phones if we can tell backwards from forwards, add the check, update that doc and tell the team.
   - The limit: the phone only knows how it turns, not which way the player faces.
-  - The option we didn't take, in case it comes back:
+  - A possible way:
     - Use the accelerometer (already in `sensors_plus`) to find down.
     - Take the facing direction from the screen at Swing start, when the player looks at it.
     - Track the phone's orientation through the swing.

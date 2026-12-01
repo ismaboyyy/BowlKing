@@ -45,7 +45,7 @@ Before throwing, the player holds the phone still in a comfortable grip. An arro
 ### Throw simulation
 Once satisfied with the throw settings, the player taps a "Throw" button, then holds the phone and physically performs a throwing motion. The phone's gyroscope detects this motion and its speed:
 - **One vibration** confirms the throw was registered, and the player can look back at the screen to see an animation of which pins fell.
-- **Two vibrations** indicate the throw was *not* registered (no throw motion before the timeout), and the player must retry.
+- **Two vibrations** indicate the throw was *not* registered (no motion detected, throw performed backwards, etc.), and the player must retry.
 - **One short vibration** on the result screen when the ball hits the pins, only if a pin falls.
 
 ![Wireframe of the throw result screen](images/screen-result.png)
