@@ -24,9 +24,10 @@ Widget _localized(String language, Widget child) => Localizations(
   ),
 );
 
-Widget _title() => Builder(
+Widget _title({Duration delay = _firstWaveDelay}) => Builder(
   builder: (context) => WaveText(
     AppLocalizations.of(context).missingSensorsTitle,
+    delay: delay,
     style: AppTextStyles.title,
     color: AppColors.yellow,
     outlineColor: AppColors.ink,
@@ -90,6 +91,16 @@ void main() {
           final scales = _letterScales(tester);
           expect(scales.first, greaterThan(1));
           expect(scales.last, 1);
+        });
+
+        testWidgets('starts at once with no delay', (tester) async {
+          await tester.pumpWidget(
+            _localized(language, _title(delay: Duration.zero)),
+          );
+          await tester.pump(Duration.zero);
+          await tester.pump(_waveStart);
+
+          expect(_letterScales(tester).first, greaterThan(1));
         });
 
         testWidgets('wraps between words inside a narrow width', (

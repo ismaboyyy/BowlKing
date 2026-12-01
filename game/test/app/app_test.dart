@@ -660,11 +660,30 @@ void main() {
       await tester.tap(find.byType(PrimaryButton));
       await tester.pump();
       final text = AppLocalizations.of(tester.element(find.byType(SwingView)));
+      final title = tester.widget<WaveText>(find.byType(WaveText));
+      expect(title.text, text.aimCalibrationTitle);
+      expect(title.delay, Duration.zero);
+      final semantics = tester.ensureSemantics();
+      expect(
+        tester.getSemantics(find.bySemanticsLabel(text.aimCalibrationTitle)),
+        isSemantics(label: text.aimCalibrationTitle, isLiveRegion: true),
+      );
+      semantics.dispose();
       expect(find.text(text.aimCalibrating), findsWidgets);
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+      expect(find.byKey(const ValueKey('confirm-aim')), findsNothing);
       expect(tester.widget<AimArrow>(find.byType(AimArrow)).ready, isFalse);
+      final arrow = find.descendant(
+        of: find.byType(AimArrow),
+        matching: find.byType(Visibility),
+      );
+      expect(tester.widget<Visibility>(arrow).visible, isFalse);
       throwDetector.aimChanged?.call(0.3);
       await tester.pump();
+      expect(tester.widget<Visibility>(arrow).visible, isTrue);
       expect(find.text(text.aimReady), findsWidgets);
+      expect(find.byKey(const ValueKey('confirm-aim')), findsOneWidget);
+      expect(find.byType(WaveText), findsNothing);
       expect(tester.widget<AimArrow>(find.byType(AimArrow)).angle, 0.3);
       expect(tester.widget<AimArrow>(find.byType(AimArrow)).ready, isTrue);
       expect(find.text(text.aimInstructions), findsOneWidget);
@@ -737,6 +756,10 @@ void main() {
       await startGame(tester);
       await tester.tap(find.byType(PrimaryButton));
       await tester.pump();
+      throwDetector.aimChanged?.call(0.3);
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('confirm-aim')));
+      await tester.pump();
       audio.played.clear();
 
       throwDetector.detection.complete(
@@ -767,6 +790,16 @@ void main() {
 
       expect(audio.played, [Sound.buttonTap, Sound.swingStart]);
       expect(find.byType(SwingView), findsOneWidget);
+      expect(tester.widget<AimArrow>(find.byType(AimArrow)).ready, isFalse);
+      expect(find.byKey(const ValueKey('confirm-aim')), findsNothing);
+
+      throwDetector.aimChanged?.call(-0.2);
+      await tester.pump();
+
+      expect(tester.widget<AimArrow>(find.byType(AimArrow)).angle, -0.2);
+      expect(find.text(text.aimInstructions), findsOneWidget);
+      expect(find.byKey(const ValueKey('confirm-aim')), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   }
 

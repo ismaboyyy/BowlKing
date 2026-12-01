@@ -17,8 +17,11 @@ class AimArrow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     label: label,
-    child: Opacity(
-      opacity: ready ? 1 : GameSizes.aimPendingOpacity,
+    child: Visibility(
+      visible: ready,
+      maintainSize: true,
+      maintainAnimation: true,
+      maintainState: true,
       child: Transform.rotate(
         angle: angle,
         alignment: Alignment.bottomCenter,

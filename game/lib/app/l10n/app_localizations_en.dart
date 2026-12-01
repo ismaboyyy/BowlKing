@@ -139,7 +139,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aimCalibrating => 'Hold your phone still';
 
   @override
-  String get aimReady => 'Choose your aim';
+  String get aimCalibrationTitle => 'Calibrating';
+
+  @override
+  String get aimReady => 'Aim at the lane';
 
   @override
   String get aimInstructions => 'Turn your phone to point the arrow.';

@@ -17,7 +17,8 @@ Tasks and open points to go over with the team. Tick the box when an item is don
 
 - [ ] Failures that do not block the player are caught with `catch (_)`, which also hides real bugs (a `TypeError`, for example). Switch to `on Exception catch (_)` everywhere in one small PR, or keep it. Files: `audio_cubit.dart`, `locale_cubit.dart`, `home_cubit.dart` (also its `catchError`), `splash_cubit.dart` (`catchError`), `throw_detector_repository_impl.dart`, `resolve_locale.dart`, `play_throw.dart`.
 - [ ] In `play_throw.dart`, move the vibration step into a private `_vibrate(status)` so `call` reads detect, vibrate, simulate.
-- [ ] Add a visible calibration phase before the swing (hold still, then throw)? Today calibration runs at Swing start and the player only sees `aimCalibrating`. Would it make aim and detection more reliable, or just add a step?
+- [ ] Check whether the visible calibration step and longer sample window make aiming easier on iPhone and Android.
+  - Calibration now takes 1,500 ms. On a real Android phone, check the readings arrive within `sensorStartupWindow` (3,000 ms), or Swing says the accelerometer is missing.
 
 ### Throw rule: test it on the phones
 
@@ -29,7 +30,7 @@ The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/ga
 - [ ] Test aiming at isolated side pins with both hands, and compare arrow direction with the resulting trajectory.
 - [ ] Gutters and bumpers: with bumpers on, the ball stays on the lane and never ends in a gutter. With bumpers off, a drift past the lane edge is a gutter and knocks nothing. Is that the rule we want? The lane has no gutter drawn, so the ball just rolls off the edge: draw one?
 - [ ] Check the wider aim range near the gutters on a phone, with bumpers on and off.
-- [ ] Follow-through (forward angle against back angle) is left out. Add it if throws feel too alike.
+- [ ] Compare backswing and captured follow-through angles on phones with `--dart-define=TRACE_THROW=true` and the Dart logs; decide whether to use the measurement for power.
 - [ ] Heavy needs a harder swing now: full power at 6, 9 and 12 rad/s (light, medium, heavy), and power scales the chain chance. Try soft and hard swings with each ball on the phones. iPhone 12 forward peaks were 6.3 to 11.4, so heavy rarely gets full power: lower it to 11?
 - [ ] The balance tests in `throw_result_test.dart` only check orderings. Add a spare rate check if the second ball feels off.
 - [ ] Check the French of the new `ballLightInfo`, `ballMediumInfo` and `ballHeavyInfo` in `app_fr.arb`.
@@ -86,7 +87,7 @@ The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/ga
   - Both have to happen within 1,200 ms.
   - Still to confirm with more throws, other grips and both hands.
   - Why these thresholds, measured on the iPhone 12: backswing peak about 4.5 to 5.5 rad/s, forward peak 6.3 (soft) to 11.4 rad/s, 540 to 800 ms from backswing peak to forward peak.
-- [ ] Justin decided: no backwards check. A sideways or backwards swing counts as a throw, and only a swing with no throw motion before the timeout is "not detected". `docs/specs.md` and `docs/architecture.md` (Throw detection) say so. We still have to tell the team.
+- [ ] Try forward, sideways and backwards throws on iPhone and Android, then share the results with the team and confirm whether to keep accepting all directions.
   - The limit: the phone only knows how it turns, not which way the player faces.
   - The option we didn't take, in case it comes back:
     - Use the accelerometer (already in `sensors_plus`) to find down.

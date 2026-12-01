@@ -45,14 +45,12 @@ class GameCubit extends Cubit<GameState> {
     final attempt = ++_attempt;
     final confirmation = Completer<double?>();
     _aimConfirmation = confirmation;
-    final keepsAim = state.view == GameView.notDetected && state.aimConfirmed;
-    if (keepsAim) confirmation.complete(state.aimAngle);
     emit(
       state.copyWith(
         view: GameView.swing,
-        aimAngle: keepsAim ? state.aimAngle : 0,
-        aimReady: keepsAim,
-        aimConfirmed: keepsAim,
+        aimAngle: 0,
+        aimReady: false,
+        aimConfirmed: false,
         power: 0,
       ),
     );
