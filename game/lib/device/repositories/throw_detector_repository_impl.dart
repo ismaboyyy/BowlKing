@@ -82,10 +82,11 @@ class ThrowDetectorRepositoryImpl implements ThrowDetectorRepository {
       if (_detection != detection) return;
       final tracker = aim;
       if (tracker == null) return;
-      final angle = lockedAngle ?? tracker.add(reading);
+      final turned = tracker.add(reading);
+      final angle = lockedAngle ?? turned;
       if (lockedAngle == null) onAim?.call(angle);
       if (!armed || _detection != detection) return;
-      readings.add(reading.withAim(angle));
+      readings.add(reading.withAim(angle, side: tracker.sideRate(reading)));
       final speed = ThrowDetection.liveSpeed(readings);
       if (speed > topSpeed) {
         topSpeed = speed;
@@ -118,6 +119,7 @@ class ThrowDetectorRepositoryImpl implements ThrowDetectorRepository {
           }
         }
         if (_detection != detection) return;
+        aim!.lock();
         armed = true;
         _timer = Timer(
           timeout,

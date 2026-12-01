@@ -19,6 +19,13 @@ const Duration peakSettleWindow = Duration(milliseconds: 80);
 const Duration peakCaptureWindow = Duration(milliseconds: 300);
 const double _peakDropRatio = 0.9;
 
+/// How much of the turn around the forward peak goes backwards in a swing that
+/// does not count.
+const double _backwardsShare = 0.5;
+
+/// Readings on each side of the forward peak that tell its direction.
+const int _peakNeighbors = 2;
+
 const Duration sensorStartupWindow = Duration(milliseconds: 3_000);
 
 /// Longest gap between readings, far above the sampling period.
@@ -44,66 +51,44 @@ class ThrowDetection extends Equatable {
     List<GyroscopeReading> readings, {
     bool isComplete = true,
   }) {
-    var from = 0;
-    while (true) {
-      final swing = _findSwing(readings, from: from);
-      if (swing == null) {
-        return const ThrowDetection(status: DetectionStatus.notDetected);
-      }
-      if (swing.isThrow) {
-        if (!isComplete && !swing.settled) {
-          return const ThrowDetection(status: DetectionStatus.notDetected);
-        }
-        return ThrowDetection(
-          status: DetectionStatus.detected,
-          speed: swing.forwardPeak,
-          aimAngle: swing.aimAngle,
-        );
-      }
-      from = swing.backswingEnd + 1;
+    final swing = _findThrow(readings);
+    if (swing == null || (!isComplete && !swing.settled)) {
+      return const ThrowDetection(status: DetectionStatus.notDetected);
     }
+    return ThrowDetection(
+      status: DetectionStatus.detected,
+      speed: swing.forwardPeak,
+      aimAngle: swing.aimAngle,
+    );
   }
 
   /// The forward peak so far of the swing [evaluateSwing] counts as a throw,
   /// in rad/s. It stays 0 until the forward swing is strong enough, so it only
   /// moves for a throw that will be detected, and it only grows after that.
-  static double liveSpeed(List<GyroscopeReading> readings) {
-    var from = 0;
-    while (true) {
-      final swing = _findSwing(readings, from: from);
-      if (swing == null) return 0;
-      if (swing.isThrow) return swing.forwardPeak;
-      from = swing.backswingEnd + 1;
-    }
-  }
+  static double liveSpeed(List<GyroscopeReading> readings) =>
+      _findThrow(readings)?.forwardPeak ?? 0;
 
   /// Only measures the part of the gesture captured by the throw detector.
   static ({double backswingDegrees, double followThroughDegrees})?
   measureFollowThrough(List<GyroscopeReading> readings) {
-    var from = 0;
-    while (true) {
-      final swing = _findSwing(readings, from: from);
-      if (swing == null) return null;
-      if (swing.isThrow) {
-        return (
-          backswingDegrees: _measureAngle(
-            readings,
-            swing.backswingStart,
-            swing.backswingEnd,
-            swing.axis,
-            -1,
-          ),
-          followThroughDegrees: _measureAngle(
-            readings,
-            swing.forwardPeakIndex,
-            swing.forwardEnd,
-            swing.axis,
-            1,
-          ),
-        );
-      }
-      from = swing.backswingEnd + 1;
-    }
+    final swing = _findThrow(readings);
+    if (swing == null) return null;
+    return (
+      backswingDegrees: _measureAngle(
+        readings,
+        swing.backswingStart,
+        swing.backswingEnd,
+        swing.axis,
+        -1,
+      ),
+      followThroughDegrees: _measureAngle(
+        readings,
+        swing.forwardPeakIndex,
+        swing.forwardEnd,
+        swing.axis,
+        1,
+      ),
+    );
   }
 
   @override
@@ -121,8 +106,10 @@ class _Swing {
     required this.axis,
     required this.forwardPeakIndex,
     required this.forwardEnd,
+    required this.goesBackwards,
   });
 
+  final bool goesBackwards;
   final int backswingStart;
   final int backswingEnd;
   final double backswingPeak;
@@ -136,7 +123,18 @@ class _Swing {
   bool get isThrow =>
       backswingPeak >= backswingThreshold &&
       forwardPeak >= forwardThreshold &&
-      forwardPeak > backswingPeak;
+      forwardPeak > backswingPeak &&
+      !goesBackwards;
+}
+
+/// The first swing that counts as a throw.
+_Swing? _findThrow(List<GyroscopeReading> readings) {
+  var from = 0;
+  while (true) {
+    final swing = _findSwing(readings, from: from);
+    if (swing == null || swing.isThrow) return swing;
+    from = swing.backswingEnd + 1;
+  }
 }
 
 _Swing? _findSwing(List<GyroscopeReading> readings, {required int from}) {
@@ -197,7 +195,26 @@ _Swing? _findSwing(List<GyroscopeReading> readings, {required int from}) {
     axis: (axisX, axisY, axisZ),
     forwardPeakIndex: forward.peakIndex,
     forwardEnd: forward.end,
+    goesBackwards: _leansBackwards(
+      readings,
+      from: max(end + 1, forward.peakIndex - _peakNeighbors),
+      to: min(readings.length, forward.peakIndex + _peakNeighbors + 1),
+    ),
   );
+}
+
+bool _leansBackwards(
+  List<GyroscopeReading> readings, {
+  required int from,
+  required int to,
+}) {
+  var side = 0.0;
+  var total = 0.0;
+  for (var i = from; i < to; i++) {
+    side += readings[i].side;
+    total += _magnitudeOf(readings[i]);
+  }
+  return side < -_backwardsShare * total;
 }
 
 ({double peak, bool settled, double aimAngle, int peakIndex, int end})

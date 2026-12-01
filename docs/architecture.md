@@ -72,7 +72,7 @@ Current rule, to confirm after more tests on phones.
 - A throw is a backswing, then a stronger turn back the other way; its axis comes from the backswing and either hand works.
 - The speed is the forward peak in rad/s, measured until a sustained drop or the capture limit; cancel and sensor errors still stop detection immediately.
 - Confirming the heading freezes the aim and starts the throw detection window; failed calibration means no accelerometer.
-- A backwards or sideways swing still counts. Only no throw motion before the timeout is "not detected".
+- A clearly backwards swing does not count; a sideways one does. Forward comes from how the phone is held as the heading is confirmed. No other throw before the timeout means "not detected".
 
 Detection timing lives in `domain/entities/throw_detection.dart`, heading in `throw_aim.dart`, and sensor sampling in `device/datasources/motion_data_source.dart`. Cancel stops both sensor subscriptions.
 

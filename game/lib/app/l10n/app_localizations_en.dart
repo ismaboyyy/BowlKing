@@ -167,14 +167,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notDetectedTitle => 'Throw not detected. Try again!';
 
   @override
-  String get notDetectedTipSwing => 'Swing your arm like a real bowling throw';
+  String get notDetectedTipSwing =>
+      'Swing back, then forward, like a real throw';
 
   @override
   String get notDetectedTipStrong => 'Make it one quick, strong swing';
 
   @override
   String get notDetectedTipTiming =>
-      'Keep your phone still at first, then lock your aim before swinging';
+      'Keep your phone still at first, then look at it as you lock your aim';
 
   @override
   String get tryAgain => 'Try again';
