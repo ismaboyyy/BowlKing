@@ -302,10 +302,16 @@ abstract class AppLocalizations {
   /// **'Hold your phone still'**
   String get aimCalibrating;
 
+  /// No description provided for @aimCalibrationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Calibrating'**
+  String get aimCalibrationTitle;
+
   /// No description provided for @aimReady.
   ///
   /// In en, this message translates to:
-  /// **'Choose your aim'**
+  /// **'Aim at the lane'**
   String get aimReady;
 
   /// No description provided for @aimInstructions.

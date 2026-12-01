@@ -141,7 +141,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get aimCalibrating => 'Garde le téléphone immobile';
 
   @override
-  String get aimReady => 'Choisis ta direction';
+  String get aimCalibrationTitle => 'Étalonnage';
+
+  @override
+  String get aimReady => 'Vise la piste';
 
   @override
   String get aimInstructions => 'Tourne ton téléphone pour orienter la flèche.';

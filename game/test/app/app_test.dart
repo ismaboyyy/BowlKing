@@ -660,11 +660,16 @@ void main() {
       await tester.tap(find.byType(PrimaryButton));
       await tester.pump();
       final text = AppLocalizations.of(tester.element(find.byType(SwingView)));
+      expect(find.text(text.aimCalibrationTitle), findsOneWidget);
       expect(find.text(text.aimCalibrating), findsWidgets);
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      expect(find.byKey(const ValueKey('confirm-aim')), findsNothing);
       expect(tester.widget<AimArrow>(find.byType(AimArrow)).ready, isFalse);
       throwDetector.aimChanged?.call(0.3);
       await tester.pump();
       expect(find.text(text.aimReady), findsWidgets);
+      expect(find.byKey(const ValueKey('confirm-aim')), findsOneWidget);
+      expect(find.text(text.aimCalibrationTitle), findsNothing);
       expect(tester.widget<AimArrow>(find.byType(AimArrow)).angle, 0.3);
       expect(tester.widget<AimArrow>(find.byType(AimArrow)).ready, isTrue);
       expect(find.text(text.aimInstructions), findsOneWidget);

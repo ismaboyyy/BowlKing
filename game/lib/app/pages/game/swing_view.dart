@@ -60,14 +60,23 @@ class _SwingViewState extends State<SwingView> {
                     ? text.aimLocked
                     : aim.$1
                     ? text.aimReady
-                    : text.aimCalibrating,
-                style: AppTextStyles.body.copyWith(color: AppColors.ink),
+                    : text.aimCalibrationTitle,
+                style: AppTextStyles.heading.copyWith(color: AppColors.ink),
               ),
             ),
             Text(
-              aim.$2 ? text.swingMessage : text.aimInstructions,
-              style: AppTextStyles.caption.copyWith(color: AppColors.ink),
+              aim.$2
+                  ? text.swingMessage
+                  : aim.$1
+                  ? text.aimInstructions
+                  : text.aimCalibrating,
+              style: AppTextStyles.body.copyWith(color: AppColors.ink),
             ),
+            if (!aim.$1)
+              LinearProgressIndicator(
+                color: AppColors.teal500,
+                semanticsLabel: text.aimCalibrationTitle,
+              ),
             if (aim.$1 && !aim.$2)
               PrimaryButton(
                 key: const ValueKey('confirm-aim'),
