@@ -23,9 +23,9 @@ The game rules of BowlKing. The settings change how many pins stand and how many
 
 Draft rule, for the team to test on phones. The numbers are drafts.
 
-- Hold the phone still in a comfortable grip; wait for the arrow to brighten, aim and confirm, then swing back and forward with either hand.
+- Hold the phone still in a comfortable grip; wait for the arrow to appear, aim and confirm, then swing back and forward with either hand.
 - The arrow starts at the lane center. Its confirmed direction sets the straight trajectory. The ball does not curve.
-- After a throw that is not detected, Try again keeps the confirmed direction.
+- After a throw that is not detected, Try again starts over: calibration, aim and confirm.
 - Power is the forward swing speed against the ball's full-power speed, capped at full. The power bar rises with the swing once the aim is locked, and Result shows its final value.
 - A heavier ball knocks over pins along a wider path, but needs a harder swing for full power.
 - The pins on the ball's path fall, and each can take down the pins right behind it. Its chance is the ball's chain chance times the power.

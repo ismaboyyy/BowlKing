@@ -263,7 +263,7 @@ void main() {
     ],
   );
 
-  test('keeps the locked aim when retrying a missed throw', () async {
+  test('a retry aims again like a new throw', () async {
     final cubit = buildCubit();
     final missed = cubit.throwBall();
     throwDetector.aimChanged?.call(0.2);
@@ -273,17 +273,18 @@ void main() {
 
     final retry = cubit.retryThrow();
     expect(cubit.state.view, GameView.swing);
-    expect(cubit.state.aimConfirmed, isTrue);
-    expect(cubit.state.aimAngle, 0.2);
-    expect(await throwDetector.confirmation, 0.2);
-    cubit.cancelThrow();
-    await retry;
-
-    final next = cubit.throwBall();
+    expect(cubit.state.aimReady, isFalse);
     expect(cubit.state.aimConfirmed, isFalse);
     expect(cubit.state.aimAngle, 0);
+
+    throwDetector.aimChanged?.call(-0.4);
+    expect(cubit.state.aimReady, isTrue);
+    expect(cubit.state.aimAngle, -0.4);
+
+    cubit.confirmAim();
+    expect(await throwDetector.confirmation, -0.4);
     cubit.cancelThrow();
-    await next;
+    await retry;
     await cubit.close();
   });
 

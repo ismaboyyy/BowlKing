@@ -673,8 +673,14 @@ void main() {
       expect(find.byType(LinearProgressIndicator), findsNothing);
       expect(find.byKey(const ValueKey('confirm-aim')), findsNothing);
       expect(tester.widget<AimArrow>(find.byType(AimArrow)).ready, isFalse);
+      final arrow = find.descendant(
+        of: find.byType(AimArrow),
+        matching: find.byType(Visibility),
+      );
+      expect(tester.widget<Visibility>(arrow).visible, isFalse);
       throwDetector.aimChanged?.call(0.3);
       await tester.pump();
+      expect(tester.widget<Visibility>(arrow).visible, isTrue);
       expect(find.text(text.aimReady), findsWidgets);
       expect(find.byKey(const ValueKey('confirm-aim')), findsOneWidget);
       expect(find.byType(WaveText), findsNothing);
@@ -750,6 +756,10 @@ void main() {
       await startGame(tester);
       await tester.tap(find.byType(PrimaryButton));
       await tester.pump();
+      throwDetector.aimChanged?.call(0.3);
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('confirm-aim')));
+      await tester.pump();
       audio.played.clear();
 
       throwDetector.detection.complete(
@@ -780,6 +790,16 @@ void main() {
 
       expect(audio.played, [Sound.buttonTap, Sound.swingStart]);
       expect(find.byType(SwingView), findsOneWidget);
+      expect(tester.widget<AimArrow>(find.byType(AimArrow)).ready, isFalse);
+      expect(find.byKey(const ValueKey('confirm-aim')), findsNothing);
+
+      throwDetector.aimChanged?.call(-0.2);
+      await tester.pump();
+
+      expect(tester.widget<AimArrow>(find.byType(AimArrow)).angle, -0.2);
+      expect(find.text(text.aimInstructions), findsOneWidget);
+      expect(find.byKey(const ValueKey('confirm-aim')), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   }
 

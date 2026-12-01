@@ -96,7 +96,7 @@ Two fonts, bundled as assets:
 | Card stripes | at once | slide along the border, in a loop |
 
 - Throw setup: the card stripes slide and THROW! pulses, as on Home. A selected chip pops.
-- Swing: during calibration the lane arrow is dim and the card title waves. The arrow then follows the phone and holds its direction after confirmation. Cancel does not pulse.
+- Swing: during calibration the lane arrow is hidden and the card title waves. The arrow then follows the phone and holds its direction after confirmation. Cancel does not pulse.
 - Throw not detected: the title waves and the glow pulses, as on No motion sensor. The phone starts buzzing with the first wave.
 - Result: the ball rolls up the lane, the pins it hits fall, then STRIKE!, SPARE!, GUTTER! or MISS! pops over the pins and fades out. Once it has popped, the bottom card with the button rises in. After a plain ball it rises at the same moment.
 

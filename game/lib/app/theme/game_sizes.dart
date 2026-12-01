@@ -13,7 +13,6 @@ abstract final class GameSizes {
   static const double liveAimNeck = 0.48;
   static const double liveAimTail = 0.12;
   static const double liveAimOutline = 3;
-  static const double aimPendingOpacity = 0.4;
   static const double scorecardPadding = 6;
   static const double cellWidth = 29;
   // Room for the bonus ball marks of the last frame.
