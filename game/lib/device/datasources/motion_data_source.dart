@@ -6,7 +6,7 @@ import 'package:sensors_plus/sensors_plus.dart';
 /// Short enough not to miss the peak of a swing.
 const Duration samplingPeriod = Duration(milliseconds: 20);
 
-const int _gravitySamples = 20;
+const int _gravitySamples = 75;
 const Duration _gravityTimeout = Duration(milliseconds: 500);
 
 class MotionDataSource {

@@ -20,13 +20,13 @@ void main() {
       var completed = false;
       final calibration = source.readGravity()..then((_) => completed = true);
 
-      for (var i = 0; i < 19; i++) {
+      for (var i = 0; i < 74; i++) {
         source.readings.add((x: 0, y: 0, z: 10));
       }
       await pumpEventQueue();
       expect(completed, isFalse);
 
-      source.readings.add((x: 20, y: 0, z: 10));
+      source.readings.add((x: 75, y: 0, z: 10));
       expect(await calibration, (x: 1, y: 0, z: 10));
       expect(source.readings.hasListener, isFalse);
     },

@@ -25,9 +25,11 @@ class WaveText extends StatefulWidget {
     required this.outlineWidth,
     this.shadowColor,
     this.shadowOffset = Offset.zero,
+    this.delay = firstWaveDelay,
   });
 
   final String text;
+  final Duration delay;
   final TextStyle style;
   final Color color;
   final Color outlineColor;
@@ -50,7 +52,7 @@ class _WaveTextState extends State<WaveText>
   @override
   void initState() {
     super.initState();
-    _firstWave = Timer(firstWaveDelay, _wave.repeat);
+    _firstWave = Timer(widget.delay, _wave.repeat);
   }
 
   @override

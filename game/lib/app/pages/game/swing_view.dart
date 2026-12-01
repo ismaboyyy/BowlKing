@@ -10,6 +10,7 @@ import 'package:game/app/theme/home_sizes.dart';
 import 'package:game/app/widgets/candy_card.dart';
 import 'package:game/app/widgets/primary_button.dart';
 import 'package:game/app/widgets/secondary_button.dart';
+import 'package:game/app/widgets/wave_text.dart';
 import 'package:game/domain/entities/sound.dart';
 
 class SwingView extends StatefulWidget {
@@ -53,17 +54,7 @@ class _SwingViewState extends State<SwingView> {
           mainAxisSize: MainAxisSize.min,
           spacing: HomeSizes.sectionGap,
           children: [
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                aim.$2
-                    ? text.aimLocked
-                    : aim.$1
-                    ? text.aimReady
-                    : text.aimCalibrationTitle,
-                style: AppTextStyles.heading.copyWith(color: AppColors.ink),
-              ),
-            ),
+            _SwingTitle(ready: aim.$1, confirmed: aim.$2),
             Text(
               aim.$2
                   ? text.swingMessage
@@ -72,11 +63,6 @@ class _SwingViewState extends State<SwingView> {
                   : text.aimCalibrating,
               style: AppTextStyles.body.copyWith(color: AppColors.ink),
             ),
-            if (!aim.$1)
-              LinearProgressIndicator(
-                color: AppColors.teal500,
-                semanticsLabel: text.aimCalibrationTitle,
-              ),
             if (aim.$1 && !aim.$2)
               PrimaryButton(
                 key: const ValueKey('confirm-aim'),
@@ -87,6 +73,45 @@ class _SwingViewState extends State<SwingView> {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _SwingTitle extends StatelessWidget {
+  const _SwingTitle({required this.ready, required this.confirmed});
+
+  final bool ready;
+  final bool confirmed;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
+    final title = confirmed
+        ? text.aimLocked
+        : ready
+        ? text.aimReady
+        : text.aimCalibrationTitle;
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      label: title,
+      excludeSemantics: true,
+      child: ready
+          ? Text(
+              title,
+              style: AppTextStyles.heading.copyWith(color: AppColors.ink),
+            )
+          : Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: WaveText(
+                title,
+                delay: Duration.zero,
+                style: AppTextStyles.heading,
+                color: AppColors.ink,
+                outlineColor: AppColors.ink,
+                outlineWidth: 0,
+              ),
+            ),
     );
   }
 }

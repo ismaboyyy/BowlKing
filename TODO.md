@@ -18,6 +18,7 @@ Tasks and open points to go over with the team. Tick the box when an item is don
 - [ ] Failures that do not block the player are caught with `catch (_)`, which also hides real bugs (a `TypeError`, for example). Switch to `on Exception catch (_)` everywhere in one small PR, or keep it. Files: `audio_cubit.dart`, `locale_cubit.dart`, `home_cubit.dart` (also its `catchError`), `splash_cubit.dart` (`catchError`), `throw_detector_repository_impl.dart`, `resolve_locale.dart`, `play_throw.dart`.
 - [ ] In `play_throw.dart`, move the vibration step into a private `_vibrate(status)` so `call` reads detect, vibrate, simulate.
 - [ ] Check whether the visible calibration step and longer sample window make aiming easier on iPhone and Android.
+  - Calibration now takes 1,500 ms. On a real Android phone, check the readings arrive within `sensorStartupWindow` (3,000 ms), or Swing says the accelerometer is missing.
 
 ### Throw rule: test it on the phones
 

@@ -660,16 +660,24 @@ void main() {
       await tester.tap(find.byType(PrimaryButton));
       await tester.pump();
       final text = AppLocalizations.of(tester.element(find.byType(SwingView)));
-      expect(find.text(text.aimCalibrationTitle), findsOneWidget);
+      final title = tester.widget<WaveText>(find.byType(WaveText));
+      expect(title.text, text.aimCalibrationTitle);
+      expect(title.delay, Duration.zero);
+      final semantics = tester.ensureSemantics();
+      expect(
+        tester.getSemantics(find.bySemanticsLabel(text.aimCalibrationTitle)),
+        isSemantics(label: text.aimCalibrationTitle, isLiveRegion: true),
+      );
+      semantics.dispose();
       expect(find.text(text.aimCalibrating), findsWidgets);
-      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      expect(find.byType(LinearProgressIndicator), findsNothing);
       expect(find.byKey(const ValueKey('confirm-aim')), findsNothing);
       expect(tester.widget<AimArrow>(find.byType(AimArrow)).ready, isFalse);
       throwDetector.aimChanged?.call(0.3);
       await tester.pump();
       expect(find.text(text.aimReady), findsWidgets);
       expect(find.byKey(const ValueKey('confirm-aim')), findsOneWidget);
-      expect(find.text(text.aimCalibrationTitle), findsNothing);
+      expect(find.byType(WaveText), findsNothing);
       expect(tester.widget<AimArrow>(find.byType(AimArrow)).angle, 0.3);
       expect(tester.widget<AimArrow>(find.byType(AimArrow)).ready, isTrue);
       expect(find.text(text.aimInstructions), findsOneWidget);

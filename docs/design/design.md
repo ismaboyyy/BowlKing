@@ -96,7 +96,7 @@ Two fonts, bundled as assets:
 | Card stripes | at once | slide along the border, in a loop |
 
 - Throw setup: the card stripes slide and THROW! pulses, as on Home. A selected chip pops.
-- Swing: the lane arrow is dim during calibration, follows the phone when ready and holds its direction after confirmation. Cancel does not pulse.
+- Swing: during calibration the lane arrow is dim and the card title waves. The arrow then follows the phone and holds its direction after confirmation. Cancel does not pulse.
 - Throw not detected: the title waves and the glow pulses, as on No motion sensor. The phone starts buzzing with the first wave.
 - Result: the ball rolls up the lane, the pins it hits fall, then STRIKE!, SPARE!, GUTTER! or MISS! pops over the pins and fades out. Once it has popped, the bottom card with the button rises in. After a plain ball it rises at the same moment.
 
@@ -113,7 +113,7 @@ Built once and reused on every screen. They contain no business logic.
 | `CandyCard` | Lilac card with a coral and white striped border. The stripes slide (`moving`), on by default. |
 | `ScorecardView` | Row of frame cells inside a `CandyCard`. |
 | `HeroText` | Big outlined yellow text. |
-| `WaveText` | Outlined title text with a wave running over its letters, left to right. Lines break between words. |
+| `WaveText` | Outlined title text with a wave running over its letters, left to right, after a short wait or at once (`delay`). Lines break between words. |
 | `SkyBackground` | Sky gradient, hills and drifting clouds. |
 | `GlowBackground` | Teal gradient with a light glow in the middle of the screen, no clouds or hills. Used for No motion sensor, Swing and Throw not detected. The glow can pulse (`pulsing`), off by default. |
 | `LaneView` | Lane and pins, drawn in code. With bumpers on, it adds white bumpers along both gutters. |
