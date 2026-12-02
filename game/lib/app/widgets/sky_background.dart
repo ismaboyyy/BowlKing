@@ -84,7 +84,7 @@ class _SkyPainter extends CustomPainter {
         scale,
       );
     }
-    // Front hill along the bottom of the screen
+    // First hill along the bottom of the screen
     final hill = Path()
       ..moveTo(0, size.height * HomeSizes.hillTop)
       ..quadraticBezierTo(
@@ -97,7 +97,7 @@ class _SkyPainter extends CustomPainter {
       ..lineTo(0, size.height)
       ..close();
     canvas.drawPath(hill, Paint()..color = AppColors.lilac);
-    // Same hill again, shifted right and down, so it reads as a second hill
+    // Second hill in front of the first
     canvas.save();
     canvas.translate(
       size.width * HomeSizes.hillCenter,
@@ -113,7 +113,7 @@ class _SkyPainter extends CustomPainter {
   void _paintCloud(Canvas canvas, Offset position, double scale) {
     final width = HomeSizes.cloudWidth * scale;
     final height = HomeSizes.cloudHeight * scale;
-    // Round puffs joined into one shape, so the see-through white stays even
+    // Puffs joined into one shape, so the see-through white stays even
     // where they overlap
     final cloud = Path()
       ..addRect(

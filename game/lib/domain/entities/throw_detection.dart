@@ -19,8 +19,7 @@ const Duration peakSettleWindow = Duration(milliseconds: 80);
 const Duration peakCaptureWindow = Duration(milliseconds: 300);
 const double _peakDropRatio = 0.9;
 
-/// How much of the turn around the forward peak goes backwards in a swing that
-/// does not count.
+/// The share of the turn that goes backwards in a swing that does not count.
 const double _backwardsShare = 0.5;
 
 /// Readings on each side of the forward peak that tell its direction.
@@ -44,9 +43,8 @@ class ThrowDetection extends Equatable {
   final double speed;
   final double aimAngle;
 
-  /// The axis comes from the backswing, so a fast wrist turn at release is not
-  /// taken for the swing.
-  /// Incomplete recordings wait for the forward peak to settle.
+  /// The axis comes from the backswing, not from a fast wrist turn at release.
+  /// An incomplete recording waits for the forward peak to settle.
   static ThrowDetection evaluateSwing(
     List<GyroscopeReading> readings, {
     bool isComplete = true,
@@ -126,7 +124,6 @@ class _Swing {
       !goesBackwards;
 }
 
-/// The first swing that counts as a throw.
 _Swing? _findThrow(List<GyroscopeReading> readings) {
   var from = 0;
   while (true) {

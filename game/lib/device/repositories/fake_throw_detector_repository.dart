@@ -11,7 +11,6 @@ const Duration fakeSwingTime = Duration(milliseconds: 1_000);
 /// In rad/s, inside the range measured on real throws.
 const double fakeSwingSpeed = 9;
 
-/// Time between two speeds reported while the fake swing goes on.
 const Duration fakeSpeedTick = Duration(milliseconds: 50);
 
 /// Debug builds only, for simulators without motion sensors.

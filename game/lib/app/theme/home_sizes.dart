@@ -4,7 +4,8 @@ abstract final class HomeSizes {
   static const double pagePadding = 16;
   static const double gap = 8;
   static const double sectionGap = 12;
-  // Below the safe area of current iPhones; shorter screens scale Home down.
+
+  /// Below the safe area of current iPhones; shorter screens scale Home down.
   static const double minHeight = 700;
   static const double tapTarget = 48;
   static const double radius = 16;
@@ -37,9 +38,9 @@ abstract final class HomeSizes {
   static const double logoTilt = -0.035;
   static const double logoPopOvershoot = 1.18;
   static const Duration logoPopDuration = Duration(milliseconds: 600);
-  // In radians, about 3 degrees each side of the resting tilt.
+
+  /// In radians.
   static const double logoSway = 0.052;
-  // Half a sway: one side to the other.
   static const Duration logoSwayHalf = Duration(milliseconds: 1_600);
   static const double laneTop = 0.31;
   static const int framesPerNarrowRow = 5;
@@ -73,10 +74,10 @@ abstract final class HomeSizes {
     12_000,
     52_000,
   ];
-  // Common multiple of the six drift periods keeps the loop continuous.
+
+  /// A common multiple of the drift periods keeps the loop continuous.
   static const Duration cloudCycle = Duration(milliseconds: 652_080_000);
   static const Duration pressDuration = Duration(milliseconds: 80);
-  // Half of the Start button pulse: grow, then shrink back the same time.
   static const Duration pulseHalf = Duration(milliseconds: 800);
   static const double pulseGrowth = 0.04;
   static const Duration chipPopDuration = Duration(milliseconds: 200);

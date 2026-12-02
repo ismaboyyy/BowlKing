@@ -4,7 +4,6 @@ import 'package:game/app/theme/home_sizes.dart';
 import 'package:game/app/widgets/info_chip.dart';
 import 'package:game/app/widgets/power_bar.dart';
 
-/// The frame and ball chip with the power bar filling the rest of the row.
 class PowerHeader extends StatelessWidget {
   const PowerHeader({
     super.key,
@@ -13,11 +12,9 @@ class PowerHeader extends StatelessWidget {
     this.fillsFromEmpty = false,
   });
 
-  /// What the chip says.
   final String label;
   final double power;
 
-  /// Whether the bar fills up from empty when it shows.
   final bool fillsFromEmpty;
 
   @override

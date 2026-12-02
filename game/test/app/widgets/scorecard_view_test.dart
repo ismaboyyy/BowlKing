@@ -42,7 +42,6 @@ void main() {
       await pumpCard(tester, _play([7, 2, 10, 8, 1, 9, 1, 10, 7]));
 
       expect(find.text('72'), findsOneWidget);
-      // The total of frame 1, and the number of frame 9, not played yet.
       expect(find.text('9'), findsNWidgets(2));
       expect(find.text('X'), findsNWidgets(2));
       expect(find.text('28'), findsOneWidget);
@@ -50,7 +49,6 @@ void main() {
       expect(find.text('37'), findsOneWidget);
       expect(find.text('9/'), findsOneWidget);
       expect(find.text('57'), findsOneWidget);
-      // The first ball of frame 6, and the number of frame 7.
       expect(find.text('7'), findsNWidgets(2));
       expect(find.text('6'), findsNothing);
       expect(tester.takeException(), isNull);

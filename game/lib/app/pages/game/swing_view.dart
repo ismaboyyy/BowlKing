@@ -54,7 +54,9 @@ class _SwingViewState extends State<SwingView> {
           mainAxisSize: MainAxisSize.min,
           spacing: HomeSizes.sectionGap,
           children: [
+            // Title that waves while calibrating, then asks to aim and swing
             _SwingTitle(ready: aim.$1, confirmed: aim.$2),
+            // Short instruction for the current step
             Text(
               aim.$2
                   ? text.swingMessage
@@ -63,12 +65,14 @@ class _SwingViewState extends State<SwingView> {
                   : text.aimCalibrating,
               style: AppTextStyles.body.copyWith(color: AppColors.ink),
             ),
+            // Button that locks the aim once the arrow is ready
             if (aim.$1 && !aim.$2)
               PrimaryButton(
                 key: const ValueKey('confirm-aim'),
                 label: text.confirmAim,
                 onPressed: context.read<GameCubit>().confirmAim,
               ),
+            // Button that cancels the throw
             SecondaryButton(label: text.cancel, onPressed: _cancel),
           ],
         ),

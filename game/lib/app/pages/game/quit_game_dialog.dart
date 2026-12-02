@@ -11,7 +11,6 @@ import 'package:game/app/widgets/primary_button.dart';
 import 'package:game/app/widgets/secondary_button.dart';
 import 'package:game/domain/entities/sound.dart';
 
-/// Asks before leaving a started game.
 Future<bool> askToQuitGame(BuildContext context) async =>
     await showDialog<bool>(
       context: context,

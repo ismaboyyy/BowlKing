@@ -5,11 +5,9 @@ import 'package:game/app/theme/app_text_styles.dart';
 import 'package:game/app/theme/game_sizes.dart';
 import 'package:game/app/theme/home_sizes.dart';
 
-/// How long the bar takes to catch up with a new power.
-const Duration powerFillDuration = Duration(milliseconds: 200);
+const Duration powerCatchUpDuration = Duration(milliseconds: 200);
 
-/// How long the bar takes to fill from empty when it first shows.
-const Duration powerRevealDuration = Duration(milliseconds: 700);
+const Duration powerFillFromEmptyDuration = Duration(milliseconds: 700);
 
 class PowerBar extends StatelessWidget {
   const PowerBar({
@@ -56,7 +54,9 @@ class PowerBar extends StatelessWidget {
           // Bar that fills with the swing power, from the bottom or the left
           TweenAnimationBuilder<double>(
             tween: Tween(begin: fillsFromEmpty ? 0 : null, end: filled),
-            duration: fillsFromEmpty ? powerRevealDuration : powerFillDuration,
+            duration: fillsFromEmpty
+                ? powerFillFromEmptyDuration
+                : powerCatchUpDuration,
             curve: Curves.easeOut,
             builder: (context, shown, _) =>
                 _Track(filled: shown, horizontal: horizontal),
