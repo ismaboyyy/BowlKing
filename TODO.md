@@ -104,7 +104,7 @@ The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/ga
   - On Android too, check that bringing the arm back after a backwards swing does not count as a throw.
   - From the review on PR 25: a reading after the swing window can reject a sideways throw. Limit the direction check to the forward swing. Fixed with a test.
   - From the review on PR 25: when a swing is rejected late, the power bar keeps its speed and can hide a weaker retry. Send the reset. Fixed with a test.
-  - Try those two fixes on a phone: a sideways throw and the power bar.
+  - Tried those two fixes on the iPhone, a sideways throw and the power bar: both fine.
 
 ### Bowling animation
 
