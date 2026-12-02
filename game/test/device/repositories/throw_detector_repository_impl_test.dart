@@ -32,13 +32,13 @@ class _FakeMotionDataSource implements MotionDataSource {
 
 final DateTime _start = DateTime(2026, 10, 29);
 final GyroscopeReading _backswing = GyroscopeReading(
-  x: 5,
+  x: -5,
   y: 0,
   z: 0,
   timestamp: _start,
 );
 final GyroscopeReading _forwardSwing = GyroscopeReading(
-  x: -10,
+  x: 10,
   y: 0,
   z: 0,
   timestamp: _start.add(const Duration(milliseconds: 700)),
@@ -55,8 +55,9 @@ const ({double x, double y, double z}) _still = (x: 0, y: 0, z: 9.81);
 const Duration _shortWait = Duration(milliseconds: 30);
 const Duration _longWait = Duration(milliseconds: 10_000);
 
+/// A positive [rate] takes the arm back, a negative one forward.
 GyroscopeReading _at(int time, double rate) => GyroscopeReading(
-  x: rate,
+  x: -rate,
   y: 0,
   z: 0,
   timestamp: _start.add(Duration(milliseconds: time)),
@@ -171,6 +172,43 @@ void main() {
         expect(speeds, isEmpty);
       },
     );
+
+    test('a backwards swing is not detected', () async {
+      final repository = buildRepository(timeout: _shortWait);
+      final detection = repository.detectThrow();
+      await pumpEventQueue();
+      dataSource.controller.add(_at(0, -5));
+      dataSource.controller.add(_at(600, 10));
+      dataSource.controller.add(_at(620, 8));
+      dataSource.controller.add(_at(720, 7));
+
+      expect((await detection).status, DetectionStatus.notDetected);
+    });
+
+    test('a swing judged backwards late gives way to a weaker one', () async {
+      GyroscopeReading turn(int time, {double x = 0, double z = 0}) =>
+          GyroscopeReading(
+            x: x,
+            y: 0,
+            z: z,
+            timestamp: _start.add(Duration(milliseconds: time)),
+          );
+      final speeds = <double>[];
+      final repository = buildRepository(timeout: _shortWait);
+      final detection = repository.detectThrow(onSpeed: speeds.add);
+      await pumpEventQueue();
+      // Starts sideways, then turns out to go backwards
+      dataSource.controller.add(turn(0, z: 5));
+      dataSource.controller.add(turn(20, z: -8));
+      dataSource.controller.add(turn(40, x: -20, z: -7));
+      // A weaker sideways throw after a pause
+      dataSource.controller.add(turn(1_400));
+      dataSource.controller.add(turn(1_420, z: 5));
+      dataSource.controller.add(turn(1_440, z: -6));
+
+      expect((await detection).speed, closeTo(6, 1e-9));
+      expect(speeds, [8, 0, 6]);
+    });
 
     test('motion during calibration cannot start a throw', () async {
       final calibration = dataSource.gravity = Completer();

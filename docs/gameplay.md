@@ -25,6 +25,7 @@ Draft rule, for the team to test on phones. The numbers are drafts.
 
 - Hold the phone still in a comfortable grip; wait for the arrow to appear, aim and confirm, then swing back and forward with either hand.
 - The arrow starts at the lane center. Its confirmed direction sets the straight trajectory. The ball does not curve.
+- A clearly backwards swing is not a throw. Look at the phone while confirming the aim: that tells which way is forward.
 - After a throw that is not detected, Try again starts over: calibration, aim and confirm.
 - Power is the forward swing speed against the ball's full-power speed, capped at full. The power bar rises with the swing once the aim is locked, and Result shows its final value.
 - A heavier ball knocks over pins along a wider path, but needs a harder swing for full power.

@@ -359,7 +359,7 @@ abstract class AppLocalizations {
   /// No description provided for @notDetectedTipSwing.
   ///
   /// In en, this message translates to:
-  /// **'Swing your arm like a real bowling throw'**
+  /// **'Swing back, then forward, like a real throw'**
   String get notDetectedTipSwing;
 
   /// No description provided for @notDetectedTipStrong.
@@ -371,7 +371,7 @@ abstract class AppLocalizations {
   /// No description provided for @notDetectedTipTiming.
   ///
   /// In en, this message translates to:
-  /// **'Keep your phone still at first, then lock your aim before swinging'**
+  /// **'Keep your phone still at first, then look at it as you lock your aim'**
   String get notDetectedTipTiming;
 
   /// No description provided for @tryAgain.

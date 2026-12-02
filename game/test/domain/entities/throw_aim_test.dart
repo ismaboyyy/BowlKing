@@ -74,6 +74,46 @@ void main() {
       closeTo(0.1, 1e-9),
     );
   });
+  group('forward, noted as the aim is locked', () {
+    // The way up as the accelerometer reads it, for each way to hold the phone
+    const grips = {
+      'upright': (x: 0.0, y: 9.81, z: 0.0),
+      'tilted': (x: 0.0, y: 6.9, z: 6.9),
+      'flat': (x: 0.0, y: 0.0, z: 9.81),
+    };
+
+    for (final MapEntry(key: grip, value: gravity) in grips.entries) {
+      test('a forward swing turns positively with the phone $grip', () {
+        final aim = ThrowAim(gravity)
+          ..add(_at(0))
+          ..lock();
+        expect(aim.sideRate(_at(100, x: 4)), closeTo(4, 1e-9));
+        expect(aim.sideRate(_at(100, x: -4)), closeTo(-4, 1e-9));
+        expect(aim.sideRate(_at(100, y: 3, z: 3)), closeTo(0, 1e-9));
+      });
+    }
+
+    test('turning the wrist after the lock keeps the same forward', () {
+      final aim = ThrowAim(grips['upright']!)
+        ..add(_at(0))
+        ..lock()
+        // A quarter turn around the vertical moves the side axis to z
+        ..add(_at(1_000, y: pi / 2));
+      expect(aim.sideRate(_at(1_020, z: 5)), closeTo(5, 1e-9));
+    });
+
+    test('without a lock or a clear forward, no turn leans either way', () {
+      final unlocked = ThrowAim(grips['flat']!)..add(_at(0));
+      expect(unlocked.sideRate(_at(100, x: -4)), 0);
+
+      // The top and the back of the phone both point straight up or down
+      final unclear = ThrowAim((x: 0, y: 7, z: -7))
+        ..add(_at(0))
+        ..lock();
+      expect(unclear.sideRate(_at(100, x: -4)), 0);
+    });
+  });
+
   test('duplicate and out of order timestamps do not change the reference', () {
     final aim = _aim()..add(_at(100));
     expect(aim.add(_at(0, z: -10)), 0);

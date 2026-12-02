@@ -6,8 +6,8 @@ abstract interface class ThrowDetectorRepository {
 
   /// Throws [MotionSensorUnavailableException] on a stream error, when no
   /// reading arrives within the reading window, or when calibration fails.
-  /// A null confirmation value cancels the attempt. [onSpeed] gets the peak
-  /// swing speed so far, in rad/s, once the aim is confirmed.
+  /// A null confirmation value cancels the attempt. [onSpeed] gets each new
+  /// peak swing speed, in rad/s, once the aim is confirmed.
   Future<ThrowDetection> detectThrow({
     void Function(double angle)? onAim,
     void Function(double speed)? onSpeed,
