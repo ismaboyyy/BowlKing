@@ -33,19 +33,7 @@ class HomeSettingsCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Bumpers heading with its on and off switch
-          Row(
-            children: [
-              Expanded(child: _Heading(text.bumpers)),
-              BumpersToggle(
-                value: state.settings.bumpers,
-                label: text.bumpers,
-                onChanged: () {
-                  audio.play(Sound.buttonTap);
-                  cubit.toggleBumpers();
-                },
-              ),
-            ],
-          ),
+          _BumpersRow(on: state.settings.bumpers),
           const SizedBox(height: HomeSizes.sectionGap),
           // Choice of how many pins stand on the lane
           _Heading(text.pins),
@@ -75,19 +63,52 @@ class HomeSettingsCard extends StatelessWidget {
           ),
           const SizedBox(height: HomeSizes.sectionGap),
           // Button that starts the game, off while the high score loads
-          PrimaryButton(
-            label: text.startGame,
-            onPressed: state.loading
-                ? null
-                : () {
-                    audio.play(Sound.buttonTap);
-                    cubit.startGame();
-                  },
-          ),
+          _StartButton(loading: state.loading),
         ],
       ),
     );
   }
+}
+
+class _BumpersRow extends StatelessWidget {
+  const _BumpersRow({required this.on});
+
+  final bool on;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
+    return Row(
+      children: [
+        Expanded(child: _Heading(text.bumpers)),
+        BumpersToggle(
+          value: on,
+          label: text.bumpers,
+          onChanged: () {
+            context.read<AudioCubit>().play(Sound.buttonTap);
+            context.read<HomeCubit>().toggleBumpers();
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _StartButton extends StatelessWidget {
+  const _StartButton({required this.loading});
+
+  final bool loading;
+
+  @override
+  Widget build(BuildContext context) => PrimaryButton(
+    label: AppLocalizations.of(context).startGame,
+    onPressed: loading
+        ? null
+        : () {
+            context.read<AudioCubit>().play(Sound.buttonTap);
+            context.read<HomeCubit>().startGame();
+          },
+  );
 }
 
 class _Heading extends StatelessWidget {

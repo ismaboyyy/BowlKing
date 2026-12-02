@@ -149,7 +149,8 @@ The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/ga
 - [ ] Before v1: one quality pass over the whole app.
   - [ ] Code quality: layers, naming, file and function sizes, duplicated widgets, `const`.
     - Get `chore/todo-cleanup` onto main, it has code fixes main lacks.
-    - Split the long `build()` methods, `detectThrow` and `_findSwing`.
+    - Done: split `detectThrow` and the three longest `build()` methods.
+    - After v1: `_findSwing`, `throwBall` and a few `build()` and paint methods are still long. `throw_animation.dart` and `no_motion_sensor_page.dart` are over 300 lines.
     - Done: the top bar and bottom card placement is shared (`TopSlot`, `BottomSlot`).
     - Done: removed the follow-through trace, not used for v1.
     - Done: added the 4 missing `const`.

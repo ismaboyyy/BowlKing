@@ -50,16 +50,8 @@ class _ThrowSetupScene extends StatelessWidget {
   final Size size;
   final GameState state;
 
-  Future<void> _goHome(BuildContext context, bool started) async {
-    context.read<AudioCubit>().play(Sound.buttonTap);
-    final navigator = Navigator.of(context);
-    if (!started || await askToQuitGame(context)) navigator.pop();
-  }
-
   @override
   Widget build(BuildContext context) {
-    final text = AppLocalizations.of(context);
-    final scorecard = state.scorecard;
     const laneTop = GameSizes.headerHeight + GameSizes.laneGap;
     return Stack(
       children: [
@@ -71,69 +63,82 @@ class _ThrowSetupScene extends StatelessWidget {
             bumpers: state.settings.bumpers,
           ),
         ),
-        TopSlot(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: HomeSizes.sectionGap,
-            children: [
-              // Frame and ball bar, with the swing power once the aim is locked
-              if (state.view == GameView.swing && state.aimConfirmed)
-                PowerHeader(
-                  label: text.frameBall(
-                    scorecard.currentFrame + 1,
-                    scorecard.currentBall,
-                  ),
-                  power: state.power,
-                )
-              else
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  spacing: HomeSizes.sectionGap,
-                  children: [
-                    Flexible(
-                      child: InfoChip(
-                        label: text.frameBall(
-                          scorecard.currentFrame + 1,
-                          scorecard.currentBall,
-                        ),
-                      ),
-                    ),
-                    if (state.view == GameView.throwSetup)
-                      OptionChip(
-                        key: const ValueKey('home'),
-                        label: text.home,
-                        selected: false,
-                        onSelected: () => _goHome(context, scorecard.isStarted),
-                      ),
-                  ],
-                ),
-              // Scorecard with the marks and running totals of every frame
-              ScorecardView(scorecard: scorecard),
-            ],
-          ),
-        ),
+        // Frame and scorecard at the top of the screen
+        TopSlot(child: _TopBar(state: state)),
         // Aim on the lane above the controls for the current phase
-        BottomSlot(
-          child: state.view == GameView.swing
-              ? Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: HomeSizes.sectionGap,
-                  children: [
-                    Center(
-                      child: _LaneAim(
-                        angle: state.aimAngle,
-                        ready: state.aimReady,
-                      ),
-                    ),
-                    const SwingView(),
-                  ],
-                )
-              : BallWeightCard(weight: state.weight),
-        ),
+        BottomSlot(child: _Controls(state: state)),
       ],
     );
   }
+}
+
+class _TopBar extends StatelessWidget {
+  const _TopBar({required this.state});
+
+  final GameState state;
+
+  Future<void> _goHome(BuildContext context, bool started) async {
+    context.read<AudioCubit>().play(Sound.buttonTap);
+    final navigator = Navigator.of(context);
+    if (!started || await askToQuitGame(context)) navigator.pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
+    final scorecard = state.scorecard;
+    final label = text.frameBall(
+      scorecard.currentFrame + 1,
+      scorecard.currentBall,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: HomeSizes.sectionGap,
+      children: [
+        // Frame and ball bar, with the swing power once the aim is locked
+        if (state.view == GameView.swing && state.aimConfirmed)
+          PowerHeader(label: label, power: state.power)
+        else
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            spacing: HomeSizes.sectionGap,
+            children: [
+              Flexible(child: InfoChip(label: label)),
+              if (state.view == GameView.throwSetup)
+                OptionChip(
+                  key: const ValueKey('home'),
+                  label: text.home,
+                  selected: false,
+                  onSelected: () => _goHome(context, scorecard.isStarted),
+                ),
+            ],
+          ),
+        // Scorecard with the marks and running totals of every frame
+        ScorecardView(scorecard: scorecard),
+      ],
+    );
+  }
+}
+
+class _Controls extends StatelessWidget {
+  const _Controls({required this.state});
+
+  final GameState state;
+
+  @override
+  Widget build(BuildContext context) => state.view == GameView.swing
+      ? Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: HomeSizes.sectionGap,
+          children: [
+            Center(
+              child: _LaneAim(angle: state.aimAngle, ready: state.aimReady),
+            ),
+            const SwingView(),
+          ],
+        )
+      : BallWeightCard(weight: state.weight);
 }
 
 class _LaneAim extends StatelessWidget {
