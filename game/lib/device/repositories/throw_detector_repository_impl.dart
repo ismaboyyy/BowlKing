@@ -62,7 +62,7 @@ class ThrowDetectorRepositoryImpl implements ThrowDetectorRepository {
     ThrowAim? aim;
     double? lockedAngle;
     var armed = false;
-    var topSpeed = 0.0;
+    var reportedSpeed = 0.0;
 
     void finish(ThrowDetection result) {
       if (_traceThrow && result.status == DetectionStatus.detected) {
@@ -88,8 +88,8 @@ class ThrowDetectorRepositoryImpl implements ThrowDetectorRepository {
       if (!armed || _detection != detection) return;
       readings.add(reading.withAim(angle, side: tracker.sideRate(reading)));
       final speed = ThrowDetection.liveSpeed(readings);
-      if (speed > topSpeed) {
-        topSpeed = speed;
+      if (speed != reportedSpeed) {
+        reportedSpeed = speed;
         onSpeed?.call(speed);
       }
       final result = ThrowDetection.evaluateSwing(readings, isComplete: false);

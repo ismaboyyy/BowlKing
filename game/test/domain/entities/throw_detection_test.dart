@@ -69,6 +69,18 @@ void main() {
       }
     });
 
+    test('is judged on the forward swing only, not on what follows it', () {
+      final result = ThrowDetection.evaluateSwing([
+        _at(0, z: 5),
+        _at(1_150, z: -10),
+        _at(1_190, z: -8),
+        // Past the swing window, turning backwards
+        _at(1_210, z: -40, side: -40),
+      ]);
+      expect(result.status, detected);
+      expect(result.speed, 10);
+    });
+
     test('leaves the next throw to count', () {
       final result = ThrowDetection.evaluateSwing([
         ...swing(-1),

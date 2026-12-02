@@ -63,8 +63,7 @@ class ThrowDetection extends Equatable {
   }
 
   /// The forward peak so far of the swing [evaluateSwing] counts as a throw,
-  /// in rad/s. It stays 0 until the forward swing is strong enough, so it only
-  /// moves for a throw that will be detected, and it only grows after that.
+  /// in rad/s. It falls back if that swing turns out to go backwards.
   static double liveSpeed(List<GyroscopeReading> readings) =>
       _findThrow(readings)?.forwardPeak ?? 0;
 
@@ -198,7 +197,7 @@ _Swing? _findSwing(List<GyroscopeReading> readings, {required int from}) {
     goesBackwards: _leansBackwards(
       readings,
       from: max(end + 1, forward.peakIndex - _peakNeighbors),
-      to: min(readings.length, forward.peakIndex + _peakNeighbors + 1),
+      to: min(forward.end, forward.peakIndex + _peakNeighbors) + 1,
     ),
   );
 }

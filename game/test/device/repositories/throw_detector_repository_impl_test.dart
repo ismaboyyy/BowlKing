@@ -185,6 +185,31 @@ void main() {
       expect((await detection).status, DetectionStatus.notDetected);
     });
 
+    test('a swing judged backwards late gives way to a weaker one', () async {
+      GyroscopeReading turn(int time, {double x = 0, double z = 0}) =>
+          GyroscopeReading(
+            x: x,
+            y: 0,
+            z: z,
+            timestamp: _start.add(Duration(milliseconds: time)),
+          );
+      final speeds = <double>[];
+      final repository = buildRepository(timeout: _shortWait);
+      final detection = repository.detectThrow(onSpeed: speeds.add);
+      await pumpEventQueue();
+      // Starts sideways, then turns out to go backwards
+      dataSource.controller.add(turn(0, z: 5));
+      dataSource.controller.add(turn(20, z: -8));
+      dataSource.controller.add(turn(40, x: -20, z: -7));
+      // A weaker sideways throw after a pause
+      dataSource.controller.add(turn(1_400));
+      dataSource.controller.add(turn(1_420, z: 5));
+      dataSource.controller.add(turn(1_440, z: -6));
+
+      expect((await detection).speed, closeTo(6, 1e-9));
+      expect(speeds, [8, 0, 6]);
+    });
+
     test('motion during calibration cannot start a throw', () async {
       final calibration = dataSource.gravity = Completer();
       final repository = buildRepository();
