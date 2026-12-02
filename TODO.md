@@ -153,7 +153,7 @@ The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/ga
     - Share the top bar and bottom card placement of Home, Throw setup and Result.
     - Done: removed the follow-through trace, not used for v1.
     - Done: added the 4 missing `const`.
-    - Update `flutter_bloc` and `bloc_test`.
+    - Done: updated `flutter_bloc` and `bloc_test`.
     - Decide: the storage calls have a timeout in the data source and again above it. Keep one?
   - [ ] Comment quality: delete comments the code makes clear, check the section labels and the `TODO`s in `lib` and `test`.
     - Done, detection files included. On `chore/todo-cleanup`, reaches main with its PR.
