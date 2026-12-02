@@ -11,11 +11,13 @@ import 'package:game/app/pages/game/throw_animation.dart';
 import 'package:game/app/pages/game/thrown_ball.dart';
 import 'package:game/app/theme/game_sizes.dart';
 import 'package:game/app/theme/home_sizes.dart';
+import 'package:game/app/widgets/bottom_slot.dart';
 import 'package:game/app/widgets/candy_card.dart';
 import 'package:game/app/widgets/fit_screen.dart';
 import 'package:game/app/widgets/lane_slot.dart';
 import 'package:game/app/widgets/primary_button.dart';
 import 'package:game/app/widgets/sky_background.dart';
+import 'package:game/app/widgets/top_slot.dart';
 import 'package:game/domain/entities/ball_call.dart';
 import 'package:game/domain/entities/ball_weight.dart';
 import 'package:game/domain/entities/sound.dart';
@@ -111,10 +113,7 @@ class _ResultSceneState extends State<_ResultScene> {
           ),
         ),
         // Top bar with the frame and ball just played, and the final power
-        Positioned(
-          top: HomeSizes.pagePadding,
-          left: HomeSizes.pagePadding,
-          right: HomeSizes.pagePadding,
+        TopSlot(
           child: PowerHeader(
             label: text.frameBall(ball.frame, ball.ball),
             power: ball.result.power,
@@ -122,10 +121,7 @@ class _ResultSceneState extends State<_ResultScene> {
           ),
         ),
         // Bottom button to continue after the result
-        Positioned(
-          bottom: HomeSizes.pagePadding + MediaQuery.paddingOf(context).bottom,
-          left: HomeSizes.pagePadding,
-          right: HomeSizes.pagePadding,
+        BottomSlot(
           child: _Reveal(
             shown: _nextShown,
             child: CandyCard(

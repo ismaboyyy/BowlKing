@@ -150,9 +150,10 @@ The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/ga
   - [ ] Code quality: layers, naming, file and function sizes, duplicated widgets, `const`.
     - Get `chore/todo-cleanup` onto main, it has code fixes main lacks.
     - Split the long `build()` methods, `detectThrow` and `_findSwing`.
-    - Share the top bar and bottom card placement of Home, Throw setup and Result.
+    - Done: the top bar and bottom card placement is shared (`TopSlot`, `BottomSlot`).
     - Done: removed the follow-through trace, not used for v1.
     - Done: added the 4 missing `const`.
+    - One more `const` is missing in `preview/game_over_preview.dart`.
     - Done: updated `flutter_bloc` and `bloc_test`.
     - Decide: the storage calls have a timeout in the data source and again above it. Keep one?
   - [ ] Comment quality: delete comments the code makes clear, check the section labels and the `TODO`s in `lib` and `test`.

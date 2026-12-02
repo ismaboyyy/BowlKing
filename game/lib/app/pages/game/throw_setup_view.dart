@@ -13,6 +13,7 @@ import 'package:game/app/pages/game/swing_view.dart';
 import 'package:game/app/theme/game_sizes.dart';
 import 'package:game/app/theme/home_sizes.dart';
 import 'package:game/app/widgets/aim_arrow.dart';
+import 'package:game/app/widgets/bottom_slot.dart';
 import 'package:game/app/widgets/fit_screen.dart';
 import 'package:game/app/widgets/info_chip.dart';
 import 'package:game/app/widgets/lane_slot.dart';
@@ -20,6 +21,7 @@ import 'package:game/app/widgets/lane_view.dart';
 import 'package:game/app/widgets/option_chip.dart';
 import 'package:game/app/widgets/scorecard_view.dart';
 import 'package:game/app/widgets/sky_background.dart';
+import 'package:game/app/widgets/top_slot.dart';
 import 'package:game/domain/entities/sound.dart';
 
 class ThrowSetupView extends StatelessWidget {
@@ -69,10 +71,7 @@ class _ThrowSetupScene extends StatelessWidget {
             bumpers: state.settings.bumpers,
           ),
         ),
-        Positioned(
-          top: HomeSizes.pagePadding,
-          left: HomeSizes.pagePadding,
-          right: HomeSizes.pagePadding,
+        TopSlot(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: HomeSizes.sectionGap,
@@ -114,10 +113,7 @@ class _ThrowSetupScene extends StatelessWidget {
           ),
         ),
         // Aim on the lane above the controls for the current phase
-        Positioned(
-          bottom: HomeSizes.pagePadding + MediaQuery.paddingOf(context).bottom,
-          left: HomeSizes.pagePadding,
-          right: HomeSizes.pagePadding,
+        BottomSlot(
           child: state.view == GameView.swing
               ? Column(
                   mainAxisSize: MainAxisSize.min,
