@@ -5,6 +5,14 @@ import 'package:game/domain/entities/gyroscope_reading.dart';
 const double maxAimAngle = pi / 6;
 const double _minimumRotation = 1e-9;
 
+/// Under this, flattened, the phone points too straight up or down to tell
+/// which way is forward.
+const double _clearForward = 0.3;
+
+typedef _Vector = (double, double, double);
+
+double _dot(_Vector a, _Vector b) => a.$1 * b.$1 + a.$2 * b.$2 + a.$3 * b.$3;
+
 /// Tracks heading around the initial vertical while allowing the arm to swing.
 class ThrowAim {
   ThrowAim(({double x, double y, double z}) gravity) {
@@ -17,7 +25,8 @@ class ThrowAim {
     _up = (gravity.x / length, gravity.y / length, gravity.z / length);
   }
 
-  late final (double, double, double) _up;
+  late final _Vector _up;
+  _Vector? _side;
   DateTime? _previous;
   double _w = 1;
   double _x = 0;
@@ -62,5 +71,41 @@ class ThrowAim {
     _angle = atan2(sin(angle), cos(angle)).clamp(-maxAimAngle, maxAimAngle);
     if (_angle.abs() < _minimumRotation) _angle = 0;
     return _angle;
+  }
+
+  /// Takes forward from how the player holds the phone to look at the screen:
+  /// where its top and its back point, flattened.
+  void lock() {
+    final look = _fromStart(0, 1, -1);
+    final rise = _dot(look, _up);
+    final (ux, uy, uz) = _up;
+    final flat = (
+      look.$1 - rise * ux,
+      look.$2 - rise * uy,
+      look.$3 - rise * uz,
+    );
+    final length = sqrt(_dot(flat, flat));
+    if (length < _clearForward) return;
+    final (x, y, z) = (flat.$1 / length, flat.$2 / length, flat.$3 / length);
+    _side = (y * uz - z * uy, z * ux - x * uz, x * uy - y * ux);
+  }
+
+  /// The turn rate of [reading] around the side axis noted by [lock], in rad/s.
+  double sideRate(GyroscopeReading reading) {
+    final side = _side;
+    if (side == null) return 0;
+    return _dot(_fromStart(reading.x, reading.y, reading.z), side);
+  }
+
+  /// A vector along the phone's axes now, along the axes it had at the start.
+  _Vector _fromStart(double x, double y, double z) {
+    final tx = 2 * (_y * z - _z * y);
+    final ty = 2 * (_z * x - _x * z);
+    final tz = 2 * (_x * y - _y * x);
+    return (
+      x + _w * tx + _y * tz - _z * ty,
+      y + _w * ty + _z * tx - _x * tz,
+      z + _w * tz + _x * ty - _y * tx,
+    );
   }
 }

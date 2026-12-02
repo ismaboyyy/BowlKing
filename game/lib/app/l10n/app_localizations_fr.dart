@@ -170,14 +170,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get notDetectedTipSwing =>
-      'Balance ton bras comme pour un vrai lancer';
+      'Balance le bras en arrière puis en avant, comme un vrai lancer';
 
   @override
   String get notDetectedTipStrong => 'Fais un seul geste rapide et fort';
 
   @override
   String get notDetectedTipTiming =>
-      'Garde le téléphone immobile au départ, puis confirme ta visée avant de lancer';
+      'Garde le téléphone immobile au départ, puis regarde-le en confirmant ta visée';
 
   @override
   String get tryAgain => 'Réessayer';

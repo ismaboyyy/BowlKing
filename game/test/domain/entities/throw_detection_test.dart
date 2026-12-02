@@ -7,13 +7,19 @@ import 'package:game/domain/entities/throw_detection.dart';
 
 final DateTime _start = DateTime(2026, 10, 29);
 
-GyroscopeReading _at(int ms, {double x = 0, double y = 0, double z = 0}) =>
-    GyroscopeReading(
-      x: x,
-      y: y,
-      z: z,
-      timestamp: _start.add(Duration(milliseconds: ms)),
-    );
+GyroscopeReading _at(
+  int ms, {
+  double x = 0,
+  double y = 0,
+  double z = 0,
+  double side = 0,
+}) => GyroscopeReading(
+  x: x,
+  y: y,
+  z: z,
+  side: side,
+  timestamp: _start.add(Duration(milliseconds: ms)),
+);
 
 DetectionStatus _statusOf(List<GyroscopeReading> readings) =>
     ThrowDetection.evaluateSwing(readings).status;
@@ -38,6 +44,52 @@ void main() {
       expect(ThrowDetection.evaluateSwing(readings).speed, 10);
     }
     expect(ThrowDetection.measureFollowThrough([_at(0, z: 6)]), isNull);
+  });
+
+  group('a backwards swing', () {
+    // [lean] is the share of the forward turn around the side axis, negative
+    // when the arm goes backwards
+    List<GyroscopeReading> swing(double lean) => [
+      _at(0, z: 5),
+      _at(600, z: -6, side: lean * 6),
+      _at(620, z: -10, side: lean * 10),
+      _at(640, z: -8, side: lean * 8),
+      _at(720, z: -7, side: lean * 7),
+    ];
+
+    test('is not a throw and does not move the speed', () {
+      expect(_statusOf(swing(-1)), DetectionStatus.notDetected);
+      expect(_statusOf(swing(-0.6)), DetectionStatus.notDetected);
+      expect(ThrowDetection.liveSpeed(swing(-1)), 0);
+    });
+
+    test('is the only direction rejected', () {
+      for (final lean in [1.0, 0.0, -0.4]) {
+        expect(_statusOf(swing(lean)), detected, reason: 'lean $lean');
+      }
+    });
+
+    test('is judged on the forward swing only, not on what follows it', () {
+      final result = ThrowDetection.evaluateSwing([
+        _at(0, z: 5),
+        _at(1_150, z: -10),
+        _at(1_190, z: -8),
+        // Past the swing window, turning backwards
+        _at(1_210, z: -40, side: -40),
+      ]);
+      expect(result.status, detected);
+      expect(result.speed, 10);
+    });
+
+    test('leaves the next throw to count', () {
+      final result = ThrowDetection.evaluateSwing([
+        ...swing(-1),
+        _at(2_000, z: 5),
+        _at(2_600, z: -12, side: 12),
+      ]);
+      expect(result.status, detected);
+      expect(result.speed, 12);
+    });
   });
 
   group('evaluateSwing while collecting', () {

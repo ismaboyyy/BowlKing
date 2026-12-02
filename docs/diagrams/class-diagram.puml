@@ -56,10 +56,13 @@ package "domain/entities" {
     z : double (rad/s)
     timestamp : DateTime
     aimAngle : double (rad, relative to start)
+    side : double (rad/s, forward positive, 0 if unknown)
   }
 
   class ThrowAim {
     add(reading : GyroscopeReading) : double (heading in rad)
+    lock()
+    sideRate(reading : GyroscopeReading) : double (rad/s)
   }
 
   class ThrowDetection {

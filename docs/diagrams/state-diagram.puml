@@ -35,7 +35,7 @@ state "BowlKing" as App {
     Swing --> Swing : heading updates until confirmAim()\nthen starts the throw window,\npower rises with the swing speed
 
     Swing --> Result : [detect throw motion]
-    Swing --> NotDetected : [no throw motion before the timeout]
+    Swing --> NotDetected : [no forward or sideways throw before the timeout]
     Swing --> ThrowSetup : cancelThrow() or app paused
 
     NotDetected --> Swing : retryThrow()
