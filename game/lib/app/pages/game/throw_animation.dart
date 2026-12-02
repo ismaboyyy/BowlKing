@@ -16,7 +16,7 @@ const double _ballFadeEnd = 0.47;
 const double _toppleEnd = 0.58;
 const double _slideEnd = 0.86;
 
-/// The back row fades 3 rows later, so it is still gone by the end.
+/// Early enough that the back row, which fades last, is gone by the end.
 const double _pinFadeEnd = 0.92;
 const double _heroAt = 0.44;
 

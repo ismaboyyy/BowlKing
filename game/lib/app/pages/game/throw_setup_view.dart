@@ -61,8 +61,7 @@ class _ThrowSetupScene extends StatelessWidget {
     const laneTop = GameSizes.headerHeight + GameSizes.laneGap;
     return Stack(
       children: [
-        // Lane with the pins, starting just below the scorecard and running on
-        // to the bottom of the screen behind the card
+        // Lane with the pins, from below the scorecard to the bottom
         LaneSlot(
           top: laneTop,
           child: LaneView(
@@ -78,9 +77,7 @@ class _ThrowSetupScene extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: HomeSizes.sectionGap,
             children: [
-              // Top bar with the current frame and ball. The Home chip sits next
-              // to it on Throw setup, and the swing power fills in next to it
-              // once the aim is locked
+              // Frame and ball bar, with the swing power once the aim is locked
               if (state.view == GameView.swing && state.aimConfirmed)
                 PowerHeader(
                   label: text.frameBall(

@@ -3,7 +3,6 @@ import 'package:game/domain/entities/ball_call.dart';
 import 'package:game/domain/entities/pin_layout.dart';
 import 'package:game/domain/entities/throw_result.dart';
 
-/// The ball the Result screen shows.
 class ThrownBall extends Equatable {
   const ThrownBall({
     required this.result,

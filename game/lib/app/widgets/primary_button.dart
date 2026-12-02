@@ -17,7 +17,6 @@ class PrimaryButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
 
-  /// Grows and shrinks gently while enabled, to invite a tap.
   final bool pulsing;
 
   @override

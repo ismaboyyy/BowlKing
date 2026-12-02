@@ -30,7 +30,6 @@ class GameState extends Equatable {
   final GameSettings settings;
   final Scorecard scorecard;
 
-  /// The pins the next ball is thrown at.
   final List<PinSpot> standingPins;
 
   /// Null until the first ball is thrown.

@@ -99,8 +99,7 @@ class _ResultSceneState extends State<_ResultScene> {
         HomeSizes.pagePadding + HomeSizes.controlHeight + GameSizes.laneGap;
     return Stack(
       children: [
-        // Lane where the ball rolls and the pins fall, from under the info chip
-        // to the bottom of the screen
+        // Lane where the ball rolls and the pins fall
         LaneSlot(
           top: laneTop,
           child: _Throw(
@@ -111,8 +110,7 @@ class _ResultSceneState extends State<_ResultScene> {
             onHeroShown: _onHeroShown,
           ),
         ),
-        // Top bar with the frame and ball just played, and the final throw
-        // power next to it
+        // Top bar with the frame and ball just played, and the final power
         Positioned(
           top: HomeSizes.pagePadding,
           left: HomeSizes.pagePadding,
