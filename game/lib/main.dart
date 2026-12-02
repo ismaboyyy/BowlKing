@@ -48,8 +48,8 @@ Future<void> main() async {
       : realSensors;
   final preferences = PreferencesDataSource();
   final localeRepository = LocaleRepositoryImpl(preferences);
-  final deviceLocaleRepository = DeviceLocaleRepositoryImpl(
-    const SystemLocaleDataSource(),
+  const deviceLocaleRepository = DeviceLocaleRepositoryImpl(
+    SystemLocaleDataSource(),
   );
   final localeCubit = LocaleCubit(
     ResolveLocale(localeRepository, deviceLocaleRepository),

@@ -152,7 +152,8 @@ The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/ga
     - Split the long `build()` methods, `detectThrow` and `_findSwing`.
     - Share the top bar and bottom card placement of Home, Throw setup and Result.
     - Done: removed the follow-through trace, not used for v1.
-    - Add 4 missing `const` (`buzzing_phone.dart`, `aim_arrow.dart`, `main.dart`) and update `flutter_bloc` and `bloc_test`.
+    - Done: added the 4 missing `const`.
+    - Update `flutter_bloc` and `bloc_test`.
     - Decide: the storage calls have a timeout in the data source and again above it. Keep one?
   - [ ] Comment quality: delete comments the code makes clear, check the section labels and the `TODO`s in `lib` and `test`.
     - Done, detection files included. On `chore/todo-cleanup`, reaches main with its PR.
