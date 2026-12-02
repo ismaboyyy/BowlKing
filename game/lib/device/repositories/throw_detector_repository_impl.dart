@@ -73,7 +73,6 @@ class ThrowDetectorRepositoryImpl implements ThrowDetectorRepository {
     if (result != null) _finish(result);
   }
 
-  /// Calibrates, waits for the aim to be confirmed, then waits for the swing.
   Future<void> _prepare(_Attempt attempt, Future<double?>? confirmedAim) async {
     try {
       final gravity = await _dataSource.readGravity().timeout(startupWindow);
@@ -149,7 +148,6 @@ class _Attempt {
     _isArmed = true;
   }
 
-  /// Null until [reading] completes a throw.
   ThrowDetection? add(GyroscopeReading reading) {
     final aim = _aim;
     if (aim == null) return null;
