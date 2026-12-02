@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game/domain/entities/detection_status.dart';
 import 'package:game/domain/entities/gyroscope_reading.dart';
@@ -27,25 +25,6 @@ DetectionStatus _statusOf(List<GyroscopeReading> readings) =>
 const DetectionStatus detected = DetectionStatus.detected;
 
 void main() {
-  test('measures the captured angles in either rotation direction', () {
-    for (final sign in [-1.0, 1.0]) {
-      final readings = [
-        _at(0, z: sign * 4),
-        _at(100, z: sign * 4),
-        _at(200, z: -sign * 6),
-        _at(300, z: -sign * 10),
-        _at(350, z: -sign * 6, x: 20),
-        _at(450, z: -sign * 2),
-        _at(500, z: -sign * 20),
-      ];
-      final angles = ThrowDetection.measureFollowThrough(readings)!;
-      expect(angles.backswingDegrees, closeTo(0.4 * 180 / pi, 1e-9));
-      expect(angles.followThroughDegrees, closeTo(0.8 * 180 / pi, 1e-9));
-      expect(ThrowDetection.evaluateSwing(readings).speed, 10);
-    }
-    expect(ThrowDetection.measureFollowThrough([_at(0, z: 6)]), isNull);
-  });
-
   group('a backwards swing', () {
     // [lean] is the share of the forward turn around the side axis, negative
     // when the arm goes backwards

@@ -33,7 +33,7 @@ The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/ga
 - [x] Compare backswing and captured follow-through angles on phones with `--dart-define=TRACE_THROW=true` and the Dart logs; decide whether to use the measurement for power. Not for v1: power stays the swing speed. Reopen it if throws feel too alike.
   - Recording stops about 100 to 160 ms after the speed peak, so the logged follow-through reads too low (tried with made-up swings).
   - If it comes back: keep recording after detection, or reward how far back the player swings, which is fully recorded.
-  - `TRACE_THROW` logging stays in the code for now. Remove it in the code quality pass if nobody uses it.
+  - The `TRACE_THROW` logging is removed from the code.
 - [x] Heavy needs a harder swing now: full power at 6, 9 and 12 rad/s (light, medium, heavy), and power scales the chain chance. Try soft and hard swings with each ball on the phones. iPhone 12 forward peaks were 6.3 to 11.4, so heavy rarely gets full power: lower it to 11? Fine as it is, the values stay.
   - A throw counts from 5 rad/s, so the light ball is always between 83% and 100% power. It was always full on those iPhone 12 peaks.
 - [x] The balance tests in `throw_result_test.dart` only check orderings. Add a spare rate check if the second ball feels off.
@@ -151,7 +151,7 @@ The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/ga
     - Get `chore/todo-cleanup` onto main, it has code fixes main lacks.
     - Split the long `build()` methods, `detectThrow` and `_findSwing`.
     - Share the top bar and bottom card placement of Home, Throw setup and Result.
-    - Remove the follow-through trace (`TRACE_THROW`, `measureFollowThrough`), not used for v1.
+    - Done: removed the follow-through trace, not used for v1.
     - Add 4 missing `const` (`buzzing_phone.dart`, `aim_arrow.dart`, `main.dart`) and update `flutter_bloc` and `bloc_test`.
     - Decide: the storage calls have a timeout in the data source and again above it. Keep one?
   - [ ] Comment quality: delete comments the code makes clear, check the section labels and the `TODO`s in `lib` and `test`.
