@@ -25,7 +25,7 @@
   ],
   "overrides": [
     {
-      "filename": ["**/*_fr.arb", "**/*_fr.dart"],
+      "filename": ["**/*_fr.arb", "**/*_fr.dart", "docs/evaluation.md"],
       "language": "en,fr"
     }
   ],
@@ -81,6 +81,14 @@
     "Pkotlin",
     "xcrun",
     "devicectl",
-    "iphoneos"
+    "iphoneos",
+    "Gronier",
+    "Tuor",
+    "perspicuité",
+    "Kortum",
+    "Laugwitz",
+    "Schrepp",
+    "USAB",
+    "LNCS"
   ]
 }
