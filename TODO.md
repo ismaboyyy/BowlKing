@@ -123,6 +123,8 @@ The trajectory proposal is built (`throw_result.dart`, Throw section of `docs/ga
 - [ ] On a real Android phone: what `sensors_plus` does when the sensor dies without an error. Tune the no-reading window there.
 - [ ] iOS motion permission: `sensors_plus` docs say `NSMotionUsageDescription` is needed in `Info.plist` since 6.0.0, ours has none. Check on the iPhone that the sensors still work, and whether the key is needed for accelerometer and gyroscope only.
 - [ ] Axes and units: `sensors_plus` does not document if Android and iOS share the same axis signs and rad/s. Throw aim uses gravity and gyroscope on both, so test an aim and a swing on iPhone and Android side by side.
+- [ ] Run the user tests in `docs/evaluation.md` (tasks, SUS, UEQ) and fill in its Results section. Pick the participants and who observes.
+- [ ] Full UEQ (26 items) or the short UEQ-S (8 items)? The full one is in the doc; UEQ-S is quicker after a game but has no per-scale detail.
 
 ## Other stuff
 
