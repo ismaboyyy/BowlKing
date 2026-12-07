@@ -25,7 +25,7 @@
   ],
   "overrides": [
     {
-      "filename": ["**/*_fr.arb", "**/*_fr.dart", "docs/evaluation.md"],
+      "filename": ["**/*_fr.arb", "**/*_fr.dart", "docs/evaluation.md", "docs/docs/*.typ"],
       "language": "en,fr"
     }
   ],
@@ -89,6 +89,14 @@
     "Laugwitz",
     "Schrepp",
     "USAB",
-    "LNCS"
+    "LNCS",
+    "Fitts",
+    "Hyman",
+    "Rizzotti",
+    "Kaddouri",
+    "wireframes",
+    "multiplateforme",
+    "luma",
+    "pagebreak"
   ]
 }
