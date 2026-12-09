@@ -9,7 +9,7 @@ import 'package:game/domain/entities/motion_sensor.dart';
 const Size _smallScreen = Size(320, 568);
 
 /// The idle animations loop forever, so the test waits a fixed time instead of
-/// waiting for them to stop. 3,000 ms is past the stamp landing.
+/// waiting for them to stop.
 const Duration _waitBeforeCheck = Duration(milliseconds: 3_000);
 
 final List<

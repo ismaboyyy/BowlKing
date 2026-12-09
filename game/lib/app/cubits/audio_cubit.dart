@@ -3,8 +3,7 @@ import 'package:game/app/cubits/audio_state.dart';
 import 'package:game/domain/entities/sound.dart';
 import 'package:game/domain/repositories/audio_repository.dart';
 
-/// Plays every sound and the music. A failing sound never stops the game: it
-/// just stays silent.
+/// A failing sound never stops the game: it just stays silent.
 class AudioCubit extends Cubit<AudioState> {
   AudioCubit(this._repository) : super(const AudioIdle());
 

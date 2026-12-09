@@ -8,7 +8,7 @@ import 'package:game/app/theme/app_text_styles.dart';
 import 'package:game/app/theme/home_sizes.dart';
 import 'package:game/app/widgets/outlined_text.dart';
 
-// The pop shape of `bkPop` in animations.css: overshoot, then settle.
+/// The pop shape of `bkPop` in animations.css: overshoot, then settle.
 final Animatable<double> _pop = TweenSequence([
   TweenSequenceItem(
     tween: Tween(

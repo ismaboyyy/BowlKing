@@ -312,7 +312,7 @@ class _MissingSensorPainter extends CustomPainter {
       _stampRadius - _stampRing,
       Paint()..color = AppColors.coral,
     );
-    // Bar across the stamp that reads as no
+    // Mark over the stamp that says no
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromCenter(

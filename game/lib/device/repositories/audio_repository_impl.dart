@@ -23,7 +23,7 @@ const Map<Sound, String> soundFiles = {
 
 const String musicFile = 'music/background.mp3';
 
-// From 0 (silent) to 1 (full volume).
+/// From 0 (silent) to 1 (full volume).
 const double soundVolume = 0.4;
 const double musicVolume = 1;
 

@@ -62,8 +62,7 @@ class _HomeScene extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Stack(
     children: [
-      // Lane with the pins below the title, showing the settings, running on to
-      // the bottom of the screen behind the card
+      // Lane with the pins below the title, behind the settings card
       LaneSlot(
         top: height * HomeSizes.laneTop,
         child: LaneView(
