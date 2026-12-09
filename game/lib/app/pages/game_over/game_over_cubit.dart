@@ -14,7 +14,7 @@ class GameOverCubit extends Cubit<GameOverState> {
     var newHighScore = false;
     try {
       newHighScore = await _saveHighScore(score);
-    } catch (_) {
+    } on Exception {
       // A storage failure must not hide the final score.
     }
     if (!isClosed) {

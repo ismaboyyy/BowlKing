@@ -32,15 +32,7 @@ class PlayThrow {
       onSpeed: onSpeed,
       confirmedAim: confirmedAim,
     );
-    try {
-      await switch (detection.status) {
-        DetectionStatus.detected => _haptics.confirmThrow(),
-        DetectionStatus.notDetected => _haptics.rejectThrow(),
-        DetectionStatus.cancelled => Future<void>.value(),
-      }.timeout(_hapticsTimeout);
-    } catch (_) {
-      // A missing vibration must not stop the throw.
-    }
+    await _vibrate(detection.status);
     return (
       status: detection.status,
       result: detection.status == DetectionStatus.detected
@@ -53,5 +45,17 @@ class PlayThrow {
             )
           : null,
     );
+  }
+
+  Future<void> _vibrate(DetectionStatus status) async {
+    try {
+      await switch (status) {
+        DetectionStatus.detected => _haptics.confirmThrow(),
+        DetectionStatus.notDetected => _haptics.rejectThrow(),
+        DetectionStatus.cancelled => Future<void>.value(),
+      }.timeout(_hapticsTimeout);
+    } on Exception {
+      // A missing vibration must not stop the throw.
+    }
   }
 }

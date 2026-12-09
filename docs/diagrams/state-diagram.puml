@@ -79,15 +79,12 @@ state "BowlKing" as App {
   state "App Audio (AudioCubit)" as Audio {
     state "Idle" as AudioIdle : nothing plays yet
     state "Playing jingle" as Jingle
-    state "Playing music" as Music : background music loops
-    state "Music paused" as MusicPaused : app in the background
+    state "Playing music" as Music : background music loops,\nsilent while the app is hidden
 
     [*] --> AudioIdle
     AudioIdle --> Jingle : start()\napp opens
     Jingle --> Music : [jingle finished or failed]
-    Music --> Music : play(sound)\nstop(sound)
-    Music --> MusicPaused : app hidden
-    MusicPaused --> Music : app shown
+    Music --> Music : play(sound)\nstop(sound)\npauseMusic() [app hidden]\nresumeMusic() [app shown]
   }
 }
 

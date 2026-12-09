@@ -98,7 +98,7 @@ class _Phone extends StatelessWidget {
     painter: const _PhonePainter(),
     child: SizedBox.fromSize(
       size: AppSizes.phoneIconSize,
-      child: Center(
+      child: const Center(
         child: OutlinedText(
           '?',
           style: AppTextStyles.title,

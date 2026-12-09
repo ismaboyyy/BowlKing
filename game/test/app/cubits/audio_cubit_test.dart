@@ -11,7 +11,7 @@ class FakeAudioRepository implements AudioRepository {
 
   Future<void> _record(String call) async {
     calls.add(call);
-    if (fail) throw StateError('No audio');
+    if (fail) throw Exception('No audio');
   }
 
   @override

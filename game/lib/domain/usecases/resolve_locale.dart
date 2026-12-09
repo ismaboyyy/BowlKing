@@ -16,12 +16,12 @@ class ResolveLocale {
         _localeTimeout,
       );
       if (saved != null) return saved;
-    } catch (_) {
+    } on Exception {
       // A storage failure must not prevent choosing the phone's language.
     }
     try {
       return _deviceLocaleRepository.readDeviceLanguage() ?? Language.en;
-    } catch (_) {
+    } on Exception {
       return Language.en;
     }
   }
