@@ -24,7 +24,7 @@ echo "check: final newline..."
 # third-party folders as cspell.json.
 missing="$(git ls-files -z --cached --others --exclude-standard | while IFS= read -r -d '' file; do
   case "$file" in
-    (todo-vanilla/* | game/assets/* | game/android/* | game/ios/* | game/linux/* | game/macos/* | game/web/* | game/windows/*) continue ;;
+    (todo-vanilla/* | game/assets/* | game/android/* | game/ios/* | game/linux/* | game/macos/* | game/web/* | game/windows/* | docs/docs/report/images/* | *.pdf) continue ;;
   esac
   if [ -s "$file" ] && grep -Iq . "$file" && [ -n "$(tail -c1 "$file")" ]; then
     echo "  $file"

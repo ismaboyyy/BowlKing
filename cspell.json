@@ -21,11 +21,12 @@
     "todo-vanilla/**",
     "**/.gitignore",
     "**/.metadata",
-    "game/assets/**"
+    "game/assets/**",
+    "docs/docs/report/images/**"
   ],
   "overrides": [
     {
-      "filename": ["**/*_fr.arb", "**/*_fr.dart"],
+      "filename": ["**/*_fr.arb", "**/*_fr.dart", "docs/docs/report/*.typ"],
       "language": "en,fr"
     }
   ],
@@ -33,6 +34,10 @@
     "BowlKing",
     "Luckiest",
     "Fredoka",
+    "Figma",
+    "figma",
+    "smartquote",
+    "Bruegger",
     "Cubit",
     "Cubits",
     "gitmoji",
@@ -81,6 +86,25 @@
     "Pkotlin",
     "xcrun",
     "devicectl",
-    "iphoneos"
+    "iphoneos",
+    "Gronier",
+    "Tuor",
+    "perspicuité",
+    "Kortum",
+    "Laugwitz",
+    "Schrepp",
+    "USAB",
+    "LNCS",
+    "Fitts",
+    "Hyman",
+    "Rizzotti",
+    "Kaddouri",
+    "wireframes",
+    "multiplateforme",
+    "luma",
+    "pagebreak",
+    "tpdf",
+    "worktrees",
+    "simctl"
   ]
 }
