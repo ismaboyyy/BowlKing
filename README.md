@@ -2,6 +2,15 @@
 
 Mobile bowling game in Flutter, made for the MA_AdMoApp course.
 
+## Contents
+
+| Folder | What it contains |
+|---|---|
+| [`game/`](game/) | Flutter app, tests and previews |
+| [`docs/`](docs/) | Product, gameplay, design and architecture docs |
+| [`scripts/`](scripts/) | Project checks and helper scripts |
+| [`.github/`](.github/) | Pull request template and GitHub workflows |
+
 ## Getting started
 
 Run once, after cloning:

@@ -9,11 +9,6 @@ What's left to do, check or decide. Tick an item when it's done and keep it as o
 
 ## Open
 
-### Ask the teachers
-
-- [ ] Does the grading need the `flutter_clean_architecture` `View`, `Controller` and `Presenter`? If yes, only `app/pages/` changes.
-- [ ] Our defense if not: slide 10 (BLoC) shows a widget and a cubit per page going through a repository, and slide 8 (MVVM) maps to page = View, Cubit = ViewModel.
-
 ### Before v1
 
 - [ ] Code quality
@@ -29,7 +24,8 @@ What's left to do, check or decide. Tick an item when it's done and keep it as o
   - Strength bar with each ball. Is the fill on Result too slow or too fast?
   - Android: normal, backwards and sideways swings with both hands, and bringing the arm back after a backwards one. Then tell the team about the rule.
   - Android: calibration readings arrive within 3,000 ms, or Swing says the accelerometer is missing.
-- [ ] Documentation: `docs/`, `README.md` and `CONTRIBUTING.md` match the app.
+- [x] Update README and contribution instructions with Android wireless debugging, APK installation and launch.
+- [x] Add links to the main project folders near the top of README.
 - [x] Document Android setup and confirm a debug build and Wi-Fi launch on the Fairphone 6.
 - [x] Wave the Game over title too? No, it stays still.
 
