@@ -20,6 +20,8 @@ Mobile bowling game in Flutter, made for the MA_AdMoApp course. The game needs a
 | [`scripts/`](scripts/) | Project check script |
 | [`.github/`](.github/) | Pull request template and GitHub workflows |
 
+[Read the project report (PDF)](docs/docs/report/report.pdf).
+
 ## Getting started
 
 Run once, after cloning:

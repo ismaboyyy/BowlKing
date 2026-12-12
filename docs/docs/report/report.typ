@@ -121,7 +121,7 @@ _Note: a soft swing still hits the pins around your direction, but makes a chain
   caption: [The game loop],
 ) <game-loop>
 
-=== Notes
+#heading(level: 4, numbering: none, outlined: false)[Notes]
 
 - *Bumpers:* when on, the ball never falls in the gutter. When off, aiming too far to the side is a gutter.
 - *Scoring:* same as real bowling, for any number of pins and frames. The scorecard shows a strike as `X`, a spare as `/` and a ball with no pin down as `-`.
@@ -178,16 +178,10 @@ Below are the additional packages we used that aren't included in Flutter by def
 The course describes an interaction as a cycle in two halves.
 
 *Execution*
-
-+ Goal
-+ Intention
-+ Action
+- Goal, Intention,  Action
 
 *Evaluation*
-
-4. Perception
-5. Interpretation
-6. Evaluation of the result
+- Perception, Interpretation, Evaluation of the result
 
 A good design reduces the gap, called a gulf.
 
@@ -597,6 +591,8 @@ An inspection looks at the app with Nielsen's 10 heuristics, without users. The 
   [N/A],
 )
 
+The design addresses Nielsen's ten heuristics through consistent controls, visible game status, contextual instructions and recovery options. This review supports the interface choices described above. It does not establish that all usability problems have been identified.
+
 == User tests
 
 We tested the game with one person. The session follows three steps:
@@ -620,11 +616,9 @@ The five tasks cover setup, throwing, aiming, replay and language selection.
   [Switch the app to the other language.], [The Home screen text changes to the selected language.],
 )
 
-=== SUS
+=== SUS and UEQ-S
 
 The SUS has 10 statements rated from 1 to 5. The answers give a score from 0 to 100 for the perceived usability.
-
-=== UEQ-S
 
 The UEQ-S has eight pairs of opposite words rated from 1 to 7. Each answer becomes a value from -3 to +3. The first four pairs give the pragmatic quality and the last four the hedonic quality. A score above +0.8 is positive.
 
@@ -742,7 +736,7 @@ All three of us come from the Haute école d'ingénierie et d'architecture de Fr
 - *Design tools:* tools like #claude-design or #figma-make can now generate high-fidelity mockups, which speeds up development.
 - *Risks:* depending on AI tools, shipping code we didn't write line by line, and needing the skill to review it.
 
-== Possible improvements
+#heading(level: 2, numbering: none, outlined: false)[Possible improvements]
 
 - Add online multiplayer, so several players can compete with their own phone in the same game (the stretch goal from the specifications).
 - Add an online or local leaderboard. Currently only one high score is saved on the phone.

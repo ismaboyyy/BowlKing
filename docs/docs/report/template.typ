@@ -5,7 +5,7 @@
 #let project(title: "", course-name: "", version : "", years: "", class: "", authors: (), body) = {
   // Set the document's basic properties.
   set document(author: authors, title: title)
-  set page(numbering: "1", number-align: center, margin: (left:3cm, top:2cm,right:2cm,bottom:2cm))
+  set page(numbering: "1 / 1", number-align: center, margin: (left:3cm, top:2cm,right:2cm,bottom:2cm))
   set text(font: "Source Sans Pro", lang: "fr")
   set heading(numbering: "1.1")
 
