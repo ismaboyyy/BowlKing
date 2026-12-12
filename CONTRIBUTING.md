@@ -1,5 +1,7 @@
 # Contributing
 
+To connect an Android phone over Wi-Fi, send the APK and open the app, follow [Run the app: Android](README.md#android).
+
 Never push directly to `main`.
 
 Never delete a branch, local or on GitHub, without a human approving it. Nothing deletes branches automatically.
