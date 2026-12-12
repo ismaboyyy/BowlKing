@@ -15,7 +15,8 @@ abstract final class GameSizes {
   static const double liveAimOutline = 3;
   static const double scorecardPadding = 6;
   static const double cellWidth = 29;
-  // Room for the bonus ball marks of the last frame.
+
+  /// Room for the bonus ball marks of the last frame.
   static const double lastCellWidth = 38;
   static const double cellHeight = 36;
   static const double headerHeight =

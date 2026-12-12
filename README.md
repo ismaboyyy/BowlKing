@@ -2,6 +2,23 @@
 
 Mobile bowling game in Flutter, made for the MA_AdMoApp course.
 
+## Contents
+
+| Folder | What it contains |
+|---|---|
+| [`game/lib/app/`](game/lib/app/) | App shell, screens, Cubits, shared widgets, theme and translations |
+| [`game/lib/domain/`](game/lib/domain/) | Game rules, entities, use cases and repository interfaces |
+| [`game/lib/data/`](game/lib/data/) | Storage data sources and repository implementations |
+| [`game/lib/device/`](game/lib/device/) | Motion sensors, audio, haptics and device locale integrations |
+| [`game/test/`](game/test/) | Unit, Cubit and widget tests, organized like `game/lib/` |
+| [`game/preview/`](game/preview/) | Standalone previews for game screens and animations |
+| [`game/assets/`](game/assets/) | Fonts, images, music and sound effects |
+| [`docs/specs/`](docs/specs/) | Product specifications and reference screenshots |
+| [`docs/design/`](docs/design/) | Design tokens, animation timings and screen references |
+| [`docs/diagrams/`](docs/diagrams/) | Architecture, class and state diagrams with PDF exports |
+| [`scripts/`](scripts/) | Project check script |
+| [`.github/`](.github/) | Pull request template and GitHub workflows |
+
 ## Getting started
 
 Run once, after cloning:
@@ -114,7 +131,24 @@ The device ID comes from `flutter devices`. The app ID stays on the command line
 
 ### Android
 
-TODO: document how to run on an Android emulator and a real device, and check that the app builds for Android.
+Connect the phone and computer to the same Wi-Fi. On the phone, enable Developer options > Wireless debugging > Pair device with pairing code.
+
+From `game/`, pair using the address in that dialog, then enter its code:
+
+```bash
+adb pair <phone-ip>:<pairing-port>
+```
+
+Return to the Wireless debugging screen. Use its connection port for the commands below, not the pairing port:
+
+```bash
+adb connect <phone-ip>:<connection-port>
+flutter build apk --debug
+adb -s <phone-ip>:<connection-port> install -r build/app/outputs/flutter-apk/app-debug.apk
+adb -s <phone-ip>:<connection-port> shell am start -W -n ch.hesso.bowlking/.MainActivity
+```
+
+These commands build, send and install the APK, then open BowlKing. `-r` keeps the app's data. Use the Android SDK's `adb`; ports can change between sessions. Checked on a Fairphone 6.
 
 ## Throw animation preview
 

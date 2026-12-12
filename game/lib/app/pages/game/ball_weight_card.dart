@@ -36,29 +36,7 @@ class BallWeightCard extends StatelessWidget {
           ),
           const SizedBox(height: HomeSizes.gap),
           // One chip per ball weight, each with a small ball beside its name
-          Row(
-            spacing: HomeSizes.gap,
-            children: [
-              for (final option in BallWeight.values)
-                Expanded(
-                  child: OptionChip(
-                    key: ValueKey('weight-${option.name}'),
-                    label: switch (option) {
-                      BallWeight.light => text.ballLight,
-                      BallWeight.medium => text.ballMedium,
-                      BallWeight.heavy => text.ballHeavy,
-                    },
-                    selected: option == weight,
-                    style: AppTextStyles.caption,
-                    leading: _BallDot(option),
-                    onSelected: () {
-                      audio.play(Sound.chipSelect);
-                      cubit.selectWeight(option);
-                    },
-                  ),
-                ),
-            ],
-          ),
+          _WeightChips(selected: weight),
           const SizedBox(height: HomeSizes.gap),
           // Short text under the chips that changes with the selected weight
           Text(
@@ -89,6 +67,42 @@ class BallWeightCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _WeightChips extends StatelessWidget {
+  const _WeightChips({required this.selected});
+
+  final BallWeight selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
+    final cubit = context.read<GameCubit>();
+    final audio = context.read<AudioCubit>();
+    return Row(
+      spacing: HomeSizes.gap,
+      children: [
+        for (final option in BallWeight.values)
+          Expanded(
+            child: OptionChip(
+              key: ValueKey('weight-${option.name}'),
+              label: switch (option) {
+                BallWeight.light => text.ballLight,
+                BallWeight.medium => text.ballMedium,
+                BallWeight.heavy => text.ballHeavy,
+              },
+              selected: option == selected,
+              style: AppTextStyles.caption,
+              leading: _BallDot(option),
+              onSelected: () {
+                audio.play(Sound.chipSelect);
+                cubit.selectWeight(option);
+              },
+            ),
+          ),
+      ],
     );
   }
 }

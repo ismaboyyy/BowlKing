@@ -19,8 +19,7 @@ const Duration peakSettleWindow = Duration(milliseconds: 80);
 const Duration peakCaptureWindow = Duration(milliseconds: 300);
 const double _peakDropRatio = 0.9;
 
-/// How much of the turn around the forward peak goes backwards in a swing that
-/// does not count.
+/// The share of the turn that goes backwards in a swing that does not count.
 const double _backwardsShare = 0.5;
 
 /// Readings on each side of the forward peak that tell its direction.
@@ -44,9 +43,8 @@ class ThrowDetection extends Equatable {
   final double speed;
   final double aimAngle;
 
-  /// The axis comes from the backswing, so a fast wrist turn at release is not
-  /// taken for the swing.
-  /// Incomplete recordings wait for the forward peak to settle.
+  /// The axis comes from the backswing, not from a fast wrist turn at release.
+  /// An incomplete recording waits for the forward peak to settle.
   static ThrowDetection evaluateSwing(
     List<GyroscopeReading> readings, {
     bool isComplete = true,
@@ -67,57 +65,26 @@ class ThrowDetection extends Equatable {
   static double liveSpeed(List<GyroscopeReading> readings) =>
       _findThrow(readings)?.forwardPeak ?? 0;
 
-  /// Only measures the part of the gesture captured by the throw detector.
-  static ({double backswingDegrees, double followThroughDegrees})?
-  measureFollowThrough(List<GyroscopeReading> readings) {
-    final swing = _findThrow(readings);
-    if (swing == null) return null;
-    return (
-      backswingDegrees: _measureAngle(
-        readings,
-        swing.backswingStart,
-        swing.backswingEnd,
-        swing.axis,
-        -1,
-      ),
-      followThroughDegrees: _measureAngle(
-        readings,
-        swing.forwardPeakIndex,
-        swing.forwardEnd,
-        swing.axis,
-        1,
-      ),
-    );
-  }
-
   @override
   List<Object> get props => [status, speed, aimAngle];
 }
 
 class _Swing {
   const _Swing({
-    required this.backswingStart,
     required this.backswingEnd,
     required this.backswingPeak,
     required this.forwardPeak,
     required this.settled,
     required this.aimAngle,
-    required this.axis,
-    required this.forwardPeakIndex,
-    required this.forwardEnd,
     required this.goesBackwards,
   });
 
   final bool goesBackwards;
-  final int backswingStart;
   final int backswingEnd;
   final double backswingPeak;
   final double forwardPeak;
   final bool settled;
   final double aimAngle;
-  final (double, double, double) axis;
-  final int forwardPeakIndex;
-  final int forwardEnd;
 
   bool get isThrow =>
       backswingPeak >= backswingThreshold &&
@@ -126,7 +93,6 @@ class _Swing {
       !goesBackwards;
 }
 
-/// The first swing that counts as a throw.
 _Swing? _findThrow(List<GyroscopeReading> readings) {
   var from = 0;
   while (true) {
@@ -185,15 +151,11 @@ _Swing? _findSwing(List<GyroscopeReading> readings, {required int from}) {
     backswingPeakTime: backswingPeakTime,
   );
   return _Swing(
-    backswingStart: start,
     backswingEnd: end,
     backswingPeak: backswingPeak,
     forwardPeak: forward.peak,
     settled: forward.settled,
     aimAngle: forward.aimAngle,
-    axis: (axisX, axisY, axisZ),
-    forwardPeakIndex: forward.peakIndex,
-    forwardEnd: forward.end,
     goesBackwards: _leansBackwards(
       readings,
       from: max(end + 1, forward.peakIndex - _peakNeighbors),
@@ -269,33 +231,6 @@ _measureForward(
     peakIndex: peakIndex,
     end: end,
   );
-}
-
-double _measureAngle(
-  List<GyroscopeReading> readings,
-  int start,
-  int end,
-  (double, double, double) axis,
-  int direction,
-) {
-  double rateOf(GyroscopeReading reading) => max(
-    0.0,
-    direction *
-        (reading.x * axis.$1 + reading.y * axis.$2 + reading.z * axis.$3),
-  );
-  var radians = 0.0;
-  for (var i = start + 1; i <= end; i++) {
-    final previous = readings[i - 1];
-    final current = readings[i];
-    final elapsed = current.timestamp.difference(previous.timestamp);
-    if (elapsed <= Duration.zero) continue;
-    radians +=
-        (rateOf(previous) + rateOf(current)) /
-        2 *
-        elapsed.inMicroseconds /
-        Duration.microsecondsPerSecond;
-  }
-  return radians * 180 / pi;
 }
 
 double _magnitudeOf(GyroscopeReading reading) =>

@@ -1,11 +1,11 @@
 import 'package:game/device/datasources/vibration_data_source.dart';
 import 'package:game/domain/repositories/haptics_repository.dart';
 
-// Long enough to feel in a swinging hand, the gap long enough to count two.
+/// Long enough to feel in a swinging hand, the gap long enough to count two.
 const Duration buzzLength = Duration(milliseconds: 200);
 const Duration buzzGap = Duration(milliseconds: 150);
 
-// Shorter than a buzz, so it reads as an impact and not as a detected throw.
+/// Shorter than a buzz, so it reads as an impact and not as a detected throw.
 const Duration knockLength = Duration(milliseconds: 100);
 
 class HapticsRepositoryImpl implements HapticsRepository {
@@ -17,7 +17,7 @@ class HapticsRepositoryImpl implements HapticsRepository {
   Future<void> tap() async {
     try {
       await _dataSource.tap();
-    } catch (_) {
+    } on Exception {
       // Touch feedback must never block a control.
     }
   }
@@ -38,7 +38,7 @@ class HapticsRepositoryImpl implements HapticsRepository {
   Future<void> hitPins() async {
     try {
       await _dataSource.vibrate([0, knockLength.inMilliseconds]);
-    } catch (_) {
+    } on Exception {
       // The result must show even when the phone cannot vibrate.
     }
   }

@@ -130,7 +130,7 @@ class LaneDrawing {
           [0, 0.45, 1],
         ),
     );
-    // Stripe around the pin neck, kept inside the pin
+    // Mark around the pin neck, kept inside the pin
     canvas.save();
     canvas.clipPath(_pinShape);
     canvas.drawRect(
@@ -197,7 +197,6 @@ class LaneDrawing {
       ),
   );
 
-  /// A bumper rail along the whole length of one edge of the lane.
   Path bumper({required bool left}) {
     final outer = left ? 0.0 : 1.0;
     final inner = left ? _bumperWidth : 1 - _bumperWidth;

@@ -168,7 +168,6 @@ void main() {
     throwDetector.aimChanged?.call(0.2);
     cubit.confirmAim();
 
-    // A heavy ball reaches full power at twice the speed of 6 rad/s
     throwDetector.speedChanged?.call(6);
     expect(cubit.state.power, 0.5);
     cubit.cancelThrow();

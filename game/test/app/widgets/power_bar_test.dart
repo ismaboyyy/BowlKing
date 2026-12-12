@@ -71,7 +71,7 @@ void main() {
       );
       expect(_filled(tester), 0);
 
-      await tester.pump(powerRevealDuration ~/ 2);
+      await tester.pump(powerFillFromEmptyDuration ~/ 2);
       expect(_filled(tester), allOf(greaterThan(0), lessThan(0.8)));
       await tester.pumpAndSettle();
       expect(_filled(tester), 0.8);
@@ -80,7 +80,7 @@ void main() {
     testWidgets('fills smoothly when the power changes', (tester) async {
       await _pump(tester, 'en', 0);
       await _pump(tester, 'en', 1);
-      await tester.pump(powerFillDuration ~/ 2);
+      await tester.pump(powerCatchUpDuration ~/ 2);
 
       expect(_filled(tester), allOf(greaterThan(0), lessThan(1)));
       await tester.pumpAndSettle();

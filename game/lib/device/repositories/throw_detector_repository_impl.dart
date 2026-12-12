@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:developer';
 
 import 'package:game/device/datasources/motion_data_source.dart';
 import 'package:game/domain/entities/detection_status.dart';
@@ -8,8 +7,6 @@ import 'package:game/domain/entities/motion_sensor.dart';
 import 'package:game/domain/entities/throw_detection.dart';
 import 'package:game/domain/entities/throw_aim.dart';
 import 'package:game/domain/repositories/throw_detector_repository.dart';
-
-const bool _traceThrow = bool.fromEnvironment('TRACE_THROW');
 
 class ThrowDetectorRepositoryImpl implements ThrowDetectorRepository {
   ThrowDetectorRepositoryImpl(
@@ -24,7 +21,7 @@ class ThrowDetectorRepositoryImpl implements ThrowDetectorRepository {
   final Duration window;
   final Duration startupWindow;
 
-  Completer<ThrowDetection>? _detection;
+  _Attempt? _attempt;
   StreamSubscription<GyroscopeReading>? _subscription;
   Timer? _timer;
 
@@ -56,80 +53,46 @@ class ThrowDetectorRepositoryImpl implements ThrowDetectorRepository {
     Future<double?>? confirmedAim,
   }) {
     cancelDetection();
-    final detection = Completer<ThrowDetection>();
-    _detection = detection;
-    final readings = <GyroscopeReading>[];
-    ThrowAim? aim;
-    double? lockedAngle;
-    var armed = false;
-    var reportedSpeed = 0.0;
-
-    void finish(ThrowDetection result) {
-      if (_traceThrow && result.status == DetectionStatus.detected) {
-        final angles = ThrowDetection.measureFollowThrough(readings);
-        if (angles != null) {
-          log(
-            'Backswing: ${angles.backswingDegrees.toStringAsFixed(1)} degrees, '
-            'follow-through: ${angles.followThroughDegrees.toStringAsFixed(1)} degrees',
-            name: 'BowlKing',
-          );
-        }
-      }
-      _finish(result);
-    }
-
-    void collect(GyroscopeReading reading) {
-      if (_detection != detection) return;
-      final tracker = aim;
-      if (tracker == null) return;
-      final turned = tracker.add(reading);
-      final angle = lockedAngle ?? turned;
-      if (lockedAngle == null) onAim?.call(angle);
-      if (!armed || _detection != detection) return;
-      readings.add(reading.withAim(angle, side: tracker.sideRate(reading)));
-      final speed = ThrowDetection.liveSpeed(readings);
-      if (speed != reportedSpeed) {
-        reportedSpeed = speed;
-        onSpeed?.call(speed);
-      }
-      final result = ThrowDetection.evaluateSwing(readings, isComplete: false);
-      if (result.status == DetectionStatus.detected) finish(result);
-    }
-
+    final attempt = _Attempt(onAim: onAim, onSpeed: onSpeed);
+    _attempt = attempt;
     _subscription = _dataSource
         .watchGyroscope()
         .timeout(window)
         .listen(
-          collect,
+          (reading) => _collect(attempt, reading),
           onError: (Object _) => _fail(MotionSensor.gyroscope),
           onDone: () => _fail(MotionSensor.gyroscope),
         );
-    unawaited(() async {
-      try {
-        final gravity = await _dataSource.readGravity().timeout(startupWindow);
-        if (_detection != detection) return;
-        aim = ThrowAim(gravity);
-        onAim?.call(0);
-        if (confirmedAim != null) {
-          lockedAngle = await confirmedAim;
-          if (_detection != detection) return;
-          if (lockedAngle == null) {
-            cancelDetection();
-            return;
-          }
+    unawaited(_prepare(attempt, confirmedAim));
+    return attempt.detection.future;
+  }
+
+  void _collect(_Attempt attempt, GyroscopeReading reading) {
+    if (_attempt != attempt) return;
+    final result = attempt.add(reading);
+    if (result != null) _finish(result);
+  }
+
+  Future<void> _prepare(_Attempt attempt, Future<double?>? confirmedAim) async {
+    try {
+      final gravity = await _dataSource.readGravity().timeout(startupWindow);
+      if (_attempt != attempt) return;
+      attempt.calibrate(gravity);
+      double? lockedAngle;
+      if (confirmedAim != null) {
+        lockedAngle = await confirmedAim;
+        if (_attempt != attempt) return;
+        if (lockedAngle == null) {
+          cancelDetection();
+          return;
         }
-        if (_detection != detection) return;
-        aim!.lock();
-        armed = true;
-        _timer = Timer(
-          timeout,
-          () => finish(ThrowDetection.evaluateSwing(readings)),
-        );
-      } catch (_) {
-        if (_detection == detection) _fail(MotionSensor.accelerometer);
       }
-    }());
-    return detection.future;
+      if (_attempt != attempt) return;
+      attempt.arm(lockedAngle);
+      _timer = Timer(timeout, () => _finish(attempt.evaluate()));
+    } catch (_) {
+      if (_attempt == attempt) _fail(MotionSensor.accelerometer);
+    }
   }
 
   @override
@@ -155,8 +118,56 @@ class ThrowDetectorRepositoryImpl implements ThrowDetectorRepository {
     _subscription = null;
     _timer?.cancel();
     _timer = null;
-    final detection = _detection;
-    _detection = null;
+    final detection = _attempt?.detection;
+    _attempt = null;
     return detection;
+  }
+}
+
+class _Attempt {
+  _Attempt({this.onAim, this.onSpeed});
+
+  final void Function(double angle)? onAim;
+  final void Function(double speed)? onSpeed;
+  final Completer<ThrowDetection> detection = Completer();
+  final List<GyroscopeReading> _readings = [];
+  ThrowAim? _aim;
+  double? _lockedAngle;
+  bool _isArmed = false;
+  double _reportedSpeed = 0;
+
+  void calibrate(({double x, double y, double z}) gravity) {
+    _aim = ThrowAim(gravity);
+    onAim?.call(0);
+  }
+
+  /// Without a [lockedAngle], the aim keeps following the phone.
+  void arm(double? lockedAngle) {
+    _lockedAngle = lockedAngle;
+    _aim!.lock();
+    _isArmed = true;
+  }
+
+  ThrowDetection? add(GyroscopeReading reading) {
+    final aim = _aim;
+    if (aim == null) return null;
+    final turned = aim.add(reading);
+    final angle = _lockedAngle ?? turned;
+    if (_lockedAngle == null) onAim?.call(angle);
+    // onAim may have cancelled the detection
+    if (!_isArmed || detection.isCompleted) return null;
+    _readings.add(reading.withAim(angle, side: aim.sideRate(reading)));
+    _reportSpeed();
+    final result = ThrowDetection.evaluateSwing(_readings, isComplete: false);
+    return result.status == DetectionStatus.detected ? result : null;
+  }
+
+  ThrowDetection evaluate() => ThrowDetection.evaluateSwing(_readings);
+
+  void _reportSpeed() {
+    final speed = ThrowDetection.liveSpeed(_readings);
+    if (speed == _reportedSpeed) return;
+    _reportedSpeed = speed;
+    onSpeed?.call(speed);
   }
 }

@@ -30,7 +30,7 @@ class HomeCubit extends Cubit<HomeState> {
   Future<int> _readHighScore() async {
     try {
       return await _repository.readHighScore().timeout(_recordTimeout);
-    } catch (_) {
+    } on Exception {
       // A missing record must not block a new game.
       return 0;
     }
@@ -39,7 +39,7 @@ class HomeCubit extends Cubit<HomeState> {
   Future<bool?> _readBumpers() async {
     try {
       return await _bumpersRepository.readBumpers().timeout(_recordTimeout);
-    } catch (_) {
+    } on Exception {
       // An unreadable choice falls back to the default.
       return null;
     }
@@ -50,7 +50,7 @@ class HomeCubit extends Cubit<HomeState> {
     emit(state.copyWith(settings: state.settings.copyWith(bumpers: bumpers)));
     _bumpersRepository.saveBumpers(bumpers).catchError((Object _) {
       // A failed save keeps the switch for this session only.
-    });
+    }, test: (Object error) => error is Exception);
   }
 
   void selectPins(int count) {

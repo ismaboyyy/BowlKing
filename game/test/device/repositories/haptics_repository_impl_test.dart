@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game/device/datasources/vibration_data_source.dart';
 import 'package:game/device/repositories/haptics_repository_impl.dart';
@@ -5,17 +6,17 @@ import 'package:game/device/repositories/haptics_repository_impl.dart';
 class _FakeVibrationDataSource implements VibrationDataSource {
   final List<List<int>> patterns = [];
   int taps = 0;
-  bool fails = false;
+  Object? failure;
 
   @override
   Future<void> tap() async {
-    if (fails) throw StateError('Vibrator unavailable');
+    if (failure case final failure?) throw failure;
     taps++;
   }
 
   @override
   Future<void> vibrate(List<int> pattern) async {
-    if (fails) throw StateError('Vibrator unavailable');
+    if (failure case final failure?) throw failure;
     patterns.add(pattern);
   }
 }
@@ -33,8 +34,17 @@ void main() {
     });
 
     test('a failed tick does not block the control', () async {
-      final dataSource = _FakeVibrationDataSource()..fails = true;
+      final dataSource = _FakeVibrationDataSource()
+        ..failure = MissingPluginException();
       await expectLater(HapticsRepositoryImpl(dataSource).tap(), completes);
+    });
+
+    test('a programming error is not swallowed', () async {
+      final dataSource = _FakeVibrationDataSource()
+        ..failure = StateError('Bug');
+      final repository = HapticsRepositoryImpl(dataSource);
+      await expectLater(repository.tap(), throwsStateError);
+      await expectLater(repository.hitPins(), throwsStateError);
     });
 
     test('a confirmed throw buzzes once', () async {
@@ -69,7 +79,8 @@ void main() {
     });
 
     test('a failed pin hit does not block the result', () async {
-      final dataSource = _FakeVibrationDataSource()..fails = true;
+      final dataSource = _FakeVibrationDataSource()
+        ..failure = PlatformException(code: 'unavailable');
       await expectLater(HapticsRepositoryImpl(dataSource).hitPins(), completes);
     });
   });

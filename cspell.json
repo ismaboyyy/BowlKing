@@ -37,6 +37,7 @@
     "Figma",
     "figma",
     "smartquote",
+    "Bruegger",
     "Cubit",
     "Cubits",
     "gitmoji",
@@ -101,6 +102,9 @@
     "wireframes",
     "multiplateforme",
     "luma",
-    "pagebreak"
+    "pagebreak",
+    "tpdf",
+    "worktrees",
+    "simctl"
   ]
 }

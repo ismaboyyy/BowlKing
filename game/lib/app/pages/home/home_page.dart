@@ -7,10 +7,12 @@ import 'package:game/app/pages/home/home_logo.dart';
 import 'package:game/app/pages/home/home_settings_card.dart';
 import 'package:game/app/pages/home/home_state.dart';
 import 'package:game/app/theme/home_sizes.dart';
+import 'package:game/app/widgets/bottom_slot.dart';
 import 'package:game/app/widgets/fit_screen.dart';
 import 'package:game/app/widgets/lane_slot.dart';
 import 'package:game/app/widgets/lane_view.dart';
 import 'package:game/app/widgets/sky_background.dart';
+import 'package:game/app/widgets/top_slot.dart';
 import 'package:game/domain/entities/pin_layout.dart';
 
 class HomePage extends StatelessWidget {
@@ -62,8 +64,7 @@ class _HomeScene extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Stack(
     children: [
-      // Lane with the pins below the title, showing the settings, running on to
-      // the bottom of the screen behind the card
+      // Lane with the pins below the title, behind the settings card
       LaneSlot(
         top: height * HomeSizes.laneTop,
         child: LaneView(
@@ -72,12 +73,7 @@ class _HomeScene extends StatelessWidget {
         ),
       ),
       // Top bar with the high score and the language switch
-      Positioned(
-        top: HomeSizes.pagePadding,
-        left: HomeSizes.pagePadding,
-        right: HomeSizes.pagePadding,
-        child: HomeHeader(highScore: state.highScore),
-      ),
+      TopSlot(child: HomeHeader(highScore: state.highScore)),
       // Game logo above the lane, popping in then swaying
       Positioned(
         top: height * HomeSizes.logoTop,
@@ -87,12 +83,7 @@ class _HomeScene extends StatelessWidget {
         child: const HomeLogo(),
       ),
       // Bottom card where the player sets up the game and starts it
-      Positioned(
-        bottom: HomeSizes.pagePadding + MediaQuery.paddingOf(context).bottom,
-        left: HomeSizes.pagePadding,
-        right: HomeSizes.pagePadding,
-        child: HomeSettingsCard(state: state),
-      ),
+      BottomSlot(child: HomeSettingsCard(state: state)),
     ],
   );
 }

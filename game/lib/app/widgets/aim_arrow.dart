@@ -25,9 +25,9 @@ class AimArrow extends StatelessWidget {
       child: Transform.rotate(
         angle: angle,
         alignment: Alignment.bottomCenter,
-        child: CustomPaint(
+        child: const CustomPaint(
           size: GameSizes.liveAimSize,
-          painter: const _ArrowPainter(),
+          painter: _ArrowPainter(),
         ),
       ),
     ),

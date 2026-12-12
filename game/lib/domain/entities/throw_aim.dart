@@ -5,8 +5,7 @@ import 'package:game/domain/entities/gyroscope_reading.dart';
 const double maxAimAngle = pi / 6;
 const double _minimumRotation = 1e-9;
 
-/// Under this, flattened, the phone points too straight up or down to tell
-/// which way is forward.
+/// Below this, the phone points too straight up or down to tell forward.
 const double _clearForward = 0.3;
 
 typedef _Vector = (double, double, double);
@@ -73,10 +72,9 @@ class ThrowAim {
     return _angle;
   }
 
-  /// Takes forward from how the player holds the phone to look at the screen:
-  /// where its top and its back point, flattened.
+  /// Call as the aim is confirmed, while the player looks at the screen.
   void lock() {
-    final look = _fromStart(0, 1, -1);
+    final look = _toStartAxes(0, 1, -1);
     final rise = _dot(look, _up);
     final (ux, uy, uz) = _up;
     final flat = (
@@ -90,15 +88,14 @@ class ThrowAim {
     _side = (y * uz - z * uy, z * ux - x * uz, x * uy - y * ux);
   }
 
-  /// The turn rate of [reading] around the side axis noted by [lock], in rad/s.
+  /// In rad/s, positive forward. 0 unless [lock] could tell forward.
   double sideRate(GyroscopeReading reading) {
     final side = _side;
     if (side == null) return 0;
-    return _dot(_fromStart(reading.x, reading.y, reading.z), side);
+    return _dot(_toStartAxes(reading.x, reading.y, reading.z), side);
   }
 
-  /// A vector along the phone's axes now, along the axes it had at the start.
-  _Vector _fromStart(double x, double y, double z) {
+  _Vector _toStartAxes(double x, double y, double z) {
     final tx = 2 * (_y * z - _z * y);
     final ty = 2 * (_z * x - _x * z);
     final tz = 2 * (_x * y - _y * x);
