@@ -22,11 +22,12 @@
     "**/.gitignore",
     "**/.metadata",
     "game/assets/**",
-    "docs/docs/report/images/**"
+    "docs/report/images/**",
+    "docs/report/annexes/**"
   ],
   "overrides": [
     {
-      "filename": ["**/*_fr.arb", "**/*_fr.dart", "docs/docs/report/*.typ"],
+      "filename": ["**/*_fr.arb", "**/*_fr.dart", "docs/report/*.typ"],
       "language": "en,fr"
     }
   ],

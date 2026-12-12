@@ -1,6 +1,6 @@
 # BowlKing - User manual
 
-Mobile bowling game in Flutter, made for the MA_AdMoApp course. The game needs an Android or iOS phone with a gyroscope and an accelerometer. [Run the app](#run-the-app) explains how to install it and [Play](#play) how to use it. The [project report](docs/docs/report/report.pdf) has more on the game, including the rules in detail.
+Mobile bowling game in Flutter, made for the MA_AdMoApp course. The game needs an Android or iOS phone with a gyroscope and an accelerometer. [Run the app](#run-the-app) explains how to install it and [Play](#play) how to use it. The [project report](docs/report/report.pdf) has more on the game, including the rules in detail.
 
 ## Contents
 
@@ -16,11 +16,11 @@ Mobile bowling game in Flutter, made for the MA_AdMoApp course. The game needs a
 | [`docs/specs/`](docs/specs/) | Product specifications and reference screenshots |
 | [`docs/design/`](docs/design/) | Design tokens, animation timings and screen references |
 | [`docs/diagrams/`](docs/diagrams/) | Architecture, class and state diagrams with PDF exports |
-| [`docs/docs/report/`](docs/docs/report/) | Project report ([PDF](docs/docs/report/report.pdf)) and its annexes |
+| [`docs/report/`](docs/report/) | Project report ([PDF](docs/report/report.pdf)) and its annexes |
 | [`scripts/`](scripts/) | Project check script |
 | [`.github/`](.github/) | Pull request template and GitHub workflows |
 
-[Read the project report (PDF)](docs/docs/report/report.pdf).
+[Read the project report (PDF)](docs/report/report.pdf).
 
 ## Getting started
 

@@ -264,7 +264,7 @@ This helps a lot with the sensors: we can replace them with fakes, in the tests 
 
 #figure(
   image("images/game-architecture-sample.svg", width: 100%),
-  caption: [Architecture of the game page (sample)],
+  caption: [Architecture of the game page (sample) (here is the #link("https://github.com/ismaboyyy/BowlKing/blob/main/docs/report/annexes/diagrams/architecture-diagram.pdf")[full diagram])],
 ) <architecture>
 
 The full architecture and class diagrams are in the repository, in #link("https://github.com/ismaboyyy/BowlKing/tree/main/docs/diagrams")[`docs/diagrams/`]. They show every page and every class, so they are too big to read on a page of this report.
@@ -283,7 +283,7 @@ The domain also has three use cases. A use case is a small class for an action t
 
 #figure(
   image("images/throw-class-sample.svg", width: 13cm),
-  caption: [Classes of a throw (sample)],
+  caption: [Classes of a throw (sample) (here is the #link("https://github.com/ismaboyyy/BowlKing/blob/main/docs/report/annexes/diagrams/class-diagram.pdf")[full diagram])],
 ) <class-diagram>
 
 == Gyroscope and accelerometer
@@ -383,7 +383,7 @@ The game itself is a single page, `GamePage`, and `GameCubit` decides which view
 
 #figure(
   image("images/game-state-sample.svg", width: 12cm),
-  caption: [State diagram of the game page (sample)],
+  caption: [State diagram of the game page (sample) (here is the #link("https://github.com/ismaboyyy/BowlKing/blob/main/docs/report/annexes/diagrams/state-diagram.pdf")[full diagram])],
 ) <state-diagram>
 
 == Storage
@@ -437,7 +437,7 @@ MA_AdMoApp/
 ├── docs/
 │   ├── design/                     colors, fonts, screen mockups, animations
 │   ├── diagrams/                   architecture, class and state diagrams
-│   ├── docs/                       this report, its images and annexes
+│   ├── report/                     this report, its images and annexes
 │   ├── specs/                      original specifications and planning
 │   └── *.md                        architecture, game rules
 ├── scripts/                        check.sh: spelling, format, analyzer, tests
@@ -673,7 +673,7 @@ Agents have a tendency to forget information over time and struggle to stay cons
   [`AGENTS-HISTORY.md`], [The log of what the agents did, and why],
 )
 
-Most of the files above are plain markdown. Additionally, the diagrams are written in PlantUML (it takes text and turns it into a UML diagram) and we made the screen mockups with #claude-design. Having files in text format makes it easier for agents to read them.
+Most of the files above are plain markdown. Additionally, the diagrams are written in #link("https://plantuml.com/")[PlantUML] (it takes text and turns it into a UML diagram) and we made the screen mockups with #claude-design. Having files in text format makes it easier for agents to read them.
 
 === AGENTS.md
 
