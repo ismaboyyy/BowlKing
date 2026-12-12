@@ -114,7 +114,24 @@ The device ID comes from `flutter devices`. The app ID stays on the command line
 
 ### Android
 
-TODO: document how to run on an Android emulator and a real device, and check that the app builds for Android.
+Connect the phone and computer to the same Wi-Fi. On the phone, enable Developer options > Wireless debugging > Pair device with pairing code.
+
+From `game/`, pair using the address in that dialog, then enter its code:
+
+```bash
+adb pair <phone-ip>:<pairing-port>
+```
+
+Return to the Wireless debugging screen. Use its connection port for the commands below, not the pairing port:
+
+```bash
+adb connect <phone-ip>:<connection-port>
+flutter build apk --debug
+adb -s <phone-ip>:<connection-port> install -r build/app/outputs/flutter-apk/app-debug.apk
+adb -s <phone-ip>:<connection-port> shell am start -W -n ch.hesso.bowlking/.MainActivity
+```
+
+These commands build, send and install the APK, then open BowlKing. `-r` keeps the app's data. Use the Android SDK's `adb`; ports can change between sessions. Checked on a Fairphone 6.
 
 ## Throw animation preview
 

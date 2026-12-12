@@ -30,6 +30,7 @@ What's left to do, check or decide. Tick an item when it's done and keep it as o
   - Android: normal, backwards and sideways swings with both hands, and bringing the arm back after a backwards one. Then tell the team about the rule.
   - Android: calibration readings arrive within 3,000 ms, or Swing says the accelerometer is missing.
 - [ ] Documentation: `docs/`, `README.md` and `CONTRIBUTING.md` match the app.
+- [x] Document Android setup and confirm a debug build and Wi-Fi launch on the Fairphone 6.
 - [x] Wave the Game over title too? No, it stays still.
 
 ## Notes
