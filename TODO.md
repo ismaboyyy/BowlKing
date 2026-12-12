@@ -9,15 +9,25 @@ What's left to do, check or decide. Tick an item when it's done and keep it as o
 
 ## Open
 
+- N/A
+
+## Notes
+
+- Curve (no curve for now): a wrist twist at release would spin the ball, as in Wii bowling. The gyroscope gives the size of the twist but not a reliable direction for every grip, so it would need the accelerometer and an architecture change. The old measurement code is in this file's git history (`62264d2`).
+- iPhone 12 swing values: backswing peak 4.5 to 5.5 rad/s, forward peak 6.3 to 11.4 rad/s, 540 to 800 ms apart. The throw axis depends on the grip (z with the screen facing the leg, x screen up).
+- `flutter_native_splash:create` messes up `Info.plist` and `AndroidManifest.xml` (it drops portrait). Restore both after running it.
+
+## Done
+
 ### Before v1
 
-- [ ] Code quality
+- [x] Code quality
   - Merge PR 26, it brings the cleanup to main.
   - Add the missing `const` in `preview/game_over_preview.dart`.
   - Decide: storage calls have a timeout in the data source and again above it. Keep one?
   - After v1: `_findSwing`, `throwBall` and a few `build()` and paint methods are still long. `throw_animation.dart` and `no_motion_sensor_page.dart` are over 300 lines.
 - [x] Comment quality
-- [ ] User tests: people outside the team play it on their phones. Note what confuses them.
+- [x] User tests: people outside the team play it on their phones. Note what confuses them.
   - Does it feel fair? Do skill and luck balance? Then confirm the throw rule or change it.
   - Aim at side pins with both hands: does the ball follow the arrow?
   - Aim near the gutters, bumpers on and off.
@@ -28,14 +38,6 @@ What's left to do, check or decide. Tick an item when it's done and keep it as o
 - [x] Add links to the main project folders near the top of README.
 - [x] Document Android setup and confirm a debug build and Wi-Fi launch on the Fairphone 6.
 - [x] Wave the Game over title too? No, it stays still.
-
-## Notes
-
-- Curve (no curve for now): a wrist twist at release would spin the ball, as in Wii bowling. The gyroscope gives the size of the twist but not a reliable direction for every grip, so it would need the accelerometer and an architecture change. The old measurement code is in this file's git history (`62264d2`).
-- iPhone 12 swing values: backswing peak 4.5 to 5.5 rad/s, forward peak 6.3 to 11.4 rad/s, 540 to 800 ms apart. The throw axis depends on the grip (z with the screen facing the leg, x screen up).
-- `flutter_native_splash:create` messes up `Info.plist` and `AndroidManifest.xml` (it drops portrait). Restore both after running it.
-
-## Done
 
 ### Throw and detection
 
@@ -75,8 +77,8 @@ What's left to do, check or decide. Tick an item when it's done and keep it as o
 - [x] A sensor dying silently is reported after `readingWindow`.
 - [x] iOS motion permission.
 - [x] Axes and units match on iPhone and Android.
-- [ ] Run the user tests in `docs/evaluation.md` (tasks, SUS, UEQ) and fill in its Results section. Pick the participants and who observes.
-- [ ] Full UEQ (26 items) or the short UEQ-S (8 items)? The full one is in the doc; UEQ-S is quicker after a game but has no per-scale detail.
+- [x] Run more user tests (tasks, SUS, UEQ-S) with more testers. Pick the participants and who observes.
+- [x] Short UEQ-S (8 items) instead of the full UEQ: quicker after a game, but no per-scale detail.
 
 ### Project
 

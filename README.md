@@ -1,6 +1,6 @@
-# BowlKing
+# BowlKing - User manual
 
-Mobile bowling game in Flutter, made for the MA_AdMoApp course.
+Mobile bowling game in Flutter, made for the MA_AdMoApp course. The game needs an Android or iOS phone with a gyroscope and an accelerometer. [Run the app](#run-the-app) explains how to install it and [Play](#play) how to use it. The [project report](docs/docs/report/report.pdf) has more on the game, including the rules in detail.
 
 ## Contents
 
@@ -16,6 +16,7 @@ Mobile bowling game in Flutter, made for the MA_AdMoApp course.
 | [`docs/specs/`](docs/specs/) | Product specifications and reference screenshots |
 | [`docs/design/`](docs/design/) | Design tokens, animation timings and screen references |
 | [`docs/diagrams/`](docs/diagrams/) | Architecture, class and state diagrams with PDF exports |
+| [`docs/docs/report/`](docs/docs/report/) | Project report ([PDF](docs/docs/report/report.pdf)) and its annexes |
 | [`scripts/`](scripts/) | Project check script |
 | [`.github/`](.github/) | Pull request template and GitHub workflows |
 
@@ -150,7 +151,19 @@ adb -s <phone-ip>:<connection-port> shell am start -W -n ch.hesso.bowlking/.Main
 
 These commands build, send and install the APK, then open BowlKing. `-r` keeps the app's data. Use the Android SDK's `adb`; ports can change between sessions. Checked on a Fairphone 6.
 
-## Throw animation preview
+## Play
+
+1. On Home, choose the number of pins and frames, the bumpers and the language, then tap *Start game*.
+2. Pick the ball weight, then tap *Throw!*.
+3. Hold the phone comfortably and still until the arrow lights up.
+4. Turn the phone to point the arrow, then tap *Lock aim*.
+5. Swing your arm back, then forward, with a firm grip on the phone. One vibration confirms the throw. Two vibrations mean it wasn't detected: tap *Try again*.
+6. Watch the result, then tap *Next ball* or *Next frame*.
+7. At the end, tap *Play again* or *Home*.
+
+During the swing, *Cancel* goes back to the throw setup without counting the ball.
+
+## Throw animation preview (dev purposes)
 
 Plays the throw animation alone, outside the game, with sample throws. Run it from `game/`, on any device from `flutter devices`:
 

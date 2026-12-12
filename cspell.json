@@ -26,7 +26,7 @@
   ],
   "overrides": [
     {
-      "filename": ["**/*_fr.arb", "**/*_fr.dart", "docs/evaluation.md", "docs/docs/report/*.typ"],
+      "filename": ["**/*_fr.arb", "**/*_fr.dart", "docs/docs/report/*.typ"],
       "language": "en,fr"
     }
   ],

@@ -1,5 +1,6 @@
 #import "template.typ": *
 
+#set smartquote(enabled: false)
 #show: project.with(
   title: "BowlKing",
   course-name: "MA_AdMoApp",
@@ -14,20 +15,23 @@
 )
 
 #set text(lang: "en")
-#set smartquote(enabled: false)
 #show link: set text(fill: blue)
 #let claude-design = link("https://claude.com/product/design")[Claude Design]
 #let figma-make = link("https://www.figma.com/make/")[Figma Make]
 
 = Summary
 
-BowlKing is a mobile bowling game inspired by the bowling mini-game in _Wii Sports_. The player swings the phone like a real throw. This project is part of the Advanced Mobile Applications module.
+BowlKing is a mobile bowling game inspired by the bowling mini-game in _Wii Sports_. The player swings the phone like a real throw. This project is part of the Advanced Mobile Applications module. The code is on #link("https://github.com/ismaboyyy/BowlKing")[GitHub].
 
-We built it with Flutter for Android and iOS. The gyroscope and the accelerometer detect the swing, and the game works out which pins fall. We also tested an agentic way of working: Claude Code and Codex wrote the code from the rules and design documents we prepared first, and we planned, reviewed and tested.
+We built it with Flutter for Android and iOS. The gyroscope and the accelerometer detect the swing, and the game works out which pins fall.
 
-The game is playable in English and French, with more than 400 tests. The stretch goal, online multiplayer, is not done, and the throw detection values are still drafts.
+One of our objectives was to try out an AI agentic approach to making an app. Claude Code and Codex wrote the code from the rules and design documents we prepared first, and we planned, reviewed and tested.
 
-TODO: results of the evaluation and the user tests.
+The game is playable in English and French. The stretch goal, online multiplayer, is not done.
+
+The user manual is the #link("https://github.com/ismaboyyy/BowlKing#readme")[`README.md`] of the repository. It explains how to install the game on an iPhone or an Android phone and how to play it.
+
+#pagebreak()
 
 = Introduction
 This chapter details the idea of this project and our objectives.
@@ -123,6 +127,130 @@ _Note: a soft swing still hits the pins around your direction, but makes a chain
 - *Scoring:* same as real bowling, for any number of pins and frames. The scorecard shows a strike as `X`, a spare as `/` and a ball with no pin down as `-`.
 - *High score:* the game saves the highest score, no matter the number of pins and frames.
 
+== Technologies and dependencies
+
+We built the app with Flutter and Dart, using `CustomPainter` for the drawings. One code base runs on Android and iOS.
+
+Below are the additional packages we used that aren't included in Flutter by default. We used the latest version of each one at the time we worked on the app.
+
+#table(
+  columns: (auto, auto, 1fr),
+  stroke: 0.5pt + luma(180),
+  table.header([*Package*], [*Version*], [*What we use it for*]),
+  [`flutter_bloc`], [9.1.2], [State of each page, with Cubits],
+  [`equatable`], [3.0.0], [Immutable states compared by value],
+  [`sensors_plus`], [7.1.1], [Gyroscope and accelerometer readings],
+  [`vibration`], [3.2.1], [Vibrations when a throw is detected or not],
+  [`audioplayers`], [6.8.1], [Sound effects and background music],
+  [`shared_preferences`], [2.5.6], [High score, language and bumpers choice],
+  [`intl`], [0.20.3], [English and French texts],
+  [`flutter_native_splash`], [2.4.8], [Launch screen shown by the phone before the game starts],
+  [`bloc_test`], [10.0.1], [Cubit tests],
+  [`flutter_lints`], [6.0.0], [Static analysis rules],
+  [`flutter_launcher_icons`], [0.14.4], [Generates the app icon from the game logo],
+  [`cspell`], [10.4.0], [Spelling check of the code and the docs],
+)
+
+= UX
+
+== Persona and scenario
+
+*Persona (fictional).* Mario is 24. He often invites his friends to his house, and they challenge each other with small games. He remembers the bowling game of _Wii Sports_. He doesn't read instructions, and he wants a game that his friends understand in a minute.
+
+#table(
+  columns: (auto, 1fr),
+  stroke: 0.5pt + luma(180),
+  [*Goal*], [Win the challenge against his friends and hold the high score.],
+  [*Needs*], [A game his friends understand without a manual, and a throw that feels like real bowling.],
+  [*Frustrations*], [Complicated menus, and a game that doesn't react to what he does.],
+)
+
+*Scenario.* Mario's friends are at his house, and he proposes a bowling challenge with one phone.
+
++ On Home, Mario sees the high score to beat. He chooses 3 frames to keep each game short and taps Start game.
++ The first friend picks the medium ball and taps Throw.
++ He holds the phone still, turns it to aim at the left pins and taps Lock aim.
++ He swings his arm back, then forward. One vibration tells him the throw was detected. The ball rolls, the pins fall and the score updates, until the last frame.
++ On Game over, he sees his score and passes the phone to the next friend, who taps Play again. The best score wins, and the game saves it if it beats the high score.
+
+== Norman's action cycle
+
+The course describes an interaction as a cycle in two halves.
+
+*Execution*
+
++ Goal
++ Intention
++ Action
+
+*Evaluation*
+
+4. Perception
+5. Interpretation
+6. Evaluation of the result
+
+A good design reduces the gap, called a gulf.
+
+*Gulf of execution: does the player know what to do?* The throw has no visible button, which is the main risk of the game. We reduce it at each step:
+
+- Each phase shows a short instruction, such as "Hold your phone still" or "Swing your arm back, then forward".
+- Aiming is a separate step, confirmed by a button before the swing. The player never aims and throws at the same time.
+- The swing imitates a real bowling throw, so it relies on what the player already knows.
+
+*Gulf of evaluation: does the player understand what happened?* During a swing the player often doesn't look at the screen, so the feedback goes first through touch and sound:
+
+- One vibration when the throw is detected, two when it isn't, none when the player cancels.
+- Sounds when the ball leaves, rolls, hits the pins and for the result, with a short vibration when pins fall.
+- A big text (STRIKE!, SPARE!, GUTTER! or MISS!) and a power bar that shows the strength of the swing.
+- When a throw isn't detected, the screen gives tips for the next throw instead of a plain error.
+
+== Fitts's law
+
+Fitts's law says that the time to reach a target grows with its distance and shrinks with its size. In BowlKing:
+
+- The buttons are big, and the main action of each screen is a large button at the bottom, within reach of the thumb.
+- The screen is locked in portrait, the most common way to hold a phone.
+
+== Hick-Hyman law
+
+The time to decide grows with the number of choices, so each screen limits its options:
+
+- Home has only three settings, each with few values and a default.
+- Throw setup has only one choice, the ball weight, with a sentence that explains each weight.
+- Multiplayer isn't shown at all, instead of a "coming soon" option.
+
+#figure(
+  grid(
+    columns: 2,
+    column-gutter: 8pt,
+    align: bottom,
+    image("images/choices-home.png", width: 4.5cm),
+    image("images/choices-throw-setup.png", width: 4.5cm),
+  ),
+  caption: [Home and Throw setup],
+)
+
+== User context
+
+The game adapts to how and where it is played:
+
+- *Sensors:* the aim follows how far the phone turns left or right, like a compass, whatever the grip and the hand.
+- *Language:* at the first launch, the game uses the language of the phone if it is English or French, and English otherwise. The player's choice is then saved.
+- *Sound:* on iOS the silent switch is respected, and the music pauses when the app goes to the background.
+- *Device:* without a gyroscope or an accelerometer, a page explains why the game can't be played.
+
+== Visual design and accessibility
+
+The "candy" style uses bright colors and rounded shapes. It has two fonts, #link("https://fonts.google.com/specimen/Luckiest+Guy")[Luckiest Guy] for titles and buttons and #link("https://fonts.google.com/specimen/Fredoka")[Fredoka] for text.
+
+- Text follows the size chosen in the system, up to a limit. A line that is too long shrinks instead of overflowing.
+- Each tap gives a light haptic tick, lighter than the throw vibrations.
+
+== Design methods
+
+- *Mockups:* a mockup of each screen, made with #claude-design, is the reference for the code.
+- *Animations:* durations and curves are described in #link("https://github.com/ismaboyyy/BowlKing/blob/main/docs/design/animations.css")[`animations.css`]. The throw animation is built in Flutter in #link("https://github.com/ismaboyyy/BowlKing/blob/main/game/lib/app/pages/game/throw_animation.dart")[`throw_animation.dart`].
+
 = Technical implementation
 
 == Architecture
@@ -164,29 +292,6 @@ The domain also has three use cases. A use case is a small class for an action t
   caption: [Classes of a throw (sample)],
 ) <class-diagram>
 
-== Technologies
-
-We drew almost everything the player sees in Flutter, with `CustomPainter`: the lane, the pins, the ball, the animations, the sky with its clouds, and the icons like the aim arrow and the phone.
-
-Below are the additional packages we used that aren't included in Flutter by default. We used the latest version of each one at the time we worked on the app.
-
-#table(
-  columns: (auto, 1fr),
-  stroke: 0.5pt + luma(180),
-  table.header([*Package*], [*What we use it for*]),
-  [`flutter_bloc`, `equatable`], [State of each page, with Cubits and immutable states],
-  [`sensors_plus`], [Gyroscope and accelerometer readings],
-  [`vibration`], [Vibrations when a throw is detected or not],
-  [`audioplayers`], [Sound effects and background music],
-  [`shared_preferences`], [High score, language and bumpers choice],
-  [`intl`], [English and French texts],
-  [`flutter_native_splash`], [Launch screen shown by the phone before the game starts],
-  [`bloc_test`], [Cubit tests],
-  [`flutter_lints`], [Static analysis rules],
-  [`flutter_launcher_icons`], [Generates the app icon from the game logo],
-  [`cspell`], [Spelling check of the code and the docs],
-)
-
 == Gyroscope and accelerometer
 
 The whole game is played with the motion sensors of the phone. It uses two of them, both read with `sensors_plus`:
@@ -212,7 +317,7 @@ A bowling swing is a rotation: the arm turns around the shoulder, and the phone 
 
 However, the gyroscope only gives rotations around the axes of the phone. It doesn't know where the floor is, or which way the player is facing. The same throw shows up on a different axis depending on how the phone is held: screen towards the leg, or screen facing up.
 
-This is where the accelerometer comes in. Before each throw, the player holds the phone still, and the accelerometer gives the direction of gravity. With this vertical, the game can:
+This is where the accelerometer comes in. Before each throw, the player holds the phone still, and the accelerometer gives the direction of gravity, which is the vertical (the straight line from the ceiling to the floor). Turning the phone around this line is turning it left or right, like a compass. With the vertical, the game can:
 
 - measure the aim as a turn around the vertical, whatever the grip;
 - know which way is forward, to reject a throw that goes backwards.
@@ -246,7 +351,7 @@ The speed of the throw is the peak of the forward swing, in rad/s. During the sw
 
 For example, a swing at 9 rad/s gives full power with the medium ball, but only 75% with the heavy one.
 
-Generative AI helped us quite a bit to find these values and to tune the sensors. The values are still drafts, to confirm with more tests on different phones.
+Generative AI helped us quite a bit to find these values and to tune the sensors.
 
 The locked aim gives the line of the ball.
 
@@ -335,7 +440,12 @@ The code follows the layers and folders of the #link("https://pub.dev/packages/f
 
 ```text
 MA_AdMoApp/
-├── docs/                           specs, rules, design, diagrams
+├── docs/
+│   ├── design/                     colors, fonts, screen mockups, animations
+│   ├── diagrams/                   architecture, class and state diagrams
+│   ├── docs/                       this report, its images and annexes
+│   ├── specs/                      original specifications and planning
+│   └── *.md                        architecture, game rules
 ├── scripts/                        check.sh: spelling, format, analyzer, tests
 └── game/
     ├── assets/                     fonts, images, sound effects, music
@@ -393,7 +503,44 @@ The number in parentheses is the number of the PR that GitHub adds when it squas
 
 Every PR follows a template with the same parts: what changed and why, the type of change, a screenshot next to its design reference for each changed screen, and a checklist (checks pass, new logic has tests, docs up to date, no new package without agreement).
 
-= Tests
+== Problems and solutions
+
+#table(
+  columns: (1fr, 1fr),
+  stroke: 0.5pt + luma(180),
+  table.header([*Problem*], [*Solution*]),
+  [Simulators have no gyroscope or accelerometer.],
+  [Fake sensors, switched on by launch flags.],
+
+  [A curve from the wrist twist, as in _Wii Sports_, needs a direction the gyroscope can't give for every grip.],
+  [We dropped the curve: the ball goes straight.],
+
+  [On Android (tested on a Fairphone), the button sounds stopped the background music.],
+  [Only the music asks for audio focus, so the sound effects no longer interrupt it.],
+)
+
+== Self-critique
+
+*Strengths*
+
+- A clear split between presentation, domain and data, with a single door to the sensors and the storage.
+- Pure, tested game logic, including the detection with fake readings.
+- Automatic checks before each commit, and a review of each pull request.
+- A fully translated interface, with no hard-coded text outside the ARB files and the theme.
+
+*Weaknesses*
+
+- We tested the app on few phones and few resolutions.
+- AI wrote most of the throw logic. Its values can still be improved.
+- We didn't write the code line by line: AI agents wrote it.
+
+== Technical conclusion
+
+The layered architecture held up for the whole project. The detection, the simulation and the scoring are pure Dart, so we could test them without a phone at first. The sensors sit behind an interface that a fake can replace. This let us work on the simulator and tune the rules with tests before using a real device.
+
+We also kept the quality of the code high: no magic numbers or strings, small files and functions, and automatic checks before each commit. We used few dependencies, and only well-known, trusted packages. For the collaboration, we used peer review on every pull request, since it is the industry standard.
+
+= Evaluation
 
 == Heuristic inspection
 
@@ -450,13 +597,53 @@ An inspection looks at the app with Nielsen's 10 heuristics, without users. The 
   [N/A],
 )
 
-TODO: confirm this table with at least two evaluators, then add the severity (0 to 4) and a fix for each problem found.
+== User tests
 
-== SUS
-todo
+We tested the game with one person. The session follows three steps:
 
-== UEQ
-todo
++ *Play:* the tester, who doesn't know BowlKing, completes five tasks on a real phone, standing with room to swing.
++ *Observe:* the observer records task success, time, missed throws, errors and hesitations.
++ *Ask:* right after the tasks, the tester completes the SUS and UEQ-S in a #link("https://docs.google.com/forms/d/e/1FAIpQLSfUOEGxgv0GkpBCTA7zY13kWo-uNOKzRBTKALu4QQ0oJCakTQ/viewform")[Google Form], in French. We then ask what they liked, what they found difficult and whether they have any additional comments.
+
+The SUS measures perceived usability. The UEQ-S captures a brief view of the experience.
+
+The five tasks cover setup, throwing, aiming, replay and language selection.
+
+#table(
+  columns: (1fr, 1fr),
+  stroke: 0.5pt + luma(180),
+  table.header([*Task*], [*Success criterion*]),
+  [Start a game with 7 pins and 3 frames.], [The game starts with the requested settings.],
+  [Choose a heavy ball and throw.], [The heavy ball is selected, the throw is detected and the result appears.],
+  [Aim at the left pin and throw.], [The arrow points left when the player confirms the aim, then the throw is detected.],
+  [Finish the game and play again.], [The game-over screen appears, then a new game starts.],
+  [Switch the app to the other language.], [The Home screen text changes to the selected language.],
+)
+
+=== SUS
+
+The SUS has 10 statements rated from 1 to 5. The answers give a score from 0 to 100 for the perceived usability.
+
+=== UEQ-S
+
+The UEQ-S has eight pairs of opposite words rated from 1 to 7. Each answer becomes a value from -3 to +3. The first four pairs give the pragmatic quality and the last four the hedonic quality. A score above +0.8 is positive.
+
+=== Results and conclusion
+
+The tester's scores:
+
+#table(
+  columns: (auto, auto),
+  stroke: 0.5pt + luma(180),
+  table.header([*Measure*], [*Score*]),
+  [SUS], [90/100],
+  [UEQ-S pragmatic quality], [2.50],
+  [UEQ-S hedonic quality], [1.75],
+)
+
+The feedback was positive: the player liked the concept, the visual design, the throwing gesture, the sounds and the music, and found the game simple and fun. The questions were about gameplay: does throwing harder improve the score, and which ball to choose. Nothing pointed to a problem with the interface or the throwing gesture.
+
+Conclusion: the game is easy to use and fun. What to improve is how well players understand the effect of the power and of the ball weights. We also need more testers, since only one person took the tests.
 
 = AI usage
 
@@ -519,7 +706,7 @@ Initially, the file was not in git. Each of us kept his own version, so we could
 
 An agent can write hundreds of lines in a few minutes. Nobody can read all of them as carefully as code written by hand, so we made the project check itself as much as possible:
 
-- *Tests.* The game logic is pure Dart, so the agent can test the scoring, the throw detection and the simulation without a phone. The project has more than 400 tests.
+- *Tests.* The game logic is pure Dart, so the agent can test the scoring, the throw detection and the simulation without a phone.
 - *A check before each commit.* A Git hook runs the spelling, the format, the static analysis and the tests, and blocks the commit if one of them fails.
 - *Fake sensors.* With a flag at launch, the app fakes the gyroscope and the accelerometer. The agent can then run the game on a simulator and look at every screen.
 - *Pictures.* Each screen has a reference picture in our design docs, and a GitHub workflow captures the real screens on each PR, so we can compare the two.
@@ -558,5 +745,4 @@ All three of us come from the Haute école d'ingénierie et d'architecture de Fr
 == Possible improvements
 
 - Add online multiplayer, so several players can compete with their own phone in the same game (the stretch goal from the specifications).
-- Tune the throw detection: the thresholds and the swing speed to power values are still drafts.
 - Add an online or local leaderboard. Currently only one high score is saved on the phone.
