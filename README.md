@@ -6,9 +6,17 @@ Mobile bowling game in Flutter, made for the MA_AdMoApp course.
 
 | Folder | What it contains |
 |---|---|
-| [`game/`](game/) | Flutter app, tests and previews |
-| [`docs/`](docs/) | Product, gameplay, design and architecture docs |
-| [`scripts/`](scripts/) | Project checks and helper scripts |
+| [`game/lib/app/`](game/lib/app/) | App shell, screens, Cubits, shared widgets, theme and translations |
+| [`game/lib/domain/`](game/lib/domain/) | Game rules, entities, use cases and repository interfaces |
+| [`game/lib/data/`](game/lib/data/) | Storage data sources and repository implementations |
+| [`game/lib/device/`](game/lib/device/) | Motion sensors, audio, haptics and device locale integrations |
+| [`game/test/`](game/test/) | Unit, Cubit and widget tests, organized like `game/lib/` |
+| [`game/preview/`](game/preview/) | Standalone previews for game screens and animations |
+| [`game/assets/`](game/assets/) | Fonts, images, music and sound effects |
+| [`docs/specs/`](docs/specs/) | Product specifications and reference screenshots |
+| [`docs/design/`](docs/design/) | Design tokens, animation timings and screen references |
+| [`docs/diagrams/`](docs/diagrams/) | Architecture, class and state diagrams with PDF exports |
+| [`scripts/`](scripts/) | Project check script |
 | [`.github/`](.github/) | Pull request template and GitHub workflows |
 
 ## Getting started
