@@ -4,8 +4,8 @@ What's left to do, check or decide. Tick an item when it's done and keep it as o
 
 ## Agent rules
 
-- `AGENTS.md` tells the AI agents how to work. `AGENTS-HISTORY.md` is their log. Both stay out of git for now.
-- At the end, we merge our `AGENTS.md` versions into one and commit it as an example.
+- `AGENTS.md` contains the shared agent instructions and is tracked in git. `AGENTS-HISTORY.md` is the local log and stays ignored.
+- At the end, we merge our remaining `AGENTS.md` versions into the shared file.
 
 ## Open
 
