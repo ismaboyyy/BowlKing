@@ -178,7 +178,7 @@ Below are the additional packages we used that aren't included in Flutter by def
 The course describes an interaction as a cycle in two halves.
 
 *Execution*
-- Goal, Intention,  Action
+- Goal, Intention, Action
 
 *Evaluation*
 - Perception, Interpretation, Evaluation of the result
@@ -740,3 +740,5 @@ All three of us come from the Haute école d'ingénierie et d'architecture de Fr
 
 - Add online multiplayer, so several players can compete with their own phone in the same game (the stretch goal from the specifications).
 - Add an online or local leaderboard. Currently only one high score is saved on the phone.
+- Test with more people, to confirm the first results of the user tests.
+- Tune the throw detection, with more phones and more players.
