@@ -1,0 +1,77 @@
+@startuml throw-class-sample
+title BowlKing: Classes of a throw (sample)
+
+skinparam shadowing false
+skinparam nodesep 25
+skinparam ranksep 35
+hide empty members
+
+class PlayThrow {
+  call() : Future<ThrowOutcome>
+}
+
+interface ThrowDetectorRepository {
+  detectThrow() : Future<ThrowDetection>
+  cancelDetection()
+}
+
+class ThrowOutcome {
+  status : DetectionStatus
+  result : ThrowResult?
+}
+
+class ThrowDetection {
+  status : DetectionStatus
+  speed : double (rad/s)
+  aimAngle : double (rad)
+  {static} evaluateSwing(readings)
+}
+
+class GyroscopeReading {
+  x, y, z : double (rad/s)
+  timestamp : DateTime
+}
+
+class ThrowAim {
+  add(reading) : double
+  lock()
+}
+
+class ThrowResult {
+  ballLine : (start, end)
+  knockedPins : Set<int>
+  power : double {0 to 1}
+  {static} simulateThrow(...)
+}
+
+enum BallWeight {
+  light
+  medium
+  heavy
+}
+
+class PinSpot {
+  number : int
+  row : int
+  x : double
+}
+
+enum DetectionStatus {
+  detected
+  notDetected
+  cancelled
+}
+
+PlayThrow ..> ThrowDetectorRepository
+PlayThrow ..> ThrowOutcome
+ThrowDetectorRepository ..> ThrowDetection
+ThrowOutcome o-- "0..1" ThrowResult
+ThrowOutcome *-- DetectionStatus
+ThrowDetection *-- DetectionStatus
+ThrowDetection ..> GyroscopeReading
+ThrowAim ..> GyroscopeReading
+ThrowResult ..> ThrowDetection
+ThrowResult ..> BallWeight
+ThrowResult ..> PinSpot
+
+@enduml

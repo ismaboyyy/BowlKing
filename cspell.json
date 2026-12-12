@@ -21,11 +21,12 @@
     "todo-vanilla/**",
     "**/.gitignore",
     "**/.metadata",
-    "game/assets/**"
+    "game/assets/**",
+    "docs/docs/report/images/**"
   ],
   "overrides": [
     {
-      "filename": ["**/*_fr.arb", "**/*_fr.dart", "docs/evaluation.md", "docs/docs/*.typ"],
+      "filename": ["**/*_fr.arb", "**/*_fr.dart", "docs/evaluation.md", "docs/docs/report/*.typ"],
       "language": "en,fr"
     }
   ],
@@ -33,6 +34,9 @@
     "BowlKing",
     "Luckiest",
     "Fredoka",
+    "Figma",
+    "figma",
+    "smartquote",
     "Cubit",
     "Cubits",
     "gitmoji",

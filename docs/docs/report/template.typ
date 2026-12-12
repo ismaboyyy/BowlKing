@@ -32,7 +32,7 @@
     clip: true,
   )
 
-  image("mse-full.svg",width: 100%)
+  image("images/mse-full.svg",width: 100%)
   
   // Title row.
   align(horizon)[

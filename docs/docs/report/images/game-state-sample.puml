@@ -1,0 +1,34 @@
+@startuml game-state-sample
+title BowlKing: State diagram of the game page (sample)
+
+hide empty description
+skinparam shadowing false
+
+state "Home" as Home
+state "NoMotionSensorPage" as NoMotionSensor
+state "GameOverPage" as GameOver
+
+state "GamePage (GameCubit)" as Game {
+  state "Throw setup" as ThrowSetup
+  state "Swing" as Swing : calibrates on the lane, then\nshows live heading and measures the peak
+  state "Throw not detected" as NotDetected
+  state "Result" as Result : shows throw power and pin fall,\nscorecard updated
+  state "Game finished" as Finished
+
+  [*] --> ThrowSetup
+  ThrowSetup --> ThrowSetup : selectWeight(weight)
+  ThrowSetup --> Swing : throwBall()
+  Swing --> ThrowSetup : cancelThrow() or app paused
+  Swing --> Result : [throw detected]
+  Swing --> NotDetected : [no throw before the timeout]
+  NotDetected --> Swing : retryThrow()
+  Result --> ThrowSetup : nextThrow()\n[game not over]
+  Result --> Finished : nextThrow()\n[last frame done]
+}
+
+Home --> Game : startGame()
+ThrowSetup --> Home : Home chip
+Swing --> NoMotionSensor : [sensor no longer found]
+Finished --> GameOver
+
+@enduml

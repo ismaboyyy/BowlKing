@@ -1,0 +1,57 @@
+@startuml game-architecture-sample
+title BowlKing: Architecture of the game page (sample)
+
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+left to right direction
+
+[main.dart] as Main
+
+package "presentation layer" as app {
+  package "game" {
+    [GamePage]
+    [GameCubit]
+    [GameState]
+  }
+}
+
+package "domain layer" as domain {
+  package usecases {
+    [PlayThrow]
+  }
+  package "repositories" {
+    interface ThrowDetectorRepository
+    interface HapticsRepository
+  }
+}
+
+package "data layer" as dataLayer {
+  package "device" as device {
+    [ThrowDetectorRepositoryImpl]
+    [HapticsRepositoryImpl]
+    [MotionDataSource]
+    [VibrationDataSource]
+  }
+}
+
+Main --> dataLayer
+
+GamePage --> GameCubit : calls
+GameCubit -right-> GameState : emits
+GamePage --> GameState : reads
+
+GameCubit --> PlayThrow
+GameCubit --> ThrowDetectorRepository
+
+PlayThrow --> ThrowDetectorRepository
+PlayThrow --> HapticsRepository
+
+ThrowDetectorRepositoryImpl .up.|> ThrowDetectorRepository
+HapticsRepositoryImpl .up.|> HapticsRepository
+
+ThrowDetectorRepositoryImpl --> MotionDataSource
+HapticsRepositoryImpl --> VibrationDataSource
+
+@enduml
