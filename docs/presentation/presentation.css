@@ -1,0 +1,777 @@
+@font-face {
+  font-family: "Luckiest Guy";
+  src: url("fonts/luckiest-guy-regular.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Fredoka";
+  src: url("fonts/fredoka-bold.ttf") format("truetype");
+  font-weight: 700;
+  font-display: block;
+}
+
+:root {
+  --teal700: #227c9d;
+  --teal500: #17c3b2;
+  --yellow: #fcfdaf;
+  --coral: #fe6d73;
+  --lilac: #edc9ff;
+  --ink: #164f66;
+  --card-fill: #f5e3ff;
+  --white: #ffffff;
+  --teal-soft: #8aebe0;
+  --teal-soft-deep: #5fdccf;
+  --coral-soft: #ffc2c5;
+  --coral-soft-deep: #ff9ea3;
+  --text: 46px;
+  --heading: 64px;
+  --gap: 24px;
+  --radius: 32px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html {
+  background: linear-gradient(to bottom, #3a95b8, var(--teal700));
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.stage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1920px;
+  height: 1080px;
+  transform-origin: center;
+  overflow: hidden;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  padding: 40px 56px 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(60px);
+  transition:
+    opacity 400ms ease,
+    transform 400ms ease;
+}
+
+.slide.active {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+
+.slide.past {
+  transform: translateX(-60px);
+}
+
+.slide-head {
+  display: flex;
+  align-items: baseline;
+  gap: 28px;
+}
+
+.slide-head h2 {
+  font-family: "Luckiest Guy", sans-serif;
+  font-weight: 400;
+  font-size: 76px;
+  line-height: 1;
+  letter-spacing: 1px;
+  color: var(--yellow);
+  -webkit-text-stroke: 11px var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 0 6px 0 var(--ink);
+}
+
+.bento {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  grid-template-rows: repeat(6, 1fr);
+  gap: var(--gap);
+}
+
+.tile {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: 28px 34px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: var(--card-fill);
+  border: 5px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 0 var(--ink);
+  font-size: var(--text);
+  line-height: 1.25;
+  overflow: hidden;
+}
+
+.slide.active .tile {
+  animation: pop 500ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.slide.active .tile:nth-child(2) {
+  animation-delay: 60ms;
+}
+.slide.active .tile:nth-child(3) {
+  animation-delay: 120ms;
+}
+.slide.active .tile:nth-child(4) {
+  animation-delay: 180ms;
+}
+.slide.active .tile:nth-child(5) {
+  animation-delay: 240ms;
+}
+.slide.active .tile:nth-child(6) {
+  animation-delay: 300ms;
+}
+.slide.active .tile:nth-child(n + 7) {
+  animation-delay: 360ms;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.88) translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.tile.white {
+  background: var(--white);
+}
+.tile.yellow {
+  background: var(--yellow);
+}
+.tile.lilac {
+  background: var(--lilac);
+}
+.tile.teal {
+  background: linear-gradient(to bottom, var(--teal-soft), var(--teal-soft-deep));
+  color: var(--ink);
+}
+.tile.coral {
+  background: linear-gradient(to bottom, var(--coral-soft), var(--coral-soft-deep));
+}
+
+.tile h3 {
+  flex: none;
+  font-family: "Luckiest Guy", sans-serif;
+  font-weight: 400;
+  font-size: var(--heading);
+  line-height: 1.05;
+  letter-spacing: 0.5px;
+  color: var(--ink);
+  margin-bottom: -16px;
+}
+
+.tile:has(> h3) {
+  justify-content: flex-start !important;
+}
+
+.tile.tile > h3 + * {
+  margin-top: auto;
+}
+
+.tile.tile > h3 ~ :last-child {
+  margin-bottom: auto;
+}
+
+.tile p {
+  margin: 0;
+}
+
+.tile ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tile li {
+  position: relative;
+  padding-left: 44px;
+}
+
+.tile li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.38em;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--coral);
+  border: 3px solid var(--ink);
+}
+
+.tile.coral li::before {
+  background: var(--yellow);
+}
+
+.tile ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tile ol li {
+  counter-increment: step;
+  padding-left: 60px;
+}
+
+.tile ol li::before {
+  content: counter(step);
+  top: 0;
+  left: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--teal500);
+  border: 4px solid var(--ink);
+  color: var(--white);
+  -webkit-text-stroke: 5px var(--ink);
+  paint-order: stroke fill;
+  font-family: "Luckiest Guy", sans-serif;
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 30px;
+  text-align: center;
+}
+
+.tile.lg {
+  font-size: 52px;
+}
+
+.tile.center {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.big {
+  font-family: "Luckiest Guy", sans-serif;
+  font-weight: 400;
+  font-size: 140px;
+  line-height: 1;
+  color: var(--yellow);
+  -webkit-text-stroke: 14px var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 0 8px 0 var(--ink);
+}
+
+.big.mid {
+  font-size: 76px;
+}
+
+.big.sm {
+  font-size: 62px;
+  -webkit-text-stroke: 10px var(--ink);
+}
+
+code {
+  font-family: "Fredoka", sans-serif;
+  background: rgba(22, 79, 102, 0.12);
+  padding: 1px 8px;
+  border-radius: 10px;
+}
+
+.tile img {
+  min-height: 0;
+  min-width: 0;
+  display: block;
+}
+
+.slide.active .zoom {
+  animation: zoom-in 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes zoom-in {
+  from {
+    transform: scale(0.7);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.cover {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  object-fit: cover;
+}
+
+.credit {
+  position: absolute;
+  left: 22px;
+  bottom: 22px;
+  padding: 4px 20px;
+  background: var(--white);
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  font-size: 28px;
+}
+
+.fit {
+  flex: 1;
+  width: 100%;
+  object-fit: contain;
+}
+
+.flow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.flow .chip {
+  font-size: 34px;
+  padding: 4px 10px;
+}
+
+.arrow {
+  flex: none;
+  width: 0;
+  height: 0;
+  border-top: 11px solid transparent;
+  border-bottom: 11px solid transparent;
+  border-left: 17px solid var(--ink);
+}
+
+.answer-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 36px;
+  background: var(--white);
+  border: 5px solid var(--ink);
+  border-radius: 24px;
+  box-shadow: 0 8px 0 var(--ink);
+  font-size: 44px;
+  text-align: center;
+}
+
+.answer-box dl {
+  font-size: 44px;
+  text-align: left;
+}
+
+.answer-box dt {
+  font-size: 44px;
+}
+
+.chips.medium {
+  flex-wrap: nowrap;
+}
+
+.chips.medium .chip {
+  font-size: 40px;
+  padding: 6px 16px;
+  white-space: nowrap;
+}
+
+.chips.xl {
+  gap: 20px;
+}
+
+.chips.xl .chip {
+  font-size: 46px;
+  padding: 10px 30px;
+}
+
+.chips.large {
+  gap: 16px;
+}
+
+.chips.large .chip {
+  font-size: 44px;
+  padding: 8px 24px;
+}
+
+.flow.large {
+  gap: 14px;
+}
+
+.flow.large .chip {
+  font-size: 44px;
+  padding: 10px 24px;
+  white-space: nowrap;
+}
+
+.flow.large .arrow {
+  border-top-width: 16px;
+  border-bottom-width: 16px;
+  border-left-width: 24px;
+}
+
+.card-shot {
+  width: 100%;
+  min-height: 0;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.caption {
+  flex: none;
+  font-family: "Luckiest Guy", sans-serif;
+  font-weight: 400;
+  font-size: 36px;
+  text-align: center;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.chip {
+  padding: 6px 20px;
+  background: var(--teal700);
+  color: var(--white);
+  border: 4px solid var(--ink);
+  border-radius: 999px;
+  font-family: "Luckiest Guy", sans-serif;
+  font-weight: 400;
+  font-size: 34px;
+  letter-spacing: 0.5px;
+  box-shadow: 0 5px 0 var(--ink);
+}
+
+.chip.coral {
+  background: var(--coral-soft-deep);
+  color: var(--ink);
+}
+.chip.teal {
+  background: var(--teal-soft-deep);
+  color: var(--ink);
+}
+.chip.yellow {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 44px;
+}
+
+.table th {
+  text-align: left;
+  font-family: "Luckiest Guy", sans-serif;
+  font-weight: 400;
+  font-size: 44px;
+  padding: 4px 10px 8px 0;
+}
+
+.table td {
+  padding: 10px 24px 10px 0;
+  border-top: 3px solid rgba(22, 79, 102, 0.25);
+}
+
+.pkg-table {
+  flex: 1;
+  height: 100%;
+  font-size: 34px;
+}
+
+.pkg-table td {
+  padding: 8px 18px 8px 0;
+}
+
+.pkg-table tr:first-child td {
+  border-top: 0;
+}
+
+.pkg-table code {
+  font-size: 32px;
+  white-space: nowrap;
+}
+
+.pkg-table td:last-child {
+  white-space: nowrap;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 18px;
+  align-items: baseline;
+}
+
+.pair dt {
+  font-family: "Luckiest Guy", sans-serif;
+  font-weight: 400;
+  font-size: 44px;
+  white-space: nowrap;
+}
+
+.pair dd {
+  margin: 0;
+}
+
+.title-slide .slide-head {
+  display: none;
+}
+
+.title-slide {
+  padding-top: 56px;
+}
+
+.logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: "Luckiest Guy", sans-serif;
+  font-weight: 400;
+  font-size: 400px;
+  line-height: 0.9;
+  text-transform: uppercase;
+  -webkit-text-stroke: 30px var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 0 20px 0 var(--ink);
+  transform: rotate(-2deg);
+  animation: sway 3200ms ease-in-out infinite alternate;
+}
+
+.logo-bowl {
+  color: var(--yellow);
+}
+
+.logo-king {
+  color: #fe999d;
+}
+
+.logo-closing {
+  font-size: 210px;
+  -webkit-text-stroke: 22px var(--ink);
+  text-shadow: 0 14px 0 var(--ink);
+}
+
+@keyframes sway {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(1deg);
+  }
+}
+
+.nav {
+  position: absolute;
+  left: 56px;
+  right: 56px;
+  bottom: 22px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  color: var(--white);
+  font-size: 26px;
+}
+
+.dots {
+  flex: 1;
+  display: flex;
+  gap: 10px;
+}
+
+.dots button {
+  flex: 1;
+  height: 12px;
+  padding: 0;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+}
+
+.dots button.done {
+  background: var(--teal500);
+}
+
+.dots button.current {
+  background: var(--yellow);
+}
+
+.nav .count {
+  min-width: 90px;
+  text-align: right;
+}
+
+@media print {
+  @page {
+    size: 1920px 1080px;
+    margin: 0;
+  }
+
+  html,
+  body {
+    height: auto;
+    overflow: visible;
+    background: none;
+  }
+
+  .stage {
+    position: static;
+    width: 1920px;
+    height: auto;
+    transform: none !important;
+    background: none;
+    overflow: visible;
+  }
+
+  .slide {
+    position: relative;
+    inset: auto;
+    height: 1080px;
+    opacity: 1;
+    transform: none;
+    transition: none;
+    break-after: page;
+    background: linear-gradient(to bottom, #3a95b8, var(--teal700));
+  }
+
+  .slide .tile,
+  .slide .zoom,
+  .logo {
+    animation: none;
+  }
+
+  .nav {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide,
+  .slide.active .tile {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* diagram */
+.diagram {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+
+.diagram text {
+  text-anchor: middle;
+  fill: var(--ink);
+}
+
+.diagram .band {
+  stroke: var(--ink);
+  stroke-width: 4;
+}
+
+.diagram .band-label {
+  text-anchor: start;
+  font-size: 42px;
+}
+
+.diagram .band-label.end {
+  text-anchor: end;
+}
+
+.diagram .node {
+  fill: var(--white);
+  stroke: var(--ink);
+  stroke-width: 4;
+}
+
+.diagram .node.door {
+  fill: var(--lilac);
+}
+
+.diagram .node.strip {
+  fill: var(--card-fill);
+}
+
+.diagram .node-title {
+  font-size: 38px;
+}
+
+.diagram .node-title.sm {
+  font-size: 32px;
+}
+
+.diagram .node-sub {
+  font-size: 28px;
+}
+
+.diagram .arrow {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+
+.diagram .arrow.dashed {
+  stroke-dasharray: 14 12;
+}
+
+.diagram .divider {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-dasharray: 10 10;
+  opacity: 0.35;
+}
+
+.diagram .link-label {
+  font-size: 30px;
+}
+
+.diagram .link-label.start,
+.diagram .col-head,
+.diagram .plain-label {
+  text-anchor: start;
+}
+
+.diagram .col-head {
+  font-size: 34px;
+}
+
+.diagram .plain-label {
+  font-size: 28px;
+}
+
+.diagram .strip-text {
+  font-size: 32px;
+}

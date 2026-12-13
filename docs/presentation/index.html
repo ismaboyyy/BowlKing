@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BowlKing</title>
+    <link rel="stylesheet" href="presentation.css" />
+  </head>
+  <body>
+    <main class="stage">
+      <!-- Title -->
+      <section class="slide title-slide" data-title="BowlKing">
+        <div class="bento">
+          <div class="logo" style="grid-column: 1 / span 12; grid-row: 1 / span 5">
+            <span class="logo-bowl">Bowl</span>
+            <span class="logo-king">King</span>
+          </div>
+          <div class="tile white" style="grid-column: 3 / span 8; grid-row: 6 / span 1; align-items: center; justify-content: center">
+            <p style="font-size: 44px">Ismail Mehmeti, Justin Gachet, Jean-Nicolas Thurre</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Context -->
+      <section class="slide" data-title="Context">
+        <div class="slide-head"><h2>Context</h2></div>
+        <div class="bento">
+          <div class="tile white" style="grid-column: 1 / span 6; grid-row: 1 / span 6; padding: 0">
+            <img class="cover" src="images/wii-sports-club-bowling.jpg" alt="Wii Sports Club bowling" />
+            <span class="credit">Wii Sports</span>
+          </div>
+          <div style="grid-column: 7 / span 6; grid-row: 1 / span 6; display: flex; flex-direction: column; gap: var(--gap); min-height: 0">
+            <div class="tile" style="padding-top: 20px; padding-bottom: 20px">
+              <h3>The idea</h3>
+              <p>Swing the phone like a Wii remote in the <em>Wii Sports</em> bowling mini-game</p>
+            </div>
+            <div class="tile yellow" style="flex: 1; padding-top: 14px; padding-bottom: 14px">
+              <h3>Objectives</h3>
+              <ul style="gap: 6px">
+                <li>Single-player, played by gestures</li>
+                <li>Gyroscope as the main sensor</li>
+                <li>Game setup, throw setup, pins</li>
+                <li>English and French</li>
+              </ul>
+            </div>
+            <div class="tile coral" style="padding-top: 20px; padding-bottom: 20px">
+              <h3>Stretch goal</h3>
+              <p>Multiplayer: not done</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Context: design inspiration -->
+      <section class="slide" data-title="Design inspiration">
+        <div class="slide-head"><h2>Context: design inspiration</h2></div>
+        <div class="bento">
+          <div class="tile yellow" style="grid-column: 1 / span 5; grid-row: 1 / span 3; justify-content: center">
+            <h3>Casual games</h3>
+            <ul>
+              <li>Bright colors</li>
+              <li>Thick outlines</li>
+              <li>Rounded shapes</li>
+              <li>Chunky buttons</li>
+            </ul>
+          </div>
+          <div class="tile teal" style="grid-column: 1 / span 5; grid-row: 4 / span 3; align-items: center">
+            <h3 style="align-self: flex-start">Game logo</h3>
+            <img class="fit" src="images/app-icon.png" alt="BowlKing app icon" />
+          </div>
+          <div class="tile white" style="grid-column: 6 / span 7; grid-row: 1 / span 6; padding: 0">
+            <img class="cover" src="images/candy-crush-saga.jpg" alt="Candy Crush Saga" />
+            <span class="credit" style="left: auto; right: 22px">Candy Crush</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Demo -->
+      <section class="slide" data-title="Demo">
+        <div class="slide-head"><h2>Demo</h2></div>
+        <div class="bento">
+          <div class="tile white center" style="grid-column: 1 / span 12; grid-row: 1 / span 6">
+            <div class="big sm">Demo video</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Technologies -->
+      <section class="slide" data-title="Technologies">
+        <div class="slide-head"><h2>Technologies</h2></div>
+        <div class="bento">
+          <div class="tile white" style="grid-column: 1 / span 6; grid-row: 1 / span 5">
+            <table class="table pkg-table">
+              <tr><td><code>flutter_bloc</code></td><td>Page state, with Cubits</td></tr>
+              <tr><td><code>equatable</code></td><td>States compared by value</td></tr>
+              <tr><td><code>sensors_plus</code></td><td>Gyroscope, accelerometer</td></tr>
+              <tr><td><code>vibration</code></td><td>Vibration feedback</td></tr>
+              <tr><td><code>audioplayers</code></td><td>Sound effects and music</td></tr>
+              <tr><td><code>shared_preferences</code></td><td>Score and settings</td></tr>
+            </table>
+          </div>
+          <div class="tile white" style="grid-column: 7 / span 6; grid-row: 1 / span 5">
+            <table class="table pkg-table">
+              <tr><td><code>intl</code></td><td>English and French texts</td></tr>
+              <tr><td><code>flutter_native_splash</code></td><td>Launch screen</td></tr>
+              <tr><td><code>bloc_test</code></td><td>Cubit tests</td></tr>
+              <tr><td><code>flutter_lints</code></td><td>Static analysis rules</td></tr>
+              <tr><td><code>flutter_launcher_icons</code></td><td>App icon from the logo</td></tr>
+              <tr><td><code>cspell</code></td><td>Spelling check</td></tr>
+            </table>
+          </div>
+          <div class="tile yellow center" style="grid-column: 1 / span 12; grid-row: 6 / span 1; justify-content: center">
+            <p>Flutter, Dart and CustomPainter for drawing</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Architecture -->
+      <section class="slide" data-title="Architecture">
+        <div class="slide-head"><h2>Architecture</h2></div>
+        <div class="bento">
+          <div class="tile white center" style="grid-column: 1 / span 12; grid-row: 1 / span 6; padding: 16px">
+<svg class="diagram zoom" viewBox="0 0 1740 800" role="img" aria-label="Architecture diagram">
+<defs>
+  <marker id="head-ov" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="26" markerHeight="26" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#164f66"/></marker>
+  <marker id="hollow-ov" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 L9 5 L1 9 z" fill="#ffffff" stroke="#164f66" stroke-width="1.6" stroke-linejoin="round"/></marker>
+</defs>
+<rect x="2" y="2" width="1736" height="236" rx="28" class="band" fill="#17c3b2" fill-opacity="0.22"/>
+<text x="36" y="60" class="band-label">Presentation</text>
+<rect x="2" y="282" width="1736" height="236" rx="28" class="band" fill="#fcfdaf" fill-opacity="0.9"/>
+<text x="36" y="340" class="band-label">Domain</text>
+<rect x="2" y="562" width="1736" height="236" rx="28" class="band" fill="#fe6d73" fill-opacity="0.22"/>
+<text x="36" y="620" class="band-label">Data and device</text>
+<rect x="240" y="116" width="300" height="96" rx="20" class="node "/>
+<text x="390.0" y="177.3" class="node-title">Page</text>
+<rect x="720" y="116" width="300" height="96" rx="20" class="node "/>
+<text x="870.0" y="160.0" class="node-title">Cubit</text>
+<text x="870.0" y="192.0" class="node-sub">4 page + 2 app-wide</text>
+<rect x="1200" y="116" width="300" height="96" rx="20" class="node "/>
+<text x="1350.0" y="177.3" class="node-title">State</text>
+<path d="M544 164 H716" class="arrow" marker-end="url(#head-ov)"/>
+<text x="630" y="150" class="link-label mid">calls</text>
+<path d="M1024 164 H1196" class="arrow" marker-end="url(#head-ov)"/>
+<text x="1110" y="150" class="link-label mid">emits</text>
+<path d="M390 112 V84 H1350 V112" class="arrow" marker-end="url(#head-ov)"/>
+<text x="870" y="72" class="link-label mid">reads</text>
+<rect x="60" y="372" width="340" height="96" rx="20" class="node "/>
+<text x="230.0" y="416.0" class="node-title">Entities</text>
+<text x="230.0" y="448.0" class="node-sub">scoring, throw rules</text>
+<rect x="500" y="372" width="600" height="96" rx="20" class="node "/>
+<text x="800.0" y="416.0" class="node-title">Use cases</text>
+<text x="800.0" y="448.0" class="node-sub">PlayThrow, SaveHighScore, ResolveLocale</text>
+<rect x="1200" y="372" width="480" height="96" rx="20" class="node door"/>
+<text x="1440.0" y="433.3" class="node-title">Repository interfaces</text>
+<path d="M800 212 V368" class="arrow" marker-end="url(#head-ov)"/>
+<path d="M950 212 V260 H1440 V368" class="arrow" marker-end="url(#head-ov)"/>
+<path d="M496 420 H404" class="arrow" marker-end="url(#head-ov)"/>
+<path d="M1104 420 H1196" class="arrow" marker-end="url(#head-ov)"/>
+<rect x="500" y="652" width="600" height="96" rx="20" class="node "/>
+<text x="800.0" y="696.0" class="node-title">Data sources</text>
+<text x="800.0" y="728.0" class="node-sub">storage, motion, audio, vibration</text>
+<rect x="1200" y="652" width="480" height="96" rx="20" class="node "/>
+<text x="1440.0" y="696.0" class="node-title">Implementations</text>
+<text x="1440.0" y="728.0" class="node-sub">one per interface</text>
+<path d="M1196 700 H1104" class="arrow" marker-end="url(#head-ov)"/>
+<path d="M1440 648 V472" class="arrow dashed" marker-end="url(#hollow-ov)"/>
+<text x="1466" y="551" class="link-label start">implements</text>
+</svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- Architecture: presentation -->
+      <section class="slide" data-title="Architecture: presentation">
+        <div class="slide-head"><h2>Architecture: presentation</h2></div>
+        <div class="bento">
+          <div class="tile white center" style="grid-column: 1 / span 12; grid-row: 1 / span 6; padding: 16px">
+<svg class="diagram zoom" viewBox="0 0 1740 810" role="img" aria-label="Architecture diagram">
+<defs>
+  <marker id="head-pr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="26" markerHeight="26" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#164f66"/></marker>
+  <marker id="hollow-pr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 L9 5 L1 9 z" fill="#ffffff" stroke="#164f66" stroke-width="1.6" stroke-linejoin="round"/></marker>
+</defs>
+<rect x="2" y="2" width="998" height="806" rx="28" class="band" fill="#17c3b2" fill-opacity="0.22"/>
+<text x="36" y="60" class="band-label">Presentation</text>
+<rect x="1060" y="2" width="678" height="806" rx="28" class="band" fill="#fcfdaf" fill-opacity="0.9"/>
+<text x="1094" y="60" class="band-label">Domain</text>
+<rect x="40" y="84.0" width="390" height="54" rx="20" class="node "/>
+<text x="235.0" y="122.2" class="node-title sm">SplashPage</text>
+<rect x="540" y="84.0" width="330" height="54" rx="20" class="node "/>
+<text x="705.0" y="122.2" class="node-title sm">SplashCubit</text>
+<path d="M434 111.0 H536" class="arrow" marker-end="url(#head-pr)"/>
+<text x="485.0" y="97.0" class="link-label mid">calls</text>
+<rect x="1130" y="84" width="540" height="46" rx="20" class="node door"/>
+<text x="1400.0" y="118.2" class="node-title sm">ThrowDetectorRepository</text>
+<path d="M874 111.0 H1126" class="arrow" marker-end="url(#head-pr)"/>
+<rect x="40" y="172.0" width="390" height="54" rx="20" class="node "/>
+<text x="235.0" y="210.2" class="node-title sm">HomePage</text>
+<rect x="540" y="172.0" width="330" height="54" rx="20" class="node "/>
+<text x="705.0" y="210.2" class="node-title sm">HomeCubit</text>
+<path d="M434 199.0 H536" class="arrow" marker-end="url(#head-pr)"/>
+<text x="485.0" y="185.0" class="link-label mid">calls</text>
+<rect x="1130" y="150" width="540" height="46" rx="20" class="node door"/>
+<text x="1400.0" y="184.2" class="node-title sm">HighScoreRepository</text>
+<rect x="1130" y="202" width="540" height="46" rx="20" class="node door"/>
+<text x="1400.0" y="236.2" class="node-title sm">BumpersRepository</text>
+<path d="M874 199.0 H960 V173.0 H1126" class="arrow" marker-end="url(#head-pr)"/>
+<path d="M874 199.0 H960 V225.0 H1126" class="arrow" marker-end="url(#head-pr)"/>
+<rect x="40" y="282.0" width="390" height="54" rx="20" class="node "/>
+<text x="235.0" y="320.2" class="node-title sm">GamePage</text>
+<rect x="540" y="282.0" width="330" height="54" rx="20" class="node "/>
+<text x="705.0" y="320.2" class="node-title sm">GameCubit</text>
+<path d="M434 309.0 H536" class="arrow" marker-end="url(#head-pr)"/>
+<text x="485.0" y="295.0" class="link-label mid">calls</text>
+<rect x="1130" y="260" width="540" height="46" rx="20" class="node "/>
+<text x="1400.0" y="294.2" class="node-title sm">PlayThrow</text>
+<rect x="1130" y="312" width="540" height="46" rx="20" class="node door"/>
+<text x="1400.0" y="346.2" class="node-title sm">ThrowDetectorRepository</text>
+<path d="M874 309.0 H960 V283.0 H1126" class="arrow" marker-end="url(#head-pr)"/>
+<path d="M874 309.0 H960 V335.0 H1126" class="arrow" marker-end="url(#head-pr)"/>
+<rect x="40" y="370.0" width="390" height="54" rx="20" class="node "/>
+<text x="235.0" y="408.2" class="node-title sm">GameOverPage</text>
+<rect x="540" y="370.0" width="330" height="54" rx="20" class="node "/>
+<text x="705.0" y="408.2" class="node-title sm">GameOverCubit</text>
+<path d="M434 397.0 H536" class="arrow" marker-end="url(#head-pr)"/>
+<text x="485.0" y="383.0" class="link-label mid">calls</text>
+<rect x="1130" y="370" width="540" height="46" rx="20" class="node "/>
+<text x="1400.0" y="404.2" class="node-title sm">SaveHighScore</text>
+<path d="M874 397.0 H1126" class="arrow" marker-end="url(#head-pr)"/>
+<rect x="40" y="458.0" width="390" height="54" rx="20" class="node "/>
+<text x="235.0" y="496.2" class="node-title sm">NoMotionSensorPage</text>
+<text x="454" y="494.0" class="plain-label">no Cubit</text>
+<rect x="1130" y="436" width="540" height="46" rx="20" class="node door"/>
+<text x="1400.0" y="470.2" class="node-title sm">HapticsRepository</text>
+<rect x="1130" y="488" width="540" height="46" rx="20" class="node "/>
+<text x="1400.0" y="522.2" class="node-title sm">Entities</text>
+<path d="M700 459.0 H1126" class="arrow" marker-end="url(#head-pr)"/>
+<text x="712" y="449.0" class="plain-label">any screen</text>
+<path d="M700 511.0 H1126" class="arrow" marker-end="url(#head-pr)"/>
+<text x="712" y="501.0" class="plain-label">any screen</text>
+<path d="M30 548 H970" class="divider"/>
+<text x="34" y="582" class="plain-label">App-wide</text>
+<rect x="540" y="616.0" width="330" height="54" rx="20" class="node "/>
+<text x="705.0" y="654.2" class="node-title sm">LocaleCubit</text>
+<rect x="540" y="704.0" width="330" height="54" rx="20" class="node "/>
+<text x="705.0" y="742.2" class="node-title sm">AudioCubit</text>
+<rect x="40" y="660.0" width="390" height="54" rx="20" class="node "/>
+<text x="235.0" y="698.2" class="node-title sm">App</text>
+<path d="M434 687.0 H492 V643.0 H536" class="arrow" marker-end="url(#head-pr)"/>
+<path d="M492 687.0 V731.0 H536" class="arrow" marker-end="url(#head-pr)"/>
+<rect x="1130" y="594" width="540" height="46" rx="20" class="node "/>
+<text x="1400.0" y="628.2" class="node-title sm">ResolveLocale</text>
+<rect x="1130" y="646" width="540" height="46" rx="20" class="node door"/>
+<text x="1400.0" y="680.2" class="node-title sm">LocaleRepository</text>
+<path d="M874 643.0 H960 V617.0 H1126" class="arrow" marker-end="url(#head-pr)"/>
+<path d="M874 643.0 H960 V669.0 H1126" class="arrow" marker-end="url(#head-pr)"/>
+<rect x="1130" y="704" width="540" height="46" rx="20" class="node door"/>
+<text x="1400.0" y="738.2" class="node-title sm">AudioRepository</text>
+<path d="M874 731.0 H1126" class="arrow" marker-end="url(#head-pr)"/>
+</svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- Architecture: domain -->
+      <section class="slide" data-title="Architecture: domain">
+        <div class="slide-head"><h2>Architecture: domain</h2></div>
+        <div class="bento">
+          <div class="tile white center" style="grid-column: 1 / span 12; grid-row: 1 / span 6; padding: 16px">
+<svg class="diagram zoom" viewBox="0 0 1740 846" role="img" aria-label="Architecture diagram">
+<defs>
+  <marker id="head-do" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="26" markerHeight="26" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#164f66"/></marker>
+  <marker id="hollow-do" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 L9 5 L1 9 z" fill="#ffffff" stroke="#164f66" stroke-width="1.6" stroke-linejoin="round"/></marker>
+</defs>
+<rect x="2" y="2" width="1736" height="60" rx="28" class="node strip"/>
+<text x="870" y="43" class="strip-text">Presentation: Cubits call the use cases and the repository interfaces</text>
+<rect x="2" y="122" width="1736" height="582" rx="28" class="band" fill="#fcfdaf" fill-opacity="0.9"/>
+<text x="36" y="180" class="band-label">Domain</text>
+<text x="540" y="180" class="col-head">Use cases</text>
+<text x="1120" y="180" class="col-head">Repository interfaces</text>
+<rect x="1120" y="212" width="520" height="60" rx="20" class="node door"/>
+<text x="1380.0" y="253.2" class="node-title sm">ThrowDetectorRepository</text>
+<rect x="1120" y="280" width="520" height="60" rx="20" class="node door"/>
+<text x="1380.0" y="321.2" class="node-title sm">HapticsRepository</text>
+<rect x="1120" y="348" width="520" height="60" rx="20" class="node door"/>
+<text x="1380.0" y="389.2" class="node-title sm">HighScoreRepository</text>
+<rect x="1120" y="416" width="520" height="60" rx="20" class="node door"/>
+<text x="1380.0" y="457.2" class="node-title sm">LocaleRepository</text>
+<rect x="1120" y="484" width="520" height="60" rx="20" class="node door"/>
+<text x="1380.0" y="525.2" class="node-title sm">DeviceLocaleRepository</text>
+<rect x="1120" y="552" width="520" height="60" rx="20" class="node door"/>
+<text x="1380.0" y="593.2" class="node-title sm">AudioRepository</text>
+<rect x="1120" y="620" width="520" height="60" rx="20" class="node door"/>
+<text x="1380.0" y="661.2" class="node-title sm">BumpersRepository</text>
+<rect x="540" y="246.0" width="380" height="60" rx="20" class="node "/>
+<text x="730.0" y="287.2" class="node-title sm">PlayThrow</text>
+<rect x="540" y="348.0" width="380" height="60" rx="20" class="node "/>
+<text x="730.0" y="389.2" class="node-title sm">SaveHighScore</text>
+<rect x="540" y="450.0" width="380" height="60" rx="20" class="node "/>
+<text x="730.0" y="491.2" class="node-title sm">ResolveLocale</text>
+<rect x="60" y="246.0" width="360" height="60" rx="20" class="node "/>
+<text x="240.0" y="287.2" class="node-title sm">Entities</text>
+<path d="M536 276.0 H424" class="arrow" marker-end="url(#head-do)"/>
+<path d="M924 276.0 H1020 V242.0 H1116" class="arrow" marker-end="url(#head-do)"/>
+<path d="M924 276.0 H1020 V310.0 H1116" class="arrow" marker-end="url(#head-do)"/>
+<path d="M924 378.0 H1116" class="arrow" marker-end="url(#head-do)"/>
+<path d="M924 480.0 H1020 V446.0 H1116" class="arrow" marker-end="url(#head-do)"/>
+<path d="M924 480.0 H1020 V514.0 H1116" class="arrow" marker-end="url(#head-do)"/>
+<path d="M860 64 V240.0" class="arrow" marker-end="url(#head-do)"/>
+<text x="878" y="104" class="link-label start">calls</text>
+<path d="M1600 64 V206" class="arrow" marker-end="url(#head-do)"/>
+<text x="1618" y="104" class="link-label start">calls</text>
+<rect x="2" y="782" width="1736" height="60" rx="28" class="node strip"/>
+<text x="870" y="823" class="strip-text">Data and device: one implementation per interface</text>
+<path d="M1400 778 V686" class="arrow dashed" marker-end="url(#hollow-do)"/>
+<text x="1440" y="753" class="link-label start">implements</text>
+</svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- Architecture: data -->
+      <section class="slide" data-title="Architecture: data and device">
+        <div class="slide-head"><h2>Architecture: data and device</h2></div>
+        <div class="bento">
+          <div class="tile white center" style="grid-column: 1 / span 12; grid-row: 1 / span 6; padding: 16px">
+<svg class="diagram zoom" viewBox="0 0 1740 764" role="img" aria-label="Architecture diagram">
+<defs>
+  <marker id="head-da" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="26" markerHeight="26" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#164f66"/></marker>
+  <marker id="hollow-da" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="30" markerHeight="30" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 L9 5 L1 9 z" fill="#ffffff" stroke="#164f66" stroke-width="1.6" stroke-linejoin="round"/></marker>
+</defs>
+<rect x="2" y="2" width="470" height="756" rx="28" class="band" fill="#fcfdaf" fill-opacity="0.9"/>
+<text x="36" y="58" class="band-label">Domain</text>
+<rect x="500" y="2" width="1238" height="292" rx="28" class="band" fill="#fe6d73" fill-opacity="0.22"/>
+<text x="1704" y="58" class="band-label end">Data</text>
+<rect x="500" y="314" width="1238" height="444" rx="28" class="band" fill="#fe6d73" fill-opacity="0.22"/>
+<text x="1704" y="370" class="band-label end">Device</text>
+<rect x="22" y="72" width="430" height="60" rx="20" class="node door"/>
+<text x="237.0" y="113.2" class="node-title sm">LocaleRepository</text>
+<rect x="530" y="72" width="500" height="60" rx="20" class="node "/>
+<text x="780.0" y="113.2" class="node-title sm">LocaleRepositoryImpl</text>
+<path d="M526 102.0 H456" class="arrow dashed" marker-end="url(#hollow-da)"/>
+<rect x="22" y="146" width="430" height="60" rx="20" class="node door"/>
+<text x="237.0" y="187.2" class="node-title sm">HighScoreRepository</text>
+<rect x="530" y="146" width="500" height="60" rx="20" class="node "/>
+<text x="780.0" y="187.2" class="node-title sm">HighScoreRepositoryImpl</text>
+<path d="M526 176.0 H456" class="arrow dashed" marker-end="url(#hollow-da)"/>
+<rect x="22" y="220" width="430" height="60" rx="20" class="node door"/>
+<text x="237.0" y="261.2" class="node-title sm">BumpersRepository</text>
+<rect x="530" y="220" width="500" height="60" rx="20" class="node "/>
+<text x="780.0" y="261.2" class="node-title sm">BumpersRepositoryImpl</text>
+<path d="M526 250.0 H456" class="arrow dashed" marker-end="url(#hollow-da)"/>
+<rect x="1130" y="146" width="450" height="60" rx="20" class="node "/>
+<text x="1355.0" y="187.2" class="node-title sm">PreferencesDataSource</text>
+<path d="M1034 102.0 H1080 V176.0" class="arrow"/>
+<path d="M1034 176.0 H1126" class="arrow" marker-end="url(#head-da)"/>
+<path d="M1034 250.0 H1080 V176.0" class="arrow"/>
+<rect x="22" y="384" width="430" height="60" rx="20" class="node door"/>
+<text x="237.0" y="425.2" class="node-title sm">AudioRepository</text>
+<rect x="530" y="384" width="500" height="60" rx="20" class="node "/>
+<text x="780.0" y="425.2" class="node-title sm">AudioRepositoryImpl</text>
+<path d="M526 414.0 H456" class="arrow dashed" marker-end="url(#hollow-da)"/>
+<rect x="1130" y="384" width="450" height="60" rx="20" class="node "/>
+<text x="1355.0" y="425.2" class="node-title sm">AudioDataSource</text>
+<path d="M1034 414.0 H1126" class="arrow" marker-end="url(#head-da)"/>
+<rect x="22" y="458" width="430" height="60" rx="20" class="node door"/>
+<text x="237.0" y="499.2" class="node-title sm">HapticsRepository</text>
+<rect x="530" y="458" width="500" height="60" rx="20" class="node "/>
+<text x="780.0" y="499.2" class="node-title sm">HapticsRepositoryImpl</text>
+<path d="M526 488.0 H456" class="arrow dashed" marker-end="url(#hollow-da)"/>
+<rect x="1130" y="458" width="450" height="60" rx="20" class="node "/>
+<text x="1355.0" y="499.2" class="node-title sm">VibrationDataSource</text>
+<path d="M1034 488.0 H1126" class="arrow" marker-end="url(#head-da)"/>
+<rect x="22" y="532" width="430" height="60" rx="20" class="node door"/>
+<text x="237.0" y="573.2" class="node-title sm">DeviceLocaleRepository</text>
+<rect x="530" y="532" width="500" height="60" rx="20" class="node "/>
+<text x="780.0" y="573.2" class="node-title sm">DeviceLocaleRepositoryImpl</text>
+<path d="M526 562.0 H456" class="arrow dashed" marker-end="url(#hollow-da)"/>
+<rect x="1130" y="532" width="450" height="60" rx="20" class="node "/>
+<text x="1355.0" y="573.2" class="node-title sm">SystemLocaleDataSource</text>
+<path d="M1034 562.0 H1126" class="arrow" marker-end="url(#head-da)"/>
+<rect x="22" y="606" width="430" height="134" rx="20" class="node door"/>
+<text x="237.0" y="684.2" class="node-title sm">ThrowDetectorRepository</text>
+<rect x="530" y="606" width="500" height="60" rx="20" class="node "/>
+<text x="780.0" y="647.2" class="node-title sm">ThrowDetectorRepositoryImpl</text>
+<rect x="530" y="680" width="500" height="60" rx="20" class="node "/>
+<text x="780.0" y="721.2" class="node-title sm">FakeThrowDetectorRepository</text>
+<path d="M526 636.0 H456" class="arrow dashed" marker-end="url(#hollow-da)"/>
+<path d="M526 710.0 H456" class="arrow dashed" marker-end="url(#hollow-da)"/>
+<rect x="1130" y="606" width="450" height="60" rx="20" class="node "/>
+<text x="1355.0" y="647.2" class="node-title sm">MotionDataSource</text>
+<path d="M1034 626.0 H1126" class="arrow" marker-end="url(#head-da)"/>
+<rect x="1130" y="680" width="450" height="60" rx="20" class="node "/>
+<text x="1355.0" y="721.2" class="node-title sm">Entities</text>
+<path d="M1034 646.0 H1080 V710.0 H1126" class="arrow" marker-end="url(#head-da)"/>
+</svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- Architecture: state -->
+      <section class="slide" data-title="Cubits">
+        <div class="slide-head"><h2>Architecture: state</h2></div>
+        <div class="bento">
+          <div class="tile yellow center" style="grid-column: 1 / span 12; grid-row: 1 / span 3; justify-content: center; gap: 28px">
+            <h3>Cubit lifecycle</h3>
+            <div class="flow large">
+              <span class="chip">Widget calls</span><span class="arrow"></span>
+              <span class="chip teal">Cubit emits</span><span class="arrow"></span>
+              <span class="chip coral">New state</span><span class="arrow"></span>
+              <span class="chip">Widget rebuilds</span>
+            </div>
+          </div>
+          <div class="tile teal lg center" style="grid-column: 1 / span 6; grid-row: 4 / span 3; justify-content: center">
+            <h3>Cubit, not Bloc</h3>
+            <p>No events to trace</p>
+            <p>Less code</p>
+          </div>
+          <div class="tile coral center" style="grid-column: 7 / span 6; grid-row: 4 / span 3; justify-content: center">
+            <h3>Cubits</h3>
+            <div class="chips medium" style="justify-content: center; flex-wrap: wrap; gap: 14px; max-width: 640px">
+              <span class="chip yellow">Splash</span>
+              <span class="chip yellow">Home</span>
+              <span class="chip yellow">Game</span>
+              <span class="chip yellow">GameOver</span>
+              <span class="chip yellow">Locale</span>
+              <span class="chip yellow">Audio</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sensors -->
+      <section class="slide" data-title="Sensors">
+        <div class="slide-head"><h2>Sensors</h2></div>
+        <div class="bento">
+          <div class="tile teal" style="grid-column: 1 / span 6; grid-row: 1 / span 3; justify-content: center">
+            <h3>Gyroscope</h3>
+            <ul>
+              <li>How fast the phone turns</li>
+              <li>Gives the swing and its strength</li>
+              <li>50 readings per second</li>
+            </ul>
+          </div>
+          <div class="tile coral" style="grid-column: 7 / span 6; grid-row: 1 / span 3; justify-content: center">
+            <h3>Accelerometer</h3>
+            <ul>
+              <li>Acceleration on three axes</li>
+              <li>At rest: shows where down is</li>
+            </ul>
+          </div>
+          <div class="tile yellow" style="grid-column: 1 / span 6; grid-row: 4 / span 3; justify-content: center">
+            <h3>Why both</h3>
+            <ul>
+              <li>Gyroscope: the swing, not the floor</li>
+              <li>Accelerometer: knows where down is</li>
+              <li>It also tells forward from backward</li>
+            </ul>
+          </div>
+          <div class="tile white" style="grid-column: 7 / span 6; grid-row: 4 / span 3; justify-content: center">
+            <h3>Why calibrate</h3>
+            <ul>
+              <li>A throw looks different per grip</li>
+              <li>Hold still 1,500 ms before each throw</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Storage -->
+      <section class="slide" data-title="Storage">
+        <div class="slide-head"><h2>Storage</h2></div>
+        <div class="bento">
+          <div class="tile white" style="grid-column: 1 / span 12; grid-row: 1 / span 3; justify-content: center; gap: 20px">
+            <h3>shared_preferences</h3>
+            <table class="table" style="font-size: 50px">
+              <tr><td><code>highScore</code></td><td><code>int</code></td><td>Best score, all settings</td></tr>
+              <tr><td><code>locale</code></td><td><code>String</code></td><td>"en" or "fr"</td></tr>
+              <tr><td><code>bumpers</code></td><td><code>bool</code></td><td>Last bumpers choice</td></tr>
+            </table>
+          </div>
+          <div class="tile yellow lg" style="grid-column: 1 / span 12; grid-row: 4 / span 3; justify-content: center">
+            <h3>Rules</h3>
+            <ul>
+              <li>High score updates only if strictly greater</li>
+              <li>Language: the phone's if English or French, else English</li>
+              <li>Pins and frames are not saved: they start at 10</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- UX: Norman -->
+      <section class="slide" data-title="Norman's action cycle">
+        <div class="slide-head"><h2>UX: Norman's action cycle</h2></div>
+        <div class="bento">
+          <div class="tile teal center" style="grid-column: 1 / span 6; grid-row: 1 / span 2; justify-content: center; gap: 20px">
+            <h3>Execution</h3>
+            <div class="flow">
+              <span class="chip yellow">Goal</span><span class="arrow"></span>
+              <span class="chip yellow">Intention</span><span class="arrow"></span>
+              <span class="chip yellow">Action</span>
+            </div>
+          </div>
+          <div class="tile coral center" style="grid-column: 7 / span 6; grid-row: 1 / span 2; justify-content: center; gap: 20px">
+            <h3>Evaluation</h3>
+            <div class="flow">
+              <span class="chip yellow">Perception</span><span class="arrow"></span>
+              <span class="chip yellow">Interpretation</span><span class="arrow"></span>
+              <span class="chip yellow">Evaluation</span>
+            </div>
+          </div>
+          <div class="tile yellow center" style="grid-column: 1 / span 6; grid-row: 3 / span 4; gap: 24px">
+            <h3>Gulf of execution</h3>
+            <p>What do I do?</p>
+            <div class="answer-box">
+              <p>A short instruction on every phase</p>
+            </div>
+          </div>
+          <div class="tile yellow center" style="grid-column: 7 / span 6; grid-row: 3 / span 4; gap: 24px">
+            <h3>Gulf of evaluation</h3>
+            <p>What happened?</p>
+            <div class="answer-box">
+              <dl class="pair">
+                <dt>1 buzz</dt>
+                <dd>Throw detected</dd>
+                <dt>2 buzzes</dt>
+                <dd>Not detected</dd>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- UX: laws -->
+      <section class="slide" data-title="Fitts and Hick-Hyman">
+        <div class="slide-head"><h2>UX: Fitts and Hick-Hyman</h2></div>
+        <div class="bento">
+          <div class="tile white center" style="grid-column: 1 / span 4; grid-row: 1 / span 6; padding: 20px; gap: 20px">
+            <img class="card-shot" src="images/screen-home.png" alt="Home" />
+            <p class="caption">Home: game settings</p>
+          </div>
+          <div class="tile teal center" style="grid-column: 5 / span 4; grid-row: 1 / span 3; justify-content: center">
+            <h3 style="font-size: 52px">Fitts's law</h3>
+            <p>Big main button, in thumb reach</p>
+          </div>
+          <div class="tile coral center" style="grid-column: 5 / span 4; grid-row: 4 / span 3; justify-content: center">
+            <h3 style="font-size: 52px">Hick-Hyman law</h3>
+            <p>3 settings on Home, 1 choice on Throw setup</p>
+          </div>
+          <div class="tile white center" style="grid-column: 9 / span 4; grid-row: 1 / span 6; padding: 20px; gap: 20px">
+            <img class="card-shot" src="images/screen-throw-setup.png" alt="Throw setup" />
+            <p class="caption">Throw setup: ball weight</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Evaluations -->
+      <section class="slide" data-title="Evaluations">
+        <div class="slide-head"><h2>Evaluations</h2></div>
+        <div class="bento">
+          <div class="tile teal center" style="grid-column: 1 / span 4; grid-row: 1 / span 3">
+            <div class="big" style="font-size: 180px">90</div>
+            <p>SUS<br />out of 100</p>
+          </div>
+          <div class="tile coral center" style="grid-column: 5 / span 4; grid-row: 1 / span 3">
+            <div class="big" style="font-size: 180px">2.5</div>
+            <p>UEQ-S pragmatic<br />out of 3</p>
+          </div>
+          <div class="tile coral center" style="grid-column: 9 / span 4; grid-row: 1 / span 3">
+            <div class="big" style="font-size: 180px">1.75</div>
+            <p>UEQ-S hedonic<br />out of 3</p>
+          </div>
+          <div class="tile white" style="grid-column: 1 / span 12; grid-row: 4 / span 3; flex-direction: row; align-items: center; justify-content: flex-start; gap: 56px">
+            <div class="center" style="flex: none; width: calc((100% + 112px) / 3 - 112px); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px">
+              <div class="big" style="font-size: 170px">10</div>
+              <p>Nielsen heuristics checked</p>
+            </div>
+            <div style="flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px">
+              <img class="card-shot" src="images/screen-frame-chip.png" alt="Frame and ball chip with the scorecard" />
+              <p class="caption" style="font-size: 34px">Example: visibility of system status</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Evaluations: feedback -->
+      <section class="slide" data-title="Feedback">
+        <div class="slide-head"><h2>Evaluations: feedback</h2></div>
+        <div class="bento" style="grid-template-rows: repeat(12, 1fr)">
+          <div class="tile teal" style="grid-column: 1 / span 6; grid-row: 1 / span 7">
+            <h3 style="text-align: center">Liked</h3>
+            <ul style="flex: 1; justify-content: center">
+              <li>The concept</li>
+              <li>The visual design</li>
+              <li>The throwing gesture</li>
+              <li>Sounds and music</li>
+              <li>Simple and fun</li>
+            </ul>
+          </div>
+          <div class="tile coral" style="grid-column: 7 / span 6; grid-row: 1 / span 7">
+            <h3 style="text-align: center">Asked</h3>
+            <ul style="flex: 1; justify-content: center">
+              <li>Does throwing harder improve the score?</li>
+              <li>Which ball should I choose?</li>
+            </ul>
+          </div>
+          <div class="tile yellow center" style="grid-column: 1 / span 4; grid-row: 8 / span 5; padding-top: 18px; padding-bottom: 18px">
+            <h3>Result</h3>
+            <p>No interface or<br />gesture problem</p>
+          </div>
+          <div class="tile lilac center" style="grid-column: 5 / span 4; grid-row: 8 / span 5; padding-top: 18px; padding-bottom: 18px">
+            <h3>To improve</h3>
+            <p>Explain what power<br />and ball weight do</p>
+          </div>
+          <div class="tile white center" style="grid-column: 9 / span 4; grid-row: 8 / span 5; padding-top: 18px; padding-bottom: 18px">
+            <h3>Limit</h3>
+            <p>One tester so far:<br />we need more!</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- AI usage: agents and loop -->
+      <section class="slide" data-title="AI usage">
+        <div class="slide-head"><h2>AI usage</h2></div>
+        <div class="bento">
+          <div class="tile yellow center" style="grid-column: 1 / span 12; grid-row: 1 / span 2; justify-content: center; gap: 16px">
+            <h3>Pipeline</h3>
+            <div class="flow large">
+              <span class="chip">Describe</span><span class="arrow"></span>
+              <span class="chip teal">Plan</span><span class="arrow"></span>
+              <span class="chip coral">Build</span><span class="arrow"></span>
+              <span class="chip">Check</span><span class="arrow"></span>
+              <span class="chip teal">Try on phone</span><span class="arrow"></span>
+              <span class="chip coral">Review</span>
+            </div>
+          </div>
+          <div class="tile white center" style="grid-column: 1 / span 6; grid-row: 3 / span 2; justify-content: center; gap: 14px">
+            <h3>Checks</h3>
+            <div class="chips large" style="justify-content: center">
+              <span class="chip yellow">Tests</span>
+              <span class="chip yellow">Git hook</span>
+              <span class="chip yellow">Fake sensors</span>
+            </div>
+          </div>
+          <div class="tile lilac center" style="grid-column: 7 / span 6; grid-row: 3 / span 2; justify-content: center; gap: 14px">
+            <h3>Our job</h3>
+            <p>Plan, answer, review,<br />test on a real phone</p>
+          </div>
+          <div class="tile teal center" style="grid-column: 1 / span 6; grid-row: 5 / span 2; justify-content: center; gap: 6px">
+            <h3>Claude Code</h3>
+            <p>Justin</p>
+            <p style="font-size: 34px">Opus 5.5, Sonnet 5.5</p>
+          </div>
+          <div class="tile coral center" style="grid-column: 7 / span 6; grid-row: 5 / span 2; justify-content: center; gap: 6px">
+            <h3>Codex</h3>
+            <p>Ismail and Jean-Nicolas</p>
+            <p style="font-size: 34px">GPT-6.1 Sol, GPT-6.2 Sol</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- AI usage: structure first -->
+      <section class="slide" data-title="Structure first">
+        <div class="slide-head"><h2>AI usage: structure first</h2></div>
+        <div class="bento">
+          <div class="tile white center" style="grid-column: 1 / span 6; grid-row: 1 / span 6; justify-content: center; gap: 36px">
+            <h3>Documents</h3>
+            <p class="lg">Guidelines for the agents</p>
+            <div class="chips xl" style="justify-content: center">
+              <span class="chip">specs.md</span>
+              <span class="chip teal">gameplay.md</span>
+              <span class="chip coral">design.md</span>
+              <span class="chip yellow">architecture.md</span>
+              <span class="chip">diagrams (puml)</span>
+              <span class="chip teal">CONTRIBUTING.md</span>
+              <span class="chip coral">TODO.md</span>
+              <span class="chip yellow">AGENTS.md</span>
+            </div>
+          </div>
+          <div class="tile yellow center" style="grid-column: 7 / span 6; grid-row: 1 / span 6; justify-content: center; gap: 36px">
+            <h3>AGENTS.md</h3>
+            <p class="lg">Read by the agents at every session</p>
+            <div class="chips xl" style="justify-content: center">
+              <span class="chip">Where the facts are</span>
+              <span class="chip teal">How to work</span>
+              <span class="chip coral">Architecture rules</span>
+              <span class="chip yellow">Definition of done</span>
+              <span class="chip">Build plan</span>
+              <span class="chip teal">Never list</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- AI usage: Claude vs Codex -->
+      <section class="slide" data-title="Claude vs Codex">
+        <div class="slide-head"><h2>AI usage: Claude vs Codex</h2></div>
+        <div class="bento">
+          <div class="tile teal center" style="grid-column: 1 / span 4; grid-row: 1 / span 4">
+            <div class="big" style="font-size: 200px">2x</div>
+            <p>test lines from Codex</p>
+          </div>
+          <div class="tile coral center" style="grid-column: 5 / span 4; grid-row: 1 / span 4">
+            <div class="big" style="font-size: 200px">2</div>
+            <p>real bugs found by <span style="white-space: nowrap">cross-review</span></p>
+          </div>
+          <div class="tile lilac center" style="grid-column: 9 / span 4; grid-row: 1 / span 4">
+            <div class="big" style="font-size: 130px">Same</div>
+            <p>architecture and quality</p>
+          </div>
+          <div class="tile white center" style="grid-column: 1 / span 6; grid-row: 5 / span 2; justify-content: center">
+            <h3>Claude</h3>
+            <p>More comments and docs</p>
+          </div>
+          <div class="tile white center" style="grid-column: 7 / span 6; grid-row: 5 / span 2; justify-content: center">
+            <h3>Codex</h3>
+            <p>Test counts in the PRs</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Conclusion -->
+      <section class="slide" data-title="Conclusion">
+        <div class="slide-head"><h2>Conclusion</h2></div>
+        <div class="bento">
+          <div class="tile yellow center" style="grid-column: 1 / span 5; grid-row: 1 / span 3">
+            <div class="big sm" style="font-size: 70px; color: var(--ink); -webkit-text-stroke: 0; text-shadow: none">"Engineers design<br />and AI codes"</div>
+          </div>
+          <div class="tile" style="grid-column: 6 / span 7; grid-row: 1 / span 3; justify-content: center">
+            <h3>What we learned</h3>
+            <ul>
+              <li>Agents can't test a physical gesture</li>
+              <li>Our job: plan, answer, review, test</li>
+              <li>A good AGENTS.md gave similar quality</li>
+              <li>Design tools: fast, high-fidelity mockups</li>
+            </ul>
+          </div>
+          <div class="tile coral" style="grid-column: 1 / span 6; grid-row: 4 / span 3; justify-content: center">
+            <h3>Risks</h3>
+            <ul>
+              <li>Depending on AI tools</li>
+              <li>Code not written line by line</li>
+              <li>Needing the skill to review it</li>
+            </ul>
+          </div>
+          <div class="tile teal" style="grid-column: 7 / span 6; grid-row: 4 / span 3; justify-content: center">
+            <h3>Next steps</h3>
+            <ul>
+              <li>Online multiplayer</li>
+              <li>A leaderboard</li>
+              <li>More testers</li>
+              <li>Tune detection on more phones</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Thank you -->
+      <section class="slide title-slide" data-title="Thank you">
+        <div class="bento">
+          <div class="logo logo-closing" style="grid-column: 1 / span 12; grid-row: 1 / span 6">
+            <span class="logo-bowl">Thank you</span>
+            <span class="logo-king">Any questions?</span>
+          </div>
+        </div>
+      </section>
+
+      <nav class="nav">
+        <div class="dots"></div>
+        <div class="count"></div>
+      </nav>
+    </main>
+    <script src="presentation.js"></script>
+  </body>
+</html>
