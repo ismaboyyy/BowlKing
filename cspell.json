@@ -106,6 +106,7 @@
     "pagebreak",
     "tpdf",
     "worktrees",
-    "simctl"
+    "simctl",
+    "bento"
   ]
 }
