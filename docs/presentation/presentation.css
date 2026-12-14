@@ -200,6 +200,30 @@ body {
   margin-bottom: auto;
 }
 
+.slide[data-title="Structure first"] .tile > h3 + p {
+  margin-top: 0;
+}
+
+.slide[data-title^="Sensors & UX:"] .tile > h3 {
+  min-block-size: calc(var(--heading) * 1.05);
+}
+
+.slide[data-title^="Sensors & UX:"] .tile > ul {
+  flex: 1;
+  display: grid;
+  grid-template-rows: repeat(2, 1fr);
+  align-items: center;
+  margin-block: 0;
+}
+
+.slide[data-title^="Sensors & UX:"] .tile > h3 + p {
+  margin-top: 0;
+}
+
+.slide[data-title^="Sensors & UX:"] .tile > .answer-box {
+  margin-block: auto;
+}
+
 .tile p {
   margin: 0;
 }
@@ -600,6 +624,7 @@ code {
   gap: 24px;
   color: var(--white);
   font-size: 26px;
+  z-index: 1;
 }
 
 .dots {
